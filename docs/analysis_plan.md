@@ -540,3 +540,10 @@ analysis. In the unseeded clean run Cbf1 of J. spencerorum came out at p = 0.005
 further branches fell just under 0.05, the Mif2 tip of J. hellenica at 0.042 and the Ndc10
 branch above J. gamospora, J. hellenica and J. lodderae at 0.049. In the seeded run that Mif2
 tip is at 0.050.
+
+A further clean run of the final code reproduced the committed results. The tree had the
+same topology and support values, the reconstructed ancestral lengths moved by less than
+1e-6 bp, no label changed, and the benchmark, control, secondary and label tables, the
+figures and the bundles were identical. aBSREL tested the same 51 branches with the same
+significance calls, the Cbf1 branch of J. spencerorum again at p = 0.0025, and the Mif2 tip
+of J. hellenica moved from 0.0501 to 0.0508.

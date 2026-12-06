@@ -231,7 +231,25 @@ def main():
     fetch_reference_proteome(args.force)
     fetch_structures(args.force)
 
+    # a small table of what the inputs add up to, so the counts quoted anywhere else
+    # can be checked against a file
+    rep = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
+    summary = pd.DataFrame([{
+        "centromeres_in_atlas": len(atlas),
+        "species_in_atlas": int(atlas["Species"].nunique()),
+        "genera_in_atlas": int(atlas["genus"].nunique()),
+        "genomes_with_records": len(rep),
+        "genomes_annotated": int(rep["has_annotation"].sum()),
+        "total_assembly_bases": int(rep["genome_size"].sum()),
+        "total_assembly_gb": round(float(rep["genome_size"].sum()) / 1e9, 2),
+        "largest_assembly_mb": round(float(rep["genome_size"].max()) / 1e6, 1),
+        "structures_downloaded": len(STRUCTURES),
+    }])
+    ensure_dir(path("results"))
+    summary.to_csv(path("results", "dataset_summary.tsv"), sep="\t", index=False)
     print("")
+    print("  %d genomes holding %.2f Gb of sequence, %d of them annotated"
+          % (len(rep), summary["total_assembly_gb"].iloc[0], int(rep["has_annotation"].sum())))
     print("  everything is listed in data/manifest.tsv with its sha256")
     log_resources("01_fetch_data", started, "atlas %d centromeres" % len(atlas))
 

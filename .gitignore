@@ -1,0 +1,39 @@
+# Downloaded and derived data. Only the manifest and small derived tables are tracked.
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/structures/*
+!data/structures/.gitkeep
+!data/manifest.tsv
+
+# Transient blast databases and assemblies, deleted by the pipeline after extraction
+*.nhr
+*.nin
+*.nsq
+*.ndb
+*.not
+*.ntf
+*.nto
+*.njs
+*.phr
+*.pin
+*.psq
+*.pdb
+*.pot
+*.ptf
+*.pto
+*.fna
+*.fna.gz
+*.faa.gz
+*.zip
+
+# Logs keep their directory but not their contents
+logs/*
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/

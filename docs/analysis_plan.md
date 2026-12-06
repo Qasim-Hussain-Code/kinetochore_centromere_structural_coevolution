@@ -1,0 +1,273 @@
+# Pre-registered analysis plan
+
+Locked on 2026-12-06, before any feature selection, model fitting, or evaluation.
+Nothing in this file may be changed once the first model is fitted. Any later change is
+recorded in the amendment log at the end, with its date and its reason.
+
+## 1. Question
+
+Inner kinetochore proteins contact centromeric DNA directly. Helsen et al. (2026) report
+that point centromeres in Saccharomycetaceae transition progressively in CDEII length, that
+some species carry two CDEII length classes at once, and that Cbf1 in the Jamesozyma genus
+carries a signature of episodic diversifying selection coincident with a completed
+centromere transition.
+
+This benchmark asks a narrower and harder question than the paper does. If residue level and
+structural interface signatures of inner kinetochore evolution are fitted on a single
+discovery clade and then frozen, do they predict independent centromere transitions in clades
+the model has never seen?
+
+The question is a transfer question, not a descriptive one. The paper establishes that
+coevolution happened. We ask whether it leaves a signature portable enough to be predictive
+out of distribution, and we hold that claim to four controls that are each able to refute it.
+
+## 2. Primary and secondary endpoints
+
+Primary endpoint. Species level CDEII transition state, three classes collapsed to a binary
+label for classification:
+
+- `ancestral`: one CDEII length class, median within 8 bp of the reconstructed ancestral
+  state of its subclade.
+- `bimodal`: two or more CDEII length classes coexisting in one genome, minor class at least
+  15 per cent of annotated centromeres in that genome.
+- `transitioned`: one CDEII length class, median at least 8 bp from the reconstructed
+  ancestral state of its subclade.
+
+Binary label for the primary endpoint: `transition_state = 1` for `bimodal` or
+`transitioned`, `0` for `ancestral`.
+
+Secondary endpoint. Within genome CDEII length tolerance, defined as the presence of at least
+two length classes separated by at least 8 bp regardless of minor class frequency. This
+endpoint is pre-registered because it uses all 1,562 annotated centromeres rather than only
+the species level summary, and is therefore better powered. It is reported alongside the
+primary endpoint and never substituted for it.
+
+The 8 bp threshold is fixed from the paper's own observation that transitions proceed in
+jumps of about 10 bp, which the authors attribute to the roughly 10.2 bp helical periodicity
+of nucleosomal DNA. It is not tuned.
+
+## 3. Declared statistical power, fixed before fitting
+
+The label counts are known from the published centromere atlas and are stated here so that
+the result cannot be reinterpreted after the fact.
+
+Across 133 species with annotated CDEII lengths, a genus median ancestral proxy gives
+121 `ancestral`, 8 `bimodal`, and 4 `transitioned` species, that is 12 positives in total.
+The discovery clade contains 2 positives. Final counts under the phylogeny-aware ancestral
+reconstruction of section 6 will differ and are reported in `results/labels.tsv`.
+
+Consequences, accepted in advance:
+
+- Twelve positives cannot support a model with many free parameters. The frozen model is
+  therefore capped at five features and one decision threshold, fixed in section 8.
+- A null result is the expected outcome under the conservative prior. This benchmark is
+  designed to be able to report that the frozen signature does not beat its controls, and
+  that outcome is reported as the headline result if it occurs.
+- No metric is reported without an uncertainty interval. With 12 positives, confidence
+  intervals on AUROC will be wide, and interpretation is restricted to whether they exclude
+  the null distribution.
+
+## 4. Data sources, all public
+
+1. Centromere atlas and species list. Supplementary Data 2, 5, and 6 of Helsen et al.,
+   Nature 651:1012-1019 (2026), DOI 10.1038/s41586-025-09779-1. Retrieved from the
+   publisher's static content endpoint. SHA256 of each file is recorded in
+   `data/manifest.tsv`.
+2. Genome assemblies and assembly quality metrics. NCBI Datasets v2 API, by GenBank assembly
+   accession as listed in Supplementary Data 5 and 6.
+3. Reference proteome. Saccharomyces cerevisiae S288C, assembly GCF_000146045.2 (R64),
+   used as the query set and as the reciprocal best hit target.
+4. Experimental structures. RCSB PDB, coordinates only, no predicted models used for the
+   frozen interface definition.
+
+Fabrication of any sequence, metric, p value, or citation is prohibited. Where a value cannot
+be computed from these sources it is reported as absent, not estimated.
+
+## 5. Structural templates, corrected against the record
+
+The four PDB entries named in the original project brief were checked against RCSB before
+this plan was locked. Two of them do not support the intended analysis, and the record is
+documented here rather than silently substituted.
+
+- 6K89 is the closed state of the Arabidopsis thaliana RGLG1 VWA domain, an X-ray structure
+  with no kinetochore component. Not usable. Excluded.
+- 6C0W is human CENP-N bound to a CENP-A nucleosome. It is a genuine kinetochore to DNA
+  complex but contains no budding yeast protein, so it cannot define S. cerevisiae residue
+  numbering. Excluded from the frozen interface definition.
+- 6GYP is the budding yeast CBF3 core with the Ndc10 DNA binding domain, at 3.6 A. It
+  contains five polymer entities, all protein, and no DNA. It cannot yield DNA contact
+  distances. Excluded.
+- 6F07 is the CBF3 core complex at 3.6 A, two polymer entities, both protein, no DNA.
+  Excluded.
+
+Replacement templates, each confirmed to contain both the target protein and DNA:
+
+| Protein | Template | Resolution (A) | DNA present |
+| --- | --- | --- | --- |
+| Cse4 | 6QLD, 8OW0, 6UPH, 7K78 | 4.15, 3.4, 2.7, 3.1 | 125 to 147 mer |
+| Mif2 | 6QLD | 4.15 | 125 mer |
+| Cbf1 | 8OW0, 8OVW, 8OW1 | 3.4, 3.4, 3.7 | 153 mer |
+| Ndc10 | 6GYS, 8OW1 | 4.4, 3.7 | 52 mer, 153 mer |
+| Cep3 | 6GYS, 8OW1 | 4.4, 3.7 | 52 mer, 153 mer |
+| Histone H3, negative control | 7K7G | 4.2 | 147 mer |
+
+6QLD is the inner kinetochore CCAN complex with a Cse4 nucleosome and 125 bp of DNA. 8OW0 and
+8OVW are the Cbf1 bound CCAN complexes on centromeric CEN3 DNA, the structural basis for the
+Cbf1 orientation argument in the source paper. 6GYS is the CBF3 complex on CEN3 DNA and is
+the only template that places both Ndc10 and Cep3 against DNA. 7K7G is a canonical
+S. cerevisiae H3 nucleosome and is processed through exactly the same code path as the
+kinetochore proteins, so the negative control is structural and not merely sequence based.
+
+Chain to gene assignment is resolved through the UniProt accession reported by RCSB for each
+polymer entity, never by matching the free text description. Assignments are cross-checked
+against expected sequence lengths, which are Ndc10 956, Cep3 608, Ctf13 478, Skp1 194,
+Cbf1 351, Mif2 549, Cse4 229.
+
+## 6. Clade partition, fixed before any feature is computed
+
+Species are partitioned by clade before feature selection and before modelling. The partition
+is fixed here and is not revisited.
+
+- Discovery clade, used for all fitting: genus Jamesozyma, 7 species. This is the clade in
+  which the source paper reports selection on Cbf1 alongside a completed transition, so it is
+  the only defensible choice of discovery set and is chosen for that reason rather than for
+  its performance.
+- Held out budding yeast transition clades, in-domain transfer: Lachancea, Tetrapisispora,
+  Vanderwaltozyma, Yueomyces, Torulaspora, Zygosaccharomyces, Zygotorulaspora, Nakaseomyces,
+  Kazachstania, Maudiozyma, Monosporozyma, Arxiozyma, Grigorovia, Huiozyma, Sungouiozyma,
+  Kluyveromyces, Saccharomyces, and the remaining Saccharomycetaceae genera.
+- Cross clade controls: the four outgroup species of the source paper, Wickerhamomyces
+  anomalus, Candida albicans, Pichia kudriavzevii, and Yarrowia lipolytica, plus
+  Saccharomycodaceae species for which orthologues of the five target proteins can be
+  recovered. Species in which an orthologue cannot be recovered are reported as unrecoverable
+  and are not imputed.
+
+Ancestral state reconstruction for the label in section 2 is performed on the species tree
+built in step 02, by maximum likelihood on log CDEII length under a Brownian motion model,
+with the ancestral value for a species taken at its parent node. The genus median proxy used
+for the power statement in section 3 is explicitly not the final definition, because the
+Lachancea genus contains two length regimes and a genus median misassigns its members.
+
+## 7. Interface definition, frozen
+
+An interface residue is a residue of a target protein with at least one heavy atom within
+5.0 A of at least one heavy atom of DNA, in at least one template of section 5. Hydrogens are
+ignored. Waters, ions, and ligands are ignored. Alternate locations use the highest occupancy
+conformer.
+
+Per protein the interface set is the union across that protein's templates, mapped to
+S. cerevisiae reference numbering through a SEQRES to reference alignment, with unmapped
+positions discarded and counted.
+
+The 5.0 A cutoff is taken from the project brief and is not varied. A sensitivity check at
+4.0 A and 6.0 A is reported for description only and never used to select the primary result.
+
+## 8. Frozen model
+
+Features, at most five, computed per species over the frozen interface set of each protein
+and concatenated:
+
+1. `radical_frac`: fraction of interface positions carrying a radical substitution relative
+   to the subclade ancestral consensus, radical defined as Grantham distance of at least 100.
+2. `net_charge_shift`: summed change in formal side chain charge over interface positions,
+   relative to the subclade ancestral consensus. Motivated by the acidic patch reported for
+   J. spencerorum Cbf1.
+3. `interface_conservation`: mean normalised Shannon entropy at interface positions within
+   the species' subclade alignment.
+4. `interface_dnds_ratio`: ratio of dN/dS at interface positions to dN/dS at non-interface
+   positions of the same protein.
+5. `indel_burden`: count of alignment gap openings within five residues of an interface
+   position, per interface position.
+
+Classifier: L2 regularised logistic regression, `C = 1.0`, `class_weight = "balanced"`,
+`max_iter = 5000`, `random_state = 20261206`. Features are z-scored using means and standard
+deviations computed on the discovery clade only.
+
+Freezing protocol. After fitting on the discovery clade, the following are serialised to
+`models/frozen_signature.json`: the interface residue sets, the scaler means and standard
+deviations, the model coefficients and intercept, the decision threshold, the exact feature
+definitions, the discovery clade membership, and a SHA256 of the training feature matrix.
+The file is written once. Every later evaluation loads it and never refits. Any script that
+would modify it after creation exits with an error.
+
+Decision threshold: Youden J on the discovery clade only.
+
+## 9. Metrics
+
+AUROC, PR-AUC, and MCC, each with a 95 per cent confidence interval from 2,000 bootstrap
+resamples of the evaluation set, stratified by label. Reported separately for the discovery
+clade (in-sample, for reference only), in-domain transfer, and cross clade transfer.
+
+The headline comparison is the difference between the frozen structural model and the simple
+baseline of section 10, control 4, reported as delta AUROC and delta MCC with 95 per cent
+bootstrap confidence intervals on the paired difference.
+
+## 10. Controls, all four mandatory
+
+Control 1, frozen training and out of distribution transfer. As specified in sections 6 and 8.
+Fitting touches the discovery clade only. The pass criterion is that the frozen model's
+transfer AUROC confidence interval excludes 0.5.
+
+Control 2, label permutation. 1,000 naive tip label shuffles and 1,000 phylogeny-aware sister
+clade swaps, the latter permuting labels only between sister clades of the species tree so
+that phylogenetic autocorrelation is preserved. Empirical null distributions are generated for
+interface enrichment, AUROC, PR-AUC, and MCC. Reported as an empirical p value with the
+permutation count. The pass criterion is an empirical p below 0.05 against the phylogeny-aware
+null, which is the stricter of the two.
+
+Control 3, random module and negative protein. 1,000 size matched random surface patches per
+protein, drawn from solvent accessible residues of the same template, excluding DNA
+contacting residues, each patch matched to the real interface in residue count and in mean
+relative solvent accessibility. Separately, histone H3 (Hht1, Hht2) and conserved non
+centromeric chromatin proteins are processed through the identical pipeline using template
+7K7G. The pass criterion is that the real interface exceeds the 95th percentile of the random
+patch distribution and that H3 does not.
+
+Control 4, simple baseline model. Features are phylogenetic distance to S. cerevisiae from the
+species tree, gene-wide dN/dS, protein length, and genomic GC content. Same classifier family,
+same regularisation, same clade partition, same freezing discipline. The pass criterion is
+that the paired delta AUROC and delta MCC confidence intervals exclude zero in favour of the
+structural model. If they do not, the reported conclusion is that 3D interface features add no
+measurable value beyond neutral divergence.
+
+Control 5, leakage audit. Two modes are quantified.
+
+- Phylogenetic leakage: AUROC under a naive random species split compared against AUROC under
+  the strict clade grouped split, reported as an inflation estimate.
+- Technical leakage: assembly contig N50, number of contigs, assembly level, genome size, and
+  GC per cent are each tested for association with the transition label, and a logistic model
+  using only assembly metrics is fitted and scored. Any feature whose absolute Spearman
+  correlation with an assembly metric exceeds its absolute correlation with the label is
+  fail-flagged in `results/benchmark_summary.tsv` and excluded from the headline claim.
+
+## 11. Compute budget
+
+All local steps run on Linux within 16 GB RAM and under 10 GB of disk for data and
+intermediates combined. Genome assemblies are downloaded one at a time, searched, and deleted
+before the next download, so peak data footprint stays near the size of a single assembly.
+Tool environments are not counted in the 10 GB data ceiling and their size is reported
+separately. Peak resident memory and wall clock time are logged per step to `logs/`.
+
+GPU dependent steps, meaning AlphaFold 3 and Boltz-1 inference, are not run locally. Step 05
+exports versioned input bundles and step 06 parses returned predictions. The absence of local
+inference is stated in the README and no predicted interface metric is reported as if it had
+been computed here.
+
+## 12. Falsification and stopping rules
+
+The central claim, that frozen inner kinetochore interface signatures transfer to unseen
+clades, is treated as refuted if any of the following holds.
+
+1. Transfer AUROC confidence interval includes 0.5.
+2. Empirical p against the phylogeny-aware permutation null is 0.05 or above.
+3. The real interface does not exceed the 95th percentile of the random patch null, or H3
+   does.
+4. Paired delta AUROC against the simple baseline has a confidence interval including zero.
+
+A refuted claim is reported as the result. No post hoc feature, threshold, cutoff, or clade
+reassignment is permitted in response to a refuting outcome. The only permitted response is a
+dated amendment below, stating what was learned and leaving the original result in place.
+
+## 13. Amendment log
+
+No amendments.

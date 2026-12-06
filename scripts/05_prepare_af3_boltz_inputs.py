@@ -55,15 +55,36 @@ def scramble_keeping_at(seq, seed):
     return "".join(letters)
 
 
-def pick_centromeres(atlas, species):
-    # the shortest and the longest CDEII class this genome carries
-    g = atlas[atlas["Species"] == species].dropna(subset=["CDEII_Length"])
+def pick_clade_centromeres(atlas, genus):
+    # one ancestral and one elongated centromere for the whole genus, not one per species
+    # holding the DNA still and swapping the protein is the comparison Helsen et al. made
+    # when they put Jamesozyma Cbf1 variants into S. cerevisiae against a short and a long
+    # centromere, and it is the comparison this benchmark is about
+    g = atlas[atlas["Species"].str.startswith(genus)].dropna(subset=["CDEII_Length"])
     if g.empty:
         return None
-    g = g.sort_values("CDEII_Length")
-    short = g.iloc[0]
-    long_ = g.iloc[-1]
-    return short, long_
+    # the cut comes from one value per species, its median
+    # pooling every centromere of every species smears the boundary, because each species
+    # sits a base pair or two away from its neighbours, and the step between the two
+    # classes then looks smaller than it is
+    medians = np.sort(g.groupby("Species")["CDEII_Length"].median().values)
+    gaps = np.diff(medians)
+    big = np.where(gaps >= 8)[0]
+    if len(big) == 0:
+        return None
+    cut = medians[big[int(np.argmax(gaps[big]))]]
+    # individual centromeres are then sorted by that cut, so a genome carrying both
+    # classes contributes to both pools
+    short_pool = g[g["CDEII_Length"] <= cut]
+    long_pool = g[g["CDEII_Length"] > cut]
+    if short_pool.empty or long_pool.empty:
+        return None
+    # the one closest to the middle of its own class, so neither is an oddity
+    def middle(pool):
+        target = pool["CDEII_Length"].median()
+        return pool.loc[(pool["CDEII_Length"] - target).abs().idxmin()]
+
+    return middle(short_pool), middle(long_pool)
 
 
 def load_histones():
@@ -155,14 +176,27 @@ def main():
 
     af3_dir = ensure_dir(path("results", "af3_inputs"))
     boltz_dir = ensure_dir(path("results", "boltz_inputs"))
+    # the two real centromeres of the discovery genus, used for every species in it
+    clade = pick_clade_centromeres(atlas, DISCOVERY_GENUS)
+    if clade is None:
+        raise SystemExit("the %s genus does not hold two CDEII length classes, so there is "
+                         "no ancestral and elongated pair to test" % DISCOVERY_GENUS)
+    anc_row, long_row = clade
+    print("  the DNA is held still for every bundle, both sequences are real centromeres")
+    print("    ancestral  %3d bp CDEII, from %s" % (anc_row["CDEII_Length"], anc_row["Species"]))
+    print("    elongated  %3d bp CDEII, from %s" % (long_row["CDEII_Length"], long_row["Species"]))
+    variants = {
+        "ancestral_cdeii": (str(anc_row["CEN"]), float(anc_row["CDEII_Length"]), anc_row["Species"]),
+        "elongated_cdeii": (str(long_row["CEN"]), float(long_row["CDEII_Length"]), long_row["Species"]),
+    }
+    variants["scrambled_cdeii"] = (
+        scramble_keeping_at(str(long_row["CEN"]), RANDOM_SEED),
+        float(long_row["CDEII_Length"]),
+        "%s, letters shuffled" % long_row["Species"],
+    )
+
     rows = []
     for species in wanted:
-        picked = pick_centromeres(atlas, species)
-        if picked is None:
-            print("  %-34s no centromere in the atlas, skipped" % species)
-            continue
-        short, long_ = picked
-
         proteins, substituted = {}, []
         for gene in CHAIN_IDS:
             seq = species_sequence(gene, species)
@@ -172,38 +206,27 @@ def main():
                     continue
                 substituted.append(gene)
             proteins[gene] = seq
-        if "CSE4" not in proteins:
-            print("  %-34s no Cse4 sequence, skipped" % species)
-            continue
-        if "CSE4" in substituted:
-            print("  %-34s its own Cse4 is missing, skipped" % species)
+        if "CSE4" not in proteins or "CSE4" in substituted:
+            print("  %-34s no Cse4 sequence of its own, skipped" % species)
             continue
 
-        variants = {
-            "ancestral_cdeii": str(short["CEN"]),
-            "elongated_cdeii": str(long_["CEN"]),
-        }
-        variants["scrambled_cdeii"] = scramble_keeping_at(
-            str(long_["CEN"]), RANDOM_SEED + abs(hash(species)) % 10000)
-
-        for variant, dna in variants.items():
+        for variant, (dna, cdeii_len, origin) in variants.items():
             if not isinstance(dna, str) or len(dna) < 40:
                 continue
             name, af3 = build_bundle(species, variant, dna, proteins, substituted)
+            af3["userMetadata"]["dna_from"] = origin
+            af3["userMetadata"]["cdeii_length"] = cdeii_len
             with open(os.path.join(af3_dir, name + ".json"), "w") as fh:
                 json.dump(af3, fh, indent=1)
             write_boltz(name, af3, boltz_dir)
             rows.append({
                 "species": species, "variant": variant, "bundle": name,
-                "dna_length": len(dna),
-                "cdeii_length": float(short["CDEII_Length"]) if variant == "ancestral_cdeii"
-                else float(long_["CDEII_Length"]),
+                "dna_length": len(dna), "cdeii_length": cdeii_len, "dna_from": origin,
                 "dna_at_fraction": af3["userMetadata"]["dna_at_fraction"],
                 "substituted_chains": ",".join(substituted),
                 "protein_chains": len([e for e in af3["sequences"] if "protein" in e]) * 2,
             })
-        print("  %-34s short %3d bp, long %3d bp, three bundles written"
-              % (species, int(short["CDEII_Length"]), int(long_["CDEII_Length"])))
+        print("  %-34s three bundles with its own Cse4" % species)
 
     d = pd.DataFrame(rows)
     d.to_csv(path("results", "prediction_bundles.tsv"), sep="\t", index=False)

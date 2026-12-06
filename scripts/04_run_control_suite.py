@@ -266,6 +266,10 @@ def radical_matrix(info):
     out = np.zeros((n_sp, n_col), dtype=bool)
     usable = np.zeros((n_sp, n_col), dtype=bool)
     cache = {}
+    # who belongs to which genus, worked out once rather than for every column
+    members = {}
+    for i in range(n_sp):
+        members.setdefault(genus[i], []).append(i)
     for col in range(n_col):
         column = mat[:, col]
         letters = [c for c in column if c != "-"]
@@ -276,7 +280,7 @@ def radical_matrix(info):
             here = column[i]
             if here == "-":
                 continue
-            mates = [column[j] for j in range(n_sp) if genus[j] == genus[i] and j != i and column[j] != "-"]
+            mates = [column[j] for j in members[genus[i]] if j != i and column[j] != "-"]
             anc = max(set(mates), key=mates.count) if len(mates) >= 2 else family
             usable[i, col] = True
             if here != anc:

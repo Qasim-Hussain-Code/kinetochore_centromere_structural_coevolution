@@ -568,7 +568,16 @@ CONTROLS = {
 }
 
 
+# the other two histones, needed to build a whole nucleosome for the structure predictions
+# they are not targets and not controls, they are there to complete the particle
+NUCLEOSOME = {
+    "HTA1": "YDR225W",
+    "HTB1": "YDR224C",
+}
+
+
 def all_proteins():
     merged = dict(TARGETS)
     merged.update(CONTROLS)
+    merged.update(NUCLEOSOME)
     return merged

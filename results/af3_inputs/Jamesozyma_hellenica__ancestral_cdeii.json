@@ -1,0 +1,71 @@
+{
+ "name": "Jamesozyma_hellenica__ancestral_cdeii",
+ "modelSeeds": [
+  1
+ ],
+ "sequences": [
+  {
+   "protein": {
+    "id": [
+     "A",
+     "E"
+    ],
+    "sequence": "MQNQQWQESDLDDSNYMLHDESGRSLSISNRLNEEQQLINQRAASLLERTRQRRNLLQYATTPATPPSDRRRYERNSIDNVQTNYDLETSNIEYSNDVAKTDMRETPVLYEDDFVQNFSPEEKVLKREKQKRNKLNRKIMQRLKDKELRRNEFKKYNKPSNLALYEIKKYQKSTDLLISKIPFTRLVKEVTETFTFENENLHWNSMAILALQEASEAYLVGLMEHANLLAIHAKRVTLMKKDVQLARRIRGQFI"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "B",
+     "F"
+    ],
+    "sequence": "MSGRGKGGKGLGKGGAKRHRKILRDNIQGITKPAIRRLARRGGVKRISGLIYEEVRAVLKSFLESVIRDAVTYTEHAKRKTVTSLDVVYALKRQGRTLYGFGG"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "C",
+     "G"
+    ],
+    "sequence": "MSGGKGGKAGSAAKASQSRSAKAGLTFPVGRVHRLLRRGNYAQRIGSGAPVYLTAVLEYLAAEILELAGNAARDNKKTRIIPRHLQLAIRNDDELNKLLGNVTIAQGGVLPNIHQNLLPKKSAKATKASQEL"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "D",
+     "H"
+    ],
+    "sequence": "MSAKAEKKPASKAPAEKKPAAKKTSTSTDGKKRSKARKETYSSYIYKVLKQTHPDTGISQKSMSILNSFVNDIFERIATEASKLAAYNKKSTISAREIQTAVRLILPGELAKHAVSEGTRAVTKYSSSTQA"
+   }
+  },
+  {
+   "dna": {
+    "id": "I",
+    "sequence": "GTCATGTGATAAGCTAAGAAAAATAAAATTATTATTAAGCATAATTAGATTTAGTATTGTGTGCGCTTACCGAACATAGAAAA"
+   }
+  },
+  {
+   "dna": {
+    "id": "J",
+    "sequence": "TTTTCTATGTTCGGTAAGCGCACACAATACTAAATCTAATTATGCTTAATAATAATTTTATTTTTCTTAGCTTATCACATGAC"
+   }
+  }
+ ],
+ "dialect": "alphafold3",
+ "version": 1,
+ "userMetadata": {
+  "species": "Jamesozyma hellenica",
+  "variant": "ancestral_cdeii",
+  "dna_length": 83,
+  "dna_at_fraction": 0.7349,
+  "substituted_chains": [
+   "HTA1",
+   "HTB1"
+  ],
+  "built_utc": "2026-12-06T02:01:29Z",
+  "dna_from": "Jamesozyma lodderae",
+  "cdeii_length": 49.0
+ }
+}

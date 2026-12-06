@@ -1,0 +1,22 @@
+species	variant	bundle	dna_length	cdeii_length	dna_from	dna_at_fraction	substituted_chains	protein_chains
+Jamesozyma gamospora	ancestral_cdeii	Jamesozyma_gamospora__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma gamospora	elongated_cdeii	Jamesozyma_gamospora__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma gamospora	scrambled_cdeii	Jamesozyma_gamospora__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma hellenica	ancestral_cdeii	Jamesozyma_hellenica__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma hellenica	elongated_cdeii	Jamesozyma_hellenica__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma hellenica	scrambled_cdeii	Jamesozyma_hellenica__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma jinghongensis	ancestral_cdeii	Jamesozyma_jinghongensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma jinghongensis	elongated_cdeii	Jamesozyma_jinghongensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma jinghongensis	scrambled_cdeii	Jamesozyma_jinghongensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma lodderae	ancestral_cdeii	Jamesozyma_lodderae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma lodderae	elongated_cdeii	Jamesozyma_lodderae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma lodderae	scrambled_cdeii	Jamesozyma_lodderae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma piceae	ancestral_cdeii	Jamesozyma_piceae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma piceae	elongated_cdeii	Jamesozyma_piceae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma piceae	scrambled_cdeii	Jamesozyma_piceae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma rosinii	ancestral_cdeii	Jamesozyma_rosinii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma rosinii	elongated_cdeii	Jamesozyma_rosinii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma rosinii	scrambled_cdeii	Jamesozyma_rosinii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
+Jamesozyma spencerorum	ancestral_cdeii	Jamesozyma_spencerorum__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
+Jamesozyma spencerorum	elongated_cdeii	Jamesozyma_spencerorum__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
+Jamesozyma spencerorum	scrambled_cdeii	Jamesozyma_spencerorum__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8

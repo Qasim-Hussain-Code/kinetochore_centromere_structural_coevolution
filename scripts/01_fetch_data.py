@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+# collects everything the benchmark starts from, which takes about 10 minutes on a home connection
+# three kinds of input come down here
+#   the centromere tables published with Helsen et al. 2026
+#   the assembly records of every species from NCBI, including the quality numbers
+#   the cryo-EM and crystal structures from the PDB that place a protein against DNA
+# every file is checksummed and written into data/manifest.tsv as it arrives
+# the genome assemblies themselves are not fetched here, step 02 pulls them one at a time
+#
+# usage:
+#   python scripts/01_fetch_data.py
+#   python scripts/01_fetch_data.py --force
+
+import argparse
+import os
+import time
+
+import pandas as pd
+
+from lib_kcsc import (
+    download,
+    ensure_dir,
+    get_json,
+    log_resources,
+    manifest_add,
+    path,
+)
+
+################## the published tables ##################
+# the supplementary files of Helsen et al., Nature 651:1012-1019 (2026)
+# doi 10.1038/s41586-025-09779-1
+# MOESM3 is Supplementary Data 2, every annotated centromere across 138 species
+# MOESM6 is Supplementary Data 5, the species names with their GenBank assembly accessions
+# the colon and the slash in the doi are escaped in the link, so we fill the number in with format
+ESM_BASE = (
+    "https://static-content.springer.com/esm/"
+    "art%3A10.1038%2Fs41586-025-09779-1/MediaObjects/41586_2025_9779_MOESM{num}_ESM.xlsx"
+)
+SUPP_FILES = {
+    3: ("centromere_atlas", "Supplementary Data 2, centromere sequences across Saccharomycetaceae"),
+    6: ("species_assemblies", "Supplementary Data 5, species names and GenBank assembly identifiers"),
+}
+
+# the reference proteome, used as the blast query set and as the reciprocal best hit target
+SGD_PROTEOME = (
+    "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/"
+    "GCF_000146045.2_R64/GCF_000146045.2_R64_protein.faa.gz"
+)
+SGD_CDS = (
+    "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/"
+    "GCF_000146045.2_R64/GCF_000146045.2_R64_cds_from_genomic.fna.gz"
+)
+
+################## the structures ##################
+# only experimental structures, and only ones that hold the protein and DNA together
+# the four entries first suggested for this project did not work out, see docs/analysis_plan.md
+# 6QLD  CCAN with a Cse4 nucleosome and 125 bp of DNA, has Mif2 and Cse4
+# 8OW0  Cbf1 and the CCAN on centromeric CEN3 DNA
+# 8OVW  the same complex, a second copy
+# 8OW1  the whole inner kinetochore on a Cse4 nucleosome, has the CBF3 subunits
+# 6GYS  CBF3 on CEN3 DNA, the only structure that puts both Ndc10 and Cep3 against DNA
+# 6UPH  centromeric nucleosome at 2.7 A, the sharpest view of Cse4 on DNA
+# 7K78  Cse4 nucleosome with 136 bp of DNA
+# 7K7G  an ordinary H3 nucleosome, this is the negative control structure
+STRUCTURES = ["6QLD", "8OW0", "8OVW", "8OW1", "6GYS", "6UPH", "7K78", "7K7G"]
+
+NCBI_DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/%s/dataset_report"
+
+
+def fetch_supplementary(force):
+    print("")
+    print("################## published centromere tables ##################")
+    out = {}
+    for num, (name, note) in SUPP_FILES.items():
+        url = ESM_BASE.format(num=num)
+        dest = path("data", "raw", "helsen2026_%s.xlsx" % name)
+        if os.path.exists(dest) and not force:
+            print("  %s is already here" % os.path.basename(dest))
+        else:
+            print("  getting %s" % note)
+            download(url, dest)
+        manifest_add("supplementary", name, url, dest)
+        out[name] = dest
+    return out
+
+
+def read_atlas(xlsx):
+    # the sheet has one blank column on the left and its real header on the second row
+    d = pd.read_excel(xlsx, header=1).iloc[:, 1:]
+    d = d.dropna(subset=["Species"]).copy()
+    d["CDEII_Length"] = pd.to_numeric(d["CDEII_Length"], errors="coerce")
+    d["CDEII_AT"] = pd.to_numeric(d["CDEII_AT"], errors="coerce")
+    d = d.dropna(subset=["CDEII_Length"])
+    d["genus"] = d["Species"].str.split().str[0]
+    return d
+
+
+def read_species(xlsx):
+    d = pd.read_excel(xlsx, header=1).iloc[:, 1:]
+    d = d.dropna(subset=["Species_Name"]).copy()
+    d = d.rename(columns={"Species_Name": "species", "Genbank_Assembly": "accession"})
+    # four of the Hanseniaspora accessions are typed with a space where the underscore belongs
+    # the underscore versions all resolve at NCBI, so we put the underscore back
+    d["accession"] = d["accession"].astype(str).str.strip().str.replace(" ", "_", regex=False)
+    d["species"] = d["species"].astype(str).str.strip()
+    return d[["species", "accession"]]
+
+
+def fetch_assembly_reports(accessions, force):
+    # the assembly quality numbers are needed later to test whether a patchy assembly
+    # can predict the centromere label on its own, so we keep N50, contig counts and GC
+    print("")
+    print("################## assembly records from NCBI ##################")
+    dest = path("data", "interim", "assembly_reports.tsv")
+    if os.path.exists(dest) and not force:
+        print("  assembly_reports.tsv is already here")
+        return dest
+
+    rows = []
+    # the api takes a list of accessions, we send them in small batches to be kind to it
+    batch = 40
+    for i in range(0, len(accessions), batch):
+        chunk = accessions[i : i + batch]
+        url = (NCBI_DATASETS % ",".join(chunk)) + "?page_size=%d" % (batch + 5)
+        rep = get_json(url)
+        for r in rep.get("reports", []):
+            info = r.get("assembly_info", {}) or {}
+            stats = r.get("assembly_stats", {}) or {}
+            rows.append(
+                {
+                    "accession": r.get("accession"),
+                    "organism": (r.get("organism", {}) or {}).get("organism_name"),
+                    "tax_id": (r.get("organism", {}) or {}).get("tax_id"),
+                    "assembly_level": info.get("assembly_level"),
+                    "submitter": info.get("submitter"),
+                    "release_date": info.get("release_date"),
+                    "has_annotation": bool(r.get("annotation_info")),
+                    "genome_size": stats.get("total_sequence_length"),
+                    "contig_n50": stats.get("contig_n50"),
+                    "scaffold_n50": stats.get("scaffold_n50"),
+                    "number_of_contigs": stats.get("number_of_contigs"),
+                    "number_of_scaffolds": stats.get("number_of_scaffolds"),
+                    "gc_percent": stats.get("gc_percent"),
+                }
+            )
+        print("  %d of %d accessions done" % (min(i + batch, len(accessions)), len(accessions)))
+        time.sleep(0.4)
+
+    d = pd.DataFrame(rows)
+    d.to_csv(dest, sep="\t", index=False)
+    print("  wrote %d assembly records" % len(d))
+    missing = len(accessions) - d["accession"].nunique()
+    if missing > 0:
+        print("  %d accessions came back with no record and are left out" % missing)
+    return dest
+
+
+def fetch_reference_proteome(force):
+    print("")
+    print("################## S. cerevisiae reference ##################")
+    out = {}
+    for name, url in (("protein", SGD_PROTEOME), ("cds", SGD_CDS)):
+        dest = path("data", "raw", "GCF_000146045.2_R64_%s.%s.gz" % (name, "faa" if name == "protein" else "fna"))
+        if os.path.exists(dest) and not force:
+            print("  %s is already here" % os.path.basename(dest))
+        else:
+            print("  getting the reference %s set" % name)
+            download(url, dest)
+        manifest_add("reference", "GCF_000146045.2_R64_%s" % name, url, dest)
+        out[name] = dest
+    return out
+
+
+def fetch_structures(force):
+    # mmCIF rather than the old pdb format, a few of these complexes have more chains
+    # than the pdb format can label
+    print("")
+    print("################## structures from the PDB ##################")
+    ensure_dir(path("data", "structures"))
+    for pdb_id in STRUCTURES:
+        dest = path("data", "structures", "%s.cif.gz" % pdb_id.lower())
+        url = "https://files.rcsb.org/download/%s.cif.gz" % pdb_id.lower()
+        if os.path.exists(dest) and not force:
+            print("  %s is already here" % pdb_id)
+        else:
+            print("  getting %s" % pdb_id)
+            download(url, dest)
+        manifest_add("structure", pdb_id, url, dest)
+    return [path("data", "structures", "%s.cif.gz" % p.lower()) for p in STRUCTURES]
+
+
+def main():
+    ap = argparse.ArgumentParser(description="fetch the published tables, assembly records and structures")
+    ap.add_argument("--force", action="store_true", help="download everything again even if it is already here")
+    args = ap.parse_args()
+
+    started = time.time()
+    ensure_dir(path("data", "raw"))
+    ensure_dir(path("data", "interim"))
+
+    supp = fetch_supplementary(args.force)
+
+    atlas = read_atlas(supp["centromere_atlas"])
+    species = read_species(supp["species_assemblies"])
+    print("")
+    print("  the atlas has %d centromeres in %d species and %d genera"
+          % (len(atlas), atlas["Species"].nunique(), atlas["genus"].nunique()))
+    print("  the species table lists %d assemblies" % species["accession"].nunique())
+
+    # keep a tidy copy of both, every later step reads these and not the spreadsheets
+    atlas_out = path("data", "interim", "centromeres.tsv")
+    atlas.to_csv(atlas_out, sep="\t", index=False)
+    species_out = path("data", "interim", "species.tsv")
+    species.to_csv(species_out, sep="\t", index=False)
+
+    # species that have centromeres annotated but no assembly accession cannot be used later
+    with_cen = set(atlas["Species"])
+    listed = set(species["species"])
+    orphans = sorted(with_cen - listed)
+    if orphans:
+        print("  %d species in the atlas are not in the species table: %s"
+              % (len(orphans), ", ".join(orphans[:5]) + (" ..." if len(orphans) > 5 else "")))
+
+    # two of the Mucoromycota genomes in the species table are JGI links rather than NCBI
+    # accessions, we leave those two out because the rest of the pipeline reads from NCBI
+    accessions = sorted(a for a in species["accession"].dropna().unique() if a.startswith(("GCA_", "GCF_")))
+    not_ncbi = sorted(a for a in species["accession"].dropna().unique() if not a.startswith(("GCA_", "GCF_")))
+    if not_ncbi:
+        print("  %d entries are not NCBI accessions and are skipped" % len(not_ncbi))
+    fetch_assembly_reports(accessions, args.force)
+    fetch_reference_proteome(args.force)
+    fetch_structures(args.force)
+
+    print("")
+    print("  everything is listed in data/manifest.tsv with its sha256")
+    log_resources("01_fetch_data", started, "atlas %d centromeres" % len(atlas))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+kind	name	url	local_file	bytes	sha256	retrieved_utc
+supplementary	centromere_atlas	https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-025-09779-1/MediaObjects/41586_2025_9779_MOESM3_ESM.xlsx	data/raw/helsen2026_centromere_atlas.xlsx	202971	9e792782d576bb03732fc4762b2560017b7280743beae3bae6cd2913708d7a19	2026-12-06T00:42:36Z
+supplementary	species_assemblies	https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-025-09779-1/MediaObjects/41586_2025_9779_MOESM6_ESM.xlsx	data/raw/helsen2026_species_assemblies.xlsx	13682	54bff9189e4582fe6d131533cf7abcba2f4596219dc3c22a1f778bc4d95ee326	2026-12-06T00:42:37Z
+reference	GCF_000146045.2_R64_protein	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_protein.faa.gz	data/raw/GCF_000146045.2_R64_protein.faa.gz	1848181	43b97707ae1a08a4b30c200aba6e5c39be47c674321b096478065a2400b1494e	2026-12-06T00:44:21Z
+reference	GCF_000146045.2_R64_cds	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_cds_from_genomic.fna.gz	data/raw/GCF_000146045.2_R64_cds.fna.gz	3026445	462f7658206ed614caeb045c54f3a3fa8ee7f176a88269155de851bbb8834f6a	2026-12-06T00:44:28Z
+structure	6QLD	https://files.rcsb.org/download/6qld.cif.gz	data/structures/6qld.cif.gz	703485	80f23523db4f557d170f39b1107444ced61cd21b861d0fcc9b2d95b6e4a59168	2026-12-06T00:44:30Z
+structure	8OW0	https://files.rcsb.org/download/8ow0.cif.gz	data/structures/8ow0.cif.gz	1611104	586af149c5d7b8ccd45d2f2b9a794ffa032640cf75a48c0ad9fad344ce29cf35	2026-12-06T00:44:32Z
+structure	8OVW	https://files.rcsb.org/download/8ovw.cif.gz	data/structures/8ovw.cif.gz	683811	a7d856931acaddc93080ead908b5e9b732fb97414f2cb307c1cf2a1afd80af91	2026-12-06T00:44:32Z
+structure	8OW1	https://files.rcsb.org/download/8ow1.cif.gz	data/structures/8ow1.cif.gz	1811784	f4a73b266961b8c898e6f467945fd288adad6a3086cb6c5c61b5115cb6b77b0a	2026-12-06T00:44:34Z
+structure	6GYS	https://files.rcsb.org/download/6gys.cif.gz	data/structures/6gys.cif.gz	890286	cb8d55fbbbe0eab037ec8041c9ef728e2139dd33871c6b7de3a473201cbc34ef	2026-12-06T00:44:35Z
+structure	6UPH	https://files.rcsb.org/download/6uph.cif.gz	data/structures/6uph.cif.gz	269220	683f110cb7d594f7c584e78f5b59743f85cbf1a3fbf6c5f494ba6a075e5fcfbf	2026-12-06T00:44:36Z
+structure	7K78	https://files.rcsb.org/download/7k78.cif.gz	data/structures/7k78.cif.gz	333495	e493d15976fa93d61be8cd29fe6c13be817aef67bd172745bf8449f88b7772ca	2026-12-06T00:44:37Z
+structure	7K7G	https://files.rcsb.org/download/7k7g.cif.gz	data/structures/7k7g.cif.gz	272124	47ec6dd7169123b680f8eed1b566161f093bba798a8d6d60478e1c0c21652a7e	2026-12-06T00:44:38Z

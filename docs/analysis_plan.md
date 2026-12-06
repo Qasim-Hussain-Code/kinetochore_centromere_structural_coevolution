@@ -449,3 +449,31 @@ held out species and every species of that genus is positive, because the recons
 ancestral length of that genus falls between its two length regimes. Removing Lachancea from
 the held out set drops the transfer AUROC from 0.63 to 0.48. Most of what the primary analysis
 appeared to detect was the identity of one genus.
+
+### 2026-12-06, amendment 11: the selection tests, run after the main result
+
+The selection stage of step 02 was written before the main run but never ran in it. It was run
+after amendment 10, as a check that the orthologues found here give the answer Helsen et al.
+(2026) report for Cbf1 in Jamesozyma, not as a test of the transfer question. Nothing from it
+goes into the frozen model, the labels or any control.
+
+The settings follow the paper and were fixed before any result was read. Each of the five
+proteins is aligned for the Jamesozyma species alone with MAFFT, converted to a codon alignment
+and trimmed with trimAl gappyout. The paper used Gblocks for the trimming. Subsetting the
+trimmed alignment of all 163 species instead would have kept 123 codons of CBF1, residues 201
+to 323 of the S. cerevisiae protein, and none of the N terminal tail where the paper places its
+signal. The genus alone keeps 338. The tree is the species tree pruned to the same species and
+unrooted. aBSREL (HyPhy 2.5.104) tests every branch, with the
+Holm corrected p value it reports. contrast-FEL, which the paper also ran, is not repeated.
+
+Result. aBSREL finds episodic diversifying selection on the Cbf1 branch of J. spencerorum
+(corrected p = 0.0025), the branch the paper names, and on two inner Cbf1 branches, the one
+above J. gamospora and J. hellenica (p = 1.0e-11) and the one above J. jinghongensis and
+J. spencerorum (p = 0.021). Ndc10 shows it on the J. gamospora and J. hellenica tips (p = 0.0006
+for each). Cse4, Mif2 and Cep3 show none. The paper reports eight significant branches across
+the inner kinetochore proteins of the genus, but which branches they are is shown only in its
+Figure 4d, so beyond the Cbf1 branch of J. spencerorum the overlap is not checked here. HyPhy
+deleted one inner branch of the CBF1 tree that it estimated at zero length, so 10 of 11 branches
+were tested for that gene. aBSREL does not give exactly the same p values from run to run. Three
+runs on CBF1 gave the same three branches, with the branch above J. jinghongensis and
+J. spencerorum at p = 0.021 twice and 0.015 once.

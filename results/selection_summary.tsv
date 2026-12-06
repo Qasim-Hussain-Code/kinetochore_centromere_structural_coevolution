@@ -1,0 +1,6 @@
+gene	species_in_clade	trimmed_codons	branches_in_tree	branches_tested	branches_p_below_0.05	lowest_corrected_p	branch_with_lowest_p
+CBF1	7	338	11	10	3	1.037947505722059e-11	Node3 (Jamesozyma_gamospora,Jamesozyma_hellenica)
+CEP3	7	623	11	11	0	0.08154033094457591	Node2 (Jamesozyma_gamospora,Jamesozyma_hellenica,Jamesozyma_lodderae)
+CSE4	7	233	11	11	0	0.7770929059148031	Jamesozyma_piceae
+MIF2	6	621	9	9	0	0.06431563249826294	Jamesozyma_hellenica
+NDC10	7	920	11	11	2	0.0005675028553130401	Jamesozyma_hellenica

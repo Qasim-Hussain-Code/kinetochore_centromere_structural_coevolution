@@ -28,9 +28,11 @@ data/structures/*
 *.faa.gz
 *.zip
 
-# Logs keep their directory but not their contents
+# Logs keep their directory, the time and memory of each step and the program versions
 logs/*
 !logs/.gitkeep
+!logs/resources.tsv
+!logs/tool_versions.tsv
 
 # Python
 __pycache__/

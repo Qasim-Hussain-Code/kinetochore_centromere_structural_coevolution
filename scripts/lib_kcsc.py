@@ -114,13 +114,18 @@ def manifest_add(kind, name, url, local_file):
         sha256_of(local_file),
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     ]
-    seen = set()
+    seen = {}
     if not new:
         with open(mf) as fh:
             for line in fh.read().splitlines()[1:]:
                 if line:
-                    seen.add(tuple(line.split("\t")[:3]))
+                    f = line.split("\t")
+                    seen[tuple(f[:3])] = f[5]
+    # a file we already have a row for is checked against the checksum in that row
     if tuple(row[:3]) in seen:
+        if seen[tuple(row[:3])] != row[5]:
+            print("  warning: %s is not the same file we downloaded, its sha256 differs from "
+                  "the one in data/manifest.tsv" % name)
         return
     with open(mf, "a") as fh:
         if new:
@@ -664,13 +669,15 @@ def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblin
 
 
 ################## running other programs ##################
-def run(cmd, quiet=True, check=True):
+def run(cmd, quiet=True, check=True, cwd=None):
     # cmd is a list, never a string, so that species names with spaces cause no trouble
+    # cwd is for programs such as hyphy that write log files into the folder they run in
     res = subprocess.run(
         cmd,
         stdout=subprocess.PIPE if quiet else None,
         stderr=subprocess.STDOUT if quiet else None,
         text=True,
+        cwd=cwd,
     )
     if check and res.returncode != 0:
         tail = (res.stdout or "")[-1500:]

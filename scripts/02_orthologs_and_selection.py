@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # finds the kinetochore proteins in every genome, aligns them and looks for selection
-# this is the long step, about an hour on a laptop with four jobs running at once
+# this is the long step, about 1 h 50 min on our laptop, most of it the species tree
 #
 # it works the way Helsen et al. did it, because most of these assemblies carry no
 # annotation at all, only 50 of the 163 do
@@ -424,27 +424,31 @@ def codon_align(prot_aln, cds):
     return out
 
 
-def align_one_gene(faa):
+def align_one_gene(faa, out_dir=None):
     # mafft makes a working folder of its own and puts it wherever TMPDIR points
     # without this it litters the repository with mafft.XXXXXXXX folders
     os.environ["TMPDIR"] = scratch_dir()
+    # the alignments of all species go to data/interim/alignments
+    # the selection tests pass a folder of their own
+    if out_dir is None:
+        out_dir = path("data", "interim", "alignments")
     gene = os.path.basename(faa)[:-4]
     prot = read_fasta(faa)
     if len(prot) < 4:
         return {"gene": gene, "sequences": len(prot), "aligned_codons": 0,
                 "trimmed_codons": 0, "status": "too few sequences"}
-    aln_faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
+    aln_faa = os.path.join(out_dir, "%s.aln.faa" % gene)
     txt = run(["mafft", "--auto", "--quiet", "--anysymbol", faa])
     with open(aln_faa, "w") as fh:
         fh.write(txt)
 
     cds = read_fasta(faa.replace(".faa", ".fna"))
     codon = codon_align(read_fasta(aln_faa), cds)
-    aln_fna = path("data", "interim", "alignments", "%s.aln.fna" % gene)
+    aln_fna = os.path.join(out_dir, "%s.aln.fna" % gene)
     write_fasta(codon, aln_fna)
 
     # trimAl on the codon alignment, which is what keeps it readable by hyphy
-    trimmed = path("data", "interim", "alignments", "%s.trim.fna" % gene)
+    trimmed = os.path.join(out_dir, "%s.trim.fna" % gene)
     run(["trimal", "-in", aln_fna, "-out", trimmed, "-gappyout", "-fasta"])
     t = read_fasta(trimmed)
     width = len(next(iter(t.values()))) if t else 0
@@ -523,10 +527,45 @@ def stage_tree(threads):
 
 
 ################## selection in the discovery clade ##################
+def prune_species_tree(keep, out_file):
+    # the species tree cut down to the species being tested
+    # the support values are taken off, since hyphy would read them as node names
+    import dendropy
+    tree = dendropy.Tree.get(path=path("results", "species_tree.treefile"), schema="newick",
+                             preserve_underscores=True)
+    tree.retain_taxa_with_labels(keep)
+    # cutting the tree down can leave a root with two branches, and aBSREL wants it unrooted
+    tree.deroot()
+    tree.seed_node.edge.length = None
+    for node in tree.internal_nodes():
+        node.label = None
+    tree.write(path=out_file, schema="newick", suppress_rooting=True,
+               unquoted_underscores=True)
+
+
+def branch_species(newick):
+    # hyphy names the inner branches Node2, Node3 and so on
+    # this lists the species below each of them, so a reader can tell which branch it is
+    import dendropy
+    # hyphy leaves the closing semicolon off its trees
+    if not newick.rstrip().endswith(";"):
+        newick = newick.rstrip() + ";"
+    tree = dendropy.Tree.get(data=newick, schema="newick", preserve_underscores=True)
+    out = {}
+    for node in tree.internal_nodes():
+        if node.label:
+            out[node.label] = ",".join(sorted(leaf.taxon.label for leaf in node.leaf_iter()))
+    return out
+
+
 def stage_selection(threads):
     # aBSREL asks whether any branch shows episodic diversifying selection
-    # contrast-FEL compares the rate at each site between the chosen branch and the rest
-    # this is the test Helsen et al. ran on the Jamesozyma genus, so we run the same one
+    # Helsen et al. ran it on each inner kinetochore protein in the Jamesozyma genus
+    # and found it on the Cbf1 branch of J. spencerorum, so this is a check that our
+    # orthologues give the same answer as theirs
+    # like them we align the genus on its own, because trimming the alignment of all
+    # 163 species throws away the fast evolving tails where their Cbf1 signal sits
+    # nothing from this stage goes into the frozen model
     print("")
     print("################## selection tests on the discovery clade ##################")
     hyphy = shutil.which("hyphy")
@@ -540,57 +579,78 @@ def stage_selection(threads):
                     if s.startswith(DISCOVERY_GENUS)})
     print("  the discovery clade is %s with %d species" % (DISCOVERY_GENUS, len(clade)))
 
+    work = ensure_dir(path("data", "interim", "selection"))
     ensure_dir(path("results", "selection"))
-    rows = []
+    rows, branch_rows = [], []
     for gene in sorted(TARGETS):
-        aln_file = path("data", "interim", "alignments", "%s.trim.fna" % gene)
-        if not os.path.exists(aln_file):
-            print("  %-6s no alignment, skipped" % gene)
+        faa = path("data", "interim", "orthologs", "%s.faa" % gene)
+        if not os.path.exists(faa):
+            print("  %-6s no orthologues, skipped" % gene)
             continue
-        aln = read_fasta(aln_file)
-        sub = {k: v for k, v in aln.items() if k in clade}
-        if len(sub) < 4:
-            print("  %-6s only %d of the clade species have this gene, skipped" % (gene, len(sub)))
+        prot = {k: v for k, v in read_fasta(faa).items() if k in clade}
+        cds = {k: v for k, v in read_fasta(faa[:-4] + ".fna").items() if k in prot}
+        if len(prot) < 4:
+            print("  %-6s only %d of the clade species have this gene, skipped" % (gene, len(prot)))
             continue
 
-        work = ensure_dir(os.path.join(scratch_dir(), "hyphy", gene))
-        sub_file = os.path.join(work, "%s.fna" % gene)
-        write_fasta(sub, sub_file)
-        # a tree for just these species, estimated from this gene
-        run(["iqtree2", "-s", sub_file, "-m", "GTR+G4", "-T", str(threads),
-             "--prefix", os.path.join(work, gene), "-redo", "--quiet"])
-        tree_file = os.path.join(work, "%s.treefile" % gene)
+        # align, codon align and trim the genus on its own
+        clade_faa = os.path.join(work, "%s.faa" % gene)
+        write_fasta(prot, clade_faa)
+        write_fasta(cds, clade_faa[:-4] + ".fna")
+        aln = align_one_gene(clade_faa, out_dir=work)
+        aln_file = os.path.join(work, "%s.trim.fna" % gene)
+        tree_file = os.path.join(work, "%s.tree" % gene)
+        prune_species_tree(sorted(prot), tree_file)
 
         out_json = path("results", "selection", "%s_absrel.json" % gene)
+        # hyphy runs inside the work folder, so its errors.log does not land in the repository
+        # what it prints is kept next to the alignment
         try:
-            run([hyphy, "absrel", "--alignment", sub_file, "--tree", tree_file,
-                 "--output", out_json, "--branches", "All"], quiet=True)
+            txt = run([hyphy, "CPU=%d" % threads, "absrel", "--alignment", aln_file,
+                       "--tree", tree_file, "--output", out_json, "--branches", "All"],
+                      quiet=True, cwd=work)
         except RuntimeError as err:
             print("  %-6s aBSREL did not finish: %s" % (gene, str(err)[:80]))
             continue
+        with open(os.path.join(work, "%s_absrel.log" % gene), "w") as fh:
+            fh.write(txt)
 
         with open(out_json) as fh:
             res = json.load(fh)
         tested = res.get("branch attributes", {}).get("0", {})
-        best_p, best_branch = 1.0, ""
-        for branch, attrs in tested.items():
-            p = attrs.get("Corrected P-value")
-            if p is not None and p < best_p:
-                best_p, best_branch = float(p), branch
-        n_sig = sum(
-            1 for a in tested.values()
-            if a.get("Corrected P-value") is not None and float(a["Corrected P-value"]) < 0.05
-        )
-        rows.append({"gene": gene, "species_in_clade": len(sub),
+        below = branch_species(res["input"]["trees"]["0"])
+        for branch, attrs in sorted(tested.items()):
+            branch_rows.append({
+                "gene": gene,
+                "branch": branch,
+                "tip": branch in prot,
+                "species_below": branch if branch in prot else below.get(branch, ""),
+                "rate_classes": attrs.get("Rate classes"),
+                "baseline_omega": attrs.get("Baseline MG94xREV omega ratio"),
+                "uncorrected_p": attrs.get("Uncorrected P-value"),
+                "corrected_p": attrs.get("Corrected P-value"),
+            })
+        pvals = [(float(a["Corrected P-value"]), b) for b, a in tested.items()
+                 if a.get("Corrected P-value") is not None]
+        best_p, best_branch = min(pvals) if pvals else (1.0, "")
+        if best_branch in below:
+            best_branch = "%s (%s)" % (best_branch, below[best_branch])
+        n_sig = sum(1 for p, _ in pvals if p < 0.05)
+        # an unrooted tree of n species has 2n - 3 branches
+        # hyphy deletes inner branches it estimates at zero length, so fewer can be tested
+        rows.append({"gene": gene, "species_in_clade": len(prot),
+                     "trimmed_codons": aln["trimmed_codons"],
+                     "branches_in_tree": 2 * len(prot) - 3,
                      "branches_tested": len(tested), "branches_p_below_0.05": n_sig,
                      "lowest_corrected_p": best_p, "branch_with_lowest_p": best_branch})
-        print("  %-6s %d branches tested, %d with corrected p below 0.05, lowest p %.3g"
-              % (gene, len(tested), n_sig, best_p))
+        print("  %-6s %d codons, %d branches tested, %d with corrected p below 0.05, lowest p %.3g on %s"
+              % (gene, aln["trimmed_codons"], len(tested), n_sig, best_p, best_branch))
 
     if rows:
-        d = pd.DataFrame(rows)
-        d.to_csv(path("results", "selection_summary.tsv"), sep="\t", index=False)
-        print("  written to results/selection_summary.tsv")
+        pd.DataFrame(rows).to_csv(path("results", "selection_summary.tsv"), sep="\t", index=False)
+        pd.DataFrame(branch_rows).to_csv(path("results", "selection_branches.tsv"), sep="\t",
+                                         index=False)
+        print("  written to results/selection_summary.tsv and results/selection_branches.tsv")
 
 
 def main():

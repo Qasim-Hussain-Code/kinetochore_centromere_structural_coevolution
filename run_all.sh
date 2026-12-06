@@ -57,6 +57,27 @@ export KCSC_SCRATCH="${KCSC_SCRATCH:-${TMPDIR:-/tmp}/kcsc_scratch}"
 mkdir -p "$KCSC_SCRATCH"
 echo "scratch folder: $KCSC_SCRATCH"
 
+# write down the version of every program, so a run can be compared with ours
+mkdir -p logs
+{
+    printf "program\tversion\n"
+    printf "python\t%s\n" "$("$PY" --version 2>&1 | head -1)"
+    printf "mafft\t%s\n" "$(mafft --version 2>&1 | head -1)"
+    printf "tblastn\t%s\n" "$(tblastn -version 2>&1 | head -1)"
+    printf "trimal\t%s\n" "$(trimal --version 2>&1 | grep -m1 trimAl)"
+    printf "iqtree2\t%s\n" "$(iqtree2 --version 2>&1 | grep -m1 IQ-TREE)"
+    if command -v hyphy > /dev/null; then
+        printf "hyphy\t%s\n" "$(hyphy --version 2>&1 | head -1)"
+    fi
+    "$PY" -c '
+import importlib.metadata as m
+for p in ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib", "statsmodels",
+          "biopython", "gemmi", "dendropy"]:
+    print("%s\t%s" % (p, m.version(p)))
+'
+} > logs/tool_versions.tsv
+echo "program versions written to logs/tool_versions.tsv"
+
 run_step () {
     local num="$1"; shift
     if [ -n "$ONLY" ] && [ "$ONLY" != "$num" ]; then return 0; fi
@@ -70,8 +91,9 @@ run_step () {
 # the tables, the assembly records and the structures
 run_step 01 scripts/01_fetch_data.py
 
-# the long one, about 25 minutes with four jobs
-# it searches every genome, builds the alignments, the tree and the selection tests
+# the long one, it searches every genome, builds the alignments and the tree
+# and runs the selection tests on the discovery genus
+# on our laptop the search took 11 min, the alignments 19 min and the tree 1 h 15 min
 run_step 02 scripts/02_orthologs_and_selection.py --stage queries
 run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS" $QUICK
 run_step 02 scripts/02_orthologs_and_selection.py --stage collect

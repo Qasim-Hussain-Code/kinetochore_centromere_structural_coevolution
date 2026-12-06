@@ -277,6 +277,19 @@ def grantham(a, b):
     )
 
 
+def commonest(items):
+    # the commonest item, and when two are equally common the one that comes first
+    # in alphabetical order
+    #
+    # max(set(x), key=x.count) looks like the obvious way to write this and is wrong:
+    # python randomises string hashing between runs, so the order a set is walked in
+    # changes, and a tie then goes to a different item each time the pipeline is run.
+    # sorting first makes the answer the same every time.
+    if not items:
+        return None
+    return max(sorted(set(items)), key=items.count)
+
+
 def entropy_of(column):
     # shannon entropy of one alignment column, scaled so that 1 is as variable as it gets
     import math

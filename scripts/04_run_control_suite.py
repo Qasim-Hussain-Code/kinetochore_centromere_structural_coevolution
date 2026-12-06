@@ -28,6 +28,7 @@ import pandas as pd
 from lib_kcsc import (
     RADICAL_CUTOFF,
     TARGETS,
+    commonest,
     ensure_dir,
     grantham,
     log_resources,
@@ -275,13 +276,13 @@ def radical_matrix(info):
         letters = [c for c in column if c != "-"]
         if not letters:
             continue
-        family = max(set(letters), key=letters.count)
+        family = commonest(letters)
         for i in range(n_sp):
             here = column[i]
             if here == "-":
                 continue
             mates = [column[j] for j in members[genus[i]] if j != i and column[j] != "-"]
-            anc = max(set(mates), key=mates.count) if len(mates) >= 2 else family
+            anc = commonest(mates) if len(mates) >= 2 else family
             usable[i, col] = True
             if here != anc:
                 key = (anc, here)

@@ -351,3 +351,19 @@ to its genus median. The whole tree estimate is still computed and written to
 This choice is about which relatives define an ancestral state, and it was made on that
 reasoning rather than on what it did to any metric. The label counts it produces are reported
 in the README whatever they are.
+
+### 2026-12-06, amendment 7: the conservation feature as written was a constant
+
+Feature 3 of section 8 is the mean normalised Shannon entropy at interface positions. Entropy
+at a column is a property of the column, not of any one species, so as written the feature
+took the same value for every species and carried no information at all. In the discovery
+clade all seven species scored 0.731.
+
+It is replaced by `conserved_site_shift`, which keeps the same ingredients and makes them
+specific to the species: for each interface position where the species carries a residue other
+than the ancestral one, the position's conservation, one minus its entropy, is added up, and
+the total is divided by the number of interface positions scored. A change at a position the
+rest of the clade holds still therefore counts for more than a change at a position that
+varies anyway. The feature count stays at five.
+
+This was found and fixed before the model was fitted.

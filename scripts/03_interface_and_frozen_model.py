@@ -37,6 +37,7 @@ from lib_kcsc import (
     entropy_of,
     grantham,
     log_resources,
+    commonest,
     nei_gojobori,
     path,
     read_fasta,
@@ -406,7 +407,8 @@ def stage_labels():
 def stage_features(iface, labels):
     print("")
     print("################## turning the interface into numbers ##################")
-    iface_pos = {r.gene: [int(x) for x in str(r.positions).split(",") if x]
+    # Mif2 has no contacting residue at all, so its position list comes back empty
+    iface_pos = {r.gene: [int(x) for x in str(r.positions).split(",") if x.strip().isdigit()]
                  for r in iface.itertuples()}
 
     per_species = {}
@@ -447,7 +449,7 @@ def stage_features(iface, labels):
         family_consensus = {}
         for col in iface_cols:
             column = [aln[s][col] for s in species_list]
-            family_consensus[col] = max(set(column), key=column.count)
+            family_consensus[col] = commonest(column)
 
         entropies = {}
         for col in iface_cols:
@@ -457,13 +459,14 @@ def stage_features(iface, labels):
             genus = genus_of[s]
             mates = [m for m in by_genus[genus] if m != s]
             radical = charge = n_used = 0
+            conserved_hits = 0.0
             for col in iface_cols:
                 here = aln[s][col]
                 if here == "-":
                     continue
                 if len(mates) >= 2:
                     column = [aln[m][col] for m in mates]
-                    anc = max(set(column), key=column.count)
+                    anc = commonest(column)
                 else:
                     anc = family_consensus[col]
                 if anc == "-":
@@ -473,6 +476,9 @@ def stage_features(iface, labels):
                     if grantham(anc, here) >= RADICAL_CUTOFF:
                         radical += 1
                     charge += CHARGE.get(here, 0) - CHARGE.get(anc, 0)
+                    # a change at a position the rest of the clade holds still counts for
+                    # more than a change at a position that moves about anyway
+                    conserved_hits += 1.0 - entropies[col]
             if n_used == 0:
                 continue
 
@@ -481,7 +487,7 @@ def stage_features(iface, labels):
                 lo, hi = max(0, col - 5), min(len(sc), col + 6)
                 window = aln[s][lo:hi]
                 gaps += window.count("-") > 0
-            cons = float(np.mean([1.0 - entropies[c] for c in iface_cols]))
+            conserved_shift = conserved_hits / n_used
 
             # dN/dS at the interface against the rest of the same protein
             # the comparison is against the commonest codon among the other species of the
@@ -499,7 +505,7 @@ def stage_features(iface, labels):
                         if len(my_codon) != 3 or "-" in my_codon or not their:
                             continue
                         mine.append(my_codon)
-                        theirs.append(max(set(their), key=their.count))
+                        theirs.append(commonest(their))
                     return "".join(mine), "".join(theirs)
 
                 try:
@@ -518,7 +524,7 @@ def stage_features(iface, labels):
             rec = per_species.setdefault(name, {"species": name})
             rec["%s_radical_frac" % gene] = radical / n_used
             rec["%s_net_charge_shift" % gene] = charge
-            rec["%s_interface_conservation" % gene] = cons
+            rec["%s_conserved_site_shift" % gene] = conserved_shift
             rec["%s_indel_burden" % gene] = gaps / len(iface_cols)
             rec["%s_interface_dnds_ratio" % gene] = ratio
 
@@ -528,13 +534,13 @@ def stage_features(iface, labels):
     feat = pd.DataFrame(list(per_species.values()))
 
     # the five features of the frozen model are the kinetochore proteins pooled together
-    for base in ("radical_frac", "net_charge_shift", "interface_conservation",
+    for base in ("radical_frac", "net_charge_shift", "conserved_site_shift",
                  "indel_burden", "interface_dnds_ratio"):
         cols = ["%s_%s" % (g, base) for g in TARGETS if "%s_%s" % (g, base) in feat.columns]
         if cols:
             feat[base] = feat[cols].mean(axis=1, skipna=True)
     # the same five numbers for canonical H3, which is the negative control protein
-    for base in ("radical_frac", "net_charge_shift", "interface_conservation",
+    for base in ("radical_frac", "net_charge_shift", "conserved_site_shift",
                  "indel_burden", "interface_dnds_ratio"):
         cols = ["%s_%s" % (g, base) for g in ("HHT1", "HHT2") if "%s_%s" % (g, base) in feat.columns]
         if cols:
@@ -547,7 +553,7 @@ def stage_features(iface, labels):
 
 
 ################## fitting once, then freezing ##################
-FEATURES = ["radical_frac", "net_charge_shift", "interface_conservation",
+FEATURES = ["radical_frac", "net_charge_shift", "conserved_site_shift",
             "indel_burden", "interface_dnds_ratio"]
 
 

@@ -1,0 +1,6 @@
+feature	spearman_with_label	worst_assembly_metric	spearman_with_assembly	fail_flagged
+radical_frac	0.0803037581720075	number_of_contigs	0.11908625708805581	True
+net_charge_shift	-0.057601034791001975	genome_size	0.1107797379047584	True
+conserved_site_shift	0.18243865285111102	number_of_contigs	0.23273155395425285	True
+indel_burden	-0.34997331025037004	gc_percent	-0.220310511865261	False
+interface_dnds_ratio	0.15195222503229097	number_of_contigs	0.29772453632219803	True

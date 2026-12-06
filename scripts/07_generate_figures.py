@@ -41,6 +41,9 @@ def house_style():
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
         "grid.alpha": 0.7, "legend.frameon": False, "savefig.bbox": "tight",
         "figure.facecolor": "white", "axes.facecolor": "white",
+        # matplotlib draws a minus as a unicode dash by default, and this repository
+        # keeps to plain ascii everywhere, figures included
+        "axes.unicode_minus": False,
     })
 
 

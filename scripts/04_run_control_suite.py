@@ -145,7 +145,7 @@ def describe(name, y, score, pred, rows, extra=""):
     lo, hi = ci.get("auroc", (np.nan, np.nan))
     print("  %-38s n=%3d pos=%2d  AUROC %.3f [%.3f, %.3f]  MCC %+.3f"
           % (name, len(y), int(np.sum(y)), a, lo, hi, m))
-    return a, m
+    return a, m, (lo, hi)
 
 
 ################## control 1, does the frozen model transfer ##################
@@ -701,7 +701,10 @@ def verdict(c1, c2, c3, c4, c5):
     tests = []
     a = c1.get("transfer")
     if a is not None:
-        tests.append(("transfer AUROC is better than chance", a[0] > 0.5, "AUROC %.3f" % a[0]))
+        # the whole interval has to clear chance, the single number on its own is no use
+        lo, hi = a[2]
+        tests.append(("transfer AUROC interval clears chance", lo > 0.5,
+                      "AUROC %.3f, interval %.3f to %.3f" % (a[0], lo, hi)))
     strict = [r for r in c2 if r["null"] == "shuffle inside each genus"]
     if strict:
         tests.append(("beats the permutation null", strict[0]["empirical_p"] < 0.05,

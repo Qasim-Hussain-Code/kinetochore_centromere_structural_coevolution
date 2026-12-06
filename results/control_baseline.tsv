@@ -1,0 +1,2 @@
+delta_auroc	delta_auroc_lo	delta_auroc_hi	delta_mcc	delta_mcc_lo	delta_mcc_hi	structural_beats_baseline
+-0.042508417508417606	-0.1654356060606061	0.0913404882154882	0.054948780722179486	-0.17726109448842076	0.2920285106932938	False

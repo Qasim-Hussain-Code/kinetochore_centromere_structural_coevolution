@@ -33,6 +33,7 @@ logs/*
 !logs/.gitkeep
 !logs/resources.tsv
 !logs/tool_versions.tsv
+!logs/disk_usage.tsv
 
 # Python
 __pycache__/

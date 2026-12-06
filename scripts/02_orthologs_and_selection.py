@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # finds the kinetochore proteins in every genome, aligns them and looks for selection
-# this is the long step, about 1 h 50 min on our laptop, most of it the species tree
+# this is the long step, about 45 min on our laptop, half of it the species tree
 #
 # it works the way Helsen et al. did it, because most of these assemblies carry no
 # annotation at all, only 50 of the 163 do
@@ -520,7 +520,8 @@ def stage_tree(threads):
 
     out_prefix = path("data", "interim", "species_tree")
     # iqtree takes its random seed from the clock unless it is given one
-    # with a fixed seed the same version and thread count give the same tree every time
+    # with a fixed seed the same version and thread count give the same tree every time,
+    # only the last digits of the branch lengths can move, as the threads add up in a new order
     run([
         "iqtree2", "-s", sup, "-m", "GTR+G4", "-B", "1000",
         "-T", str(threads), "--seed", str(TREE_SEED),

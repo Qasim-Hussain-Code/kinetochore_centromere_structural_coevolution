@@ -1,0 +1,14 @@
+step	wall_seconds	peak_rss_mb	finished_utc	note
+01_fetch_data	12.1	90.1	2026-12-06T16:05:12Z	atlas 1517 centromeres
+02_orthologs_and_selection	0.3	90.8	2026-12-06T16:05:13Z	stage queries
+02_orthologs_and_selection	555.8	120.8	2026-12-06T16:14:29Z	stage search
+02_orthologs_and_selection	140.4	99.1	2026-12-06T16:16:50Z	stage collect
+02_orthologs_and_selection	345.1	88.3	2026-12-06T16:22:36Z	stage align
+02_orthologs_and_selection	1341.4	780.6	2026-12-06T16:44:58Z	stage tree
+02_orthologs_and_selection	328.6	84.3	2026-12-06T16:50:27Z	stage selection
+03_interface_and_frozen_model	19.0	266.7	2026-12-06T16:50:46Z	stage all
+04_run_control_suite	16.9	163.2	2026-12-06T16:51:04Z	1000 permutations, 1000 patches
+05_prepare_af3_boltz_inputs	0.0	77.0	2026-12-06T16:51:04Z	90 bundles
+06_score_complexes	0.0	73.5	2026-12-06T16:51:05Z	no predictions present
+07_generate_figures	1.4	193.7	2026-12-06T16:51:07Z	
+08_secondary_analyses	6.2	157.5	2026-12-06T16:51:13Z	

@@ -1,0 +1,16 @@
+program	version
+python	Python 3.11.18
+mafft	v7.525 (2024/Mar/13)
+tblastn	tblastn: 2.16.0+
+trimal	trimAl v1.5.rev1 build[2025-11-25]
+iqtree2	IQ-TREE multicore version 2.4.0 for Linux x86 64-bit built Feb 12 2025
+hyphy	HYPHY 2.5.104(MP) for Linux on x86_64 x86 SSE4 SIMD zlib (v1.3.2)
+numpy	2.4.6
+pandas	3.1.2
+scipy	1.17.1
+scikit-learn	1.9.1
+matplotlib	3.11.2
+statsmodels	0.15.0
+biopython	1.88
+gemmi	0.7.5
+dendropy	5.1.3

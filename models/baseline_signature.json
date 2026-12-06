@@ -1,5 +1,5 @@
 {
- "created_utc": "2026-12-06T04:30:16Z",
+ "created_utc": "2026-12-06T16:51:01Z",
  "features": [
   "phylo_distance",
   "genome_wide_dnds",
@@ -7,29 +7,29 @@
   "genomic_gc"
  ],
  "scaler_mean": {
-  "phylo_distance": 0.5456357886000001,
+  "phylo_distance": 0.5310513859,
   "genome_wide_dnds": 0.06821198596397944,
   "protein_length": 558.9214285714286,
   "genomic_gc": 33.142857142857146
  },
  "scaler_sd": {
-  "phylo_distance": 0.03531468869845096,
+  "phylo_distance": 0.028050930111103035,
   "genome_wide_dnds": 0.003855423390276257,
   "protein_length": 12.466637109354192,
   "genomic_gc": 3.952524380644835
  },
  "fill_values": {
-  "phylo_distance": 0.5456357886000001,
+  "phylo_distance": 0.5310513859,
   "genome_wide_dnds": 0.06821198596397944,
   "protein_length": 558.9214285714286,
   "genomic_gc": 33.142857142857146
  },
  "coefficients": {
-  "phylo_distance": 0.8263579788967554,
-  "genome_wide_dnds": 0.4183869483911658,
-  "protein_length": -0.9169624832216825,
-  "genomic_gc": 0.3177778032769923
+  "phylo_distance": 0.8131342213650603,
+  "genome_wide_dnds": 0.4209619563772911,
+  "protein_length": -0.9485715690527685,
+  "genomic_gc": 0.2146514025850421
  },
- "intercept": -0.7644527655594658,
+ "intercept": -0.768623713380389,
  "note": "fitted on the same discovery clade as the structural model"
 }

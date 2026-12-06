@@ -1,0 +1,7 @@
+quantity	mib	gib	how_measured
+conda environment	2358	2.3	du -sm of the environment built from environment.yml
+conda package cache	1004	1.0	du of a package cache that was empty before the environment was built
+repository after the run	90	0.1	du -sm of a fresh clone after ./run_all.sh, the git folder included
+data folder after the run	81	0.1	du -sm data
+scratch folder at its largest	131	0.1	largest du -sm of the scratch folder, checked every 2 s during the run
+all of it at once	3583	3.5	the four sizes above added together

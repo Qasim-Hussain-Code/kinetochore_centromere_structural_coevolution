@@ -1,7 +1,7 @@
 control	passed	detail
-transfer AUROC interval clears chance	False	AUROC 0.631, interval 0.484 to 0.772
+transfer AUROC interval clears chance	True	AUROC 0.651, interval 0.510 to 0.791
 beats the permutation null	False	p = 0.4545
-beats 1000 random surface patches	False	AUROC 0.591 against 95th percentile 0.738
+beats 1000 random surface patches	False	AUROC 0.576 against 95th percentile 0.727
 canonical H3 does worse than the real interface	True	H3 AUROC 0.495
-adds value over the plain baseline	False	delta AUROC -0.043, lower bound -0.165
+adds value over the plain baseline	False	delta AUROC -0.007, lower bound -0.130
 no feature tracks assembly quality more than the label	False	4 features flagged

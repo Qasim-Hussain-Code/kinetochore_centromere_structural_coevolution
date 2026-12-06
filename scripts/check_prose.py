@@ -71,9 +71,9 @@ def main():
             for ch in line:
                 if ord(ch) > 127:
                     name = {
-                        "—": "em dash", "–": "en dash", "‘": "curly quote",
-                        "’": "curly quote", "“": "curly quote", "”": "curly quote",
-                        "å": "non-ascii letter", "Å": "angstrom sign",
+                        "\u2014": "em dash", "\u2013": "en dash", "\u2018": "curly quote",
+                        "\u2019": "curly quote", "\u201c": "curly quote", "\u201d": "curly quote",
+                        "\u00e5": "non-ascii letter", "\u00c5": "angstrom sign",
                     }.get(ch, "character outside ascii")
                     problems.append((rel, i, "%s (%s)" % (name, hex(ord(ch)))))
                     break

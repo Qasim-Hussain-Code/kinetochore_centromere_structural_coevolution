@@ -1,0 +1,70 @@
+{
+ "name": "Yueomyces_sp._yHKB289__elongated_cdeii",
+ "modelSeeds": [
+  1
+ ],
+ "sequences": [
+  {
+   "protein": {
+    "id": [
+     "A",
+     "E"
+    ],
+    "sequence": "MSQNMSINEPDDTLQQRAFQFLERNQEGRRLFARYRDLAGRKNSILSNPTRPTNRFVQTSSPKRNRIQELRKRARESKKRFTPSEIAEYEIRKYQRSTELLISKIPFARLVKEVTDEFTLREDPIRWQSMAILALQEASEAYLVGLLEHTNLLALHARRITIMRKDMQLARRIRGQFI"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "B",
+     "F"
+    ],
+    "sequence": "MSGRGKGGKGLGKGGAKRHRKILRDNIQGITKPAIRRLARRGGVKRISGLIYEEVRAVLKTFLESVIRDAVTYTEHAKRKTVTSLDVVYALKRQGRTLYGFGG"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "C",
+     "G"
+    ],
+    "sequence": "MSGGKGGKAGSAAKASQSRSAKAGLTFPVGRVHRLLRRGNYAQRIGSGAPVYLTAVLEYLAAEILELAGNAARDNKKTRIIPRHLQLAIRNDDELNKLLGNVTIAQGGVLPNIHQNLLPKKTVKPSKASQEL"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "D",
+     "H"
+    ],
+    "sequence": "MSAKAEKKPASKAPAEKKPAAKKTSTSTDGKKRSKARKETYSSYIYKVLKQTHPDTGISQKSMSILNSFVNDIFERIATEASKLAAYNKKSTISAREIQTAVRLILPGELAKHAVSEGTRAVTKYSSSTQA"
+   }
+  },
+  {
+   "dna": {
+    "id": "I",
+    "sequence": "ATCACGTGAGTCTGTTTAATTTTATTTTTTTAATTGTTCAATTTAGTTTTTTTATTTGTTATAGCTTTTGTGCACGCTTTCCGAAACTACAATT"
+   }
+  },
+  {
+   "dna": {
+    "id": "J",
+    "sequence": "AATTGTAGTTTCGGAAAGCGTGCACAAAAGCTATAACAAATAAAAAAACTAAATTGAACAATTAAAAAAATAAAATTAAACAGACTCACGTGAT"
+   }
+  }
+ ],
+ "dialect": "alphafold3",
+ "version": 1,
+ "userMetadata": {
+  "species": "Yueomyces sp. yHKB289",
+  "variant": "elongated_cdeii",
+  "dna_length": 94,
+  "dna_at_fraction": 0.7447,
+  "substituted_chains": [
+   "HTB1"
+  ],
+  "built_utc": "2026-12-06T16:51:04Z",
+  "dna_from": "Jamesozyma jinghongensis",
+  "cdeii_length": 60.0
+ }
+}

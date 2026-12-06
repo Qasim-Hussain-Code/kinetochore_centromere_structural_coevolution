@@ -1,0 +1,70 @@
+{
+ "name": "Hagleromyces_aurorensis__scrambled_cdeii",
+ "modelSeeds": [
+  1
+ ],
+ "sequences": [
+  {
+   "protein": {
+    "id": [
+     "A",
+     "E"
+    ],
+    "sequence": "MEARQFDDSTNRASVAAKTISNANQLQLDDSINRRAFQLLQRNRERRLLLQRTEDRRRYEPPEESQTTTNNVNRYALASEIRERNNERLKKKRLIKTKLSKSKRHTPSDLAMHEIRKYQRSTELLISKIPFARLVKEVTDQFTVEEQQLRWQSMAIMALQEASEAYLVGLLEHTNLLALHAKRITIMRKDMQLARRIRGQFI"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "B",
+     "F"
+    ],
+    "sequence": "MSGRGKGGKGLGKGGAKRHRKILRDNIQGITKPAIRRLARRGGVKRISGLIYDEVRAVLKTFLESVIRDAVTYTEHAKRKTVTSLDVVYALKRQGRTLYGFGG"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "C",
+     "G"
+    ],
+    "sequence": "MSGGKGGKAGSAAKASQSRSAKAGLTFPVGRVHRLLRRGNYAQRIGSGAPVYLTAVLEYLAAEILELAGNAARDNKKTRIIPRHLQLAIRNDDELNKLLGNVTIAQGGVLPNIHQNLLPKKSAKATKASQEL"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "D",
+     "H"
+    ],
+    "sequence": "MSAKAEKKPASKAPAEKKPAAKKTSASTDTKKRSKVRKETYSSYIYKVLKQTHPDTGISQKSMSILNSFVNDIFERIATEASKLAAYNKKSTISAREIQTAVRLILPGELAKHAVSEGTRAVTKYSSSTQA"
+   }
+  },
+  {
+   "dna": {
+    "id": "I",
+    "sequence": "TTTTAAAATGGTTTAGGTTCCTTCATTTTTTTATCTGTGTTTTTTTTACAACTAATCTTCTTATTAAAATTTTGTCTAGACGTTTACGTAGCTG"
+   }
+  },
+  {
+   "dna": {
+    "id": "J",
+    "sequence": "CAGCTACGTAAACGTCTAGACAAAATTTTAATAAGAAGATTAGTTGTAAAAAAAACACAGATAAAAAAATGAAGGAACCTAAACCATTTTAAAA"
+   }
+  }
+ ],
+ "dialect": "alphafold3",
+ "version": 1,
+ "userMetadata": {
+  "species": "Hagleromyces aurorensis",
+  "variant": "scrambled_cdeii",
+  "dna_length": 94,
+  "dna_at_fraction": 0.7447,
+  "substituted_chains": [
+   "HTA1"
+  ],
+  "built_utc": "2026-12-06T16:51:04Z",
+  "dna_from": "Jamesozyma jinghongensis, letters shuffled",
+  "cdeii_length": 60.0
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "name": "Henningerozyma_blattae__elongated_cdeii",
+ "modelSeeds": [
+  1
+ ],
+ "sequences": [
+  {
+   "protein": {
+    "id": [
+     "A",
+     "E"
+    ],
+    "sequence": "MSQRTISNINRLNDEQTLLNQRAAQFLQRNIQGRRLFQRYKETKRFENSNSNPNSNPNSNSNPYPYPNPNTHRGDDSNDNGDSNDDSDQEYITPATTKTKLKPIPNATYSPPHRSRLQELRAIAKTRKNVRKIFTPSQLAEYEIKKYQRSTELLMSKIPFARLVKEVTDEFTLDEQQFRWQSMAILALQEASEAYLVGLLDHTNLLALHARRITIMKKDMQLARRIRGQFI"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "B",
+     "F"
+    ],
+    "sequence": "MSGRGKGGKGLGKGGAKRHRKILRDNIQGITKPAIRRLARRGGVKRISGLIYEEVRAVLKSFLESVIRDAVTYTEHAKRKTVTSLDVVYALKRQGRTLYGFGG"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "C",
+     "G"
+    ],
+    "sequence": "MSGGKGGKAGSAAKASQSRSAKAGLTFPVGRVHRLLRRGNYAQRIGSGAPVYLTAVLEYLAAEILELAGNAARDNKKSRIIPRHLQLAIRNDDELNKLLGNVTIAQGGVLPNIHQNLLPKKTSKPTKASQEL"
+   }
+  },
+  {
+   "protein": {
+    "id": [
+     "D",
+     "H"
+    ],
+    "sequence": "MSAKAEKKPASKAPAEKKPASKTAAEGKVKRSKARKETYSSYIYKVLKQTHPDTGISQKSMSILNSFVNDIFERIATEASKLAAYNKKSTISAREIQTAVRLILPGELAKHAVSEGTRAVTKYSSSTQA"
+   }
+  },
+  {
+   "dna": {
+    "id": "I",
+    "sequence": "ATCACGTGAGTCTGTTTAATTTTATTTTTTTAATTGTTCAATTTAGTTTTTTTATTTGTTATAGCTTTTGTGCACGCTTTCCGAAACTACAATT"
+   }
+  },
+  {
+   "dna": {
+    "id": "J",
+    "sequence": "AATTGTAGTTTCGGAAAGCGTGCACAAAAGCTATAACAAATAAAAAAACTAAATTGAACAATTAAAAAAATAAAATTAAACAGACTCACGTGAT"
+   }
+  }
+ ],
+ "dialect": "alphafold3",
+ "version": 1,
+ "userMetadata": {
+  "species": "Henningerozyma blattae",
+  "variant": "elongated_cdeii",
+  "dna_length": 94,
+  "dna_at_fraction": 0.7447,
+  "substituted_chains": [],
+  "built_utc": "2026-12-06T16:51:04Z",
+  "dna_from": "Jamesozyma jinghongensis",
+  "cdeii_length": 60.0
+ }
+}

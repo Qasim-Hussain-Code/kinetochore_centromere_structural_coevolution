@@ -1,6 +1,6 @@
 name: kcsc
 # every version is fixed, so the environment comes out the same each time it is built
-# built on Linux (WSL2) in about 3 minutes, it takes 2.4 GB
+# built on Linux (WSL2) in about 2 minutes, it takes 2.3 GB and its package cache another 1.0 GB
 channels:
   - conda-forge
   - bioconda
@@ -21,7 +21,7 @@ dependencies:
   - dendropy=5.1.3
   - blast=2.16.0
   - mafft=7.525
-  # bioconda has no IQ-TREE 2.0.7, so this is the version a fresh build gets
+  # the species tree in results/ was built with this version and the seed in step 02
   - iqtree=2.4.0
   - trimal=1.5.1
   - hyphy=2.5.104

@@ -1,6 +1,6 @@
 {
  "analysis": "wide_discovery_baseline",
- "created_utc": "2026-12-06T04:30:51Z",
+ "created_utc": "2026-12-06T16:51:12Z",
  "label": "transition_state",
  "features": [
   "phylo_distance",
@@ -36,28 +36,28 @@
   "Zygosaccharomyces siamensis"
  ],
  "scaler_mean": {
-  "phylo_distance": 0.652648918096,
+  "phylo_distance": 0.6531782621439999,
   "genome_wide_dnds": 0.07812488188917956,
   "protein_length": 488.96,
   "genomic_gc": 42.82
  },
  "scaler_sd": {
-  "phylo_distance": 0.06613390350930794,
+  "phylo_distance": 0.06553581989321433,
   "genome_wide_dnds": 0.007779456194444407,
   "protein_length": 14.097262145537341,
   "genomic_gc": 2.4774180107523236
  },
  "fill_values": {
-  "phylo_distance": 0.652648918096,
+  "phylo_distance": 0.6531782621439999,
   "genome_wide_dnds": 0.07812488188917956,
   "protein_length": 488.96,
   "genomic_gc": 42.82
  },
  "coefficients": {
-  "phylo_distance": -0.8031926948110374,
-  "genome_wide_dnds": 0.9431383726678496,
-  "protein_length": 0.2434509877064687,
-  "genomic_gc": 1.8997049238301453
+  "phylo_distance": -0.8104219189060076,
+  "genome_wide_dnds": 0.9433856856728741,
+  "protein_length": 0.24601444907669004,
+  "genomic_gc": 1.896640752448297
  },
- "intercept": 0.08872315355593267
+ "intercept": 0.08886603952969198
 }

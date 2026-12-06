@@ -477,3 +477,66 @@ deleted one inner branch of the CBF1 tree that it estimated at zero length, so 1
 were tested for that gene. aBSREL does not give exactly the same p values from run to run. Three
 runs on CBF1 gave the same three branches, with the branch above J. jinghongensis and
 J. spencerorum at p = 0.021 twice and 0.015 once.
+
+### 2026-12-07, amendment 12: a clean reproduction and a fixed seed for the species tree
+
+The repository was cloned afresh and run from start to finish in an environment built from the
+pinned `environment.yml`, to check that the committed results come back. Three things were
+found, and the results now in `results/` come from the run described at the end.
+
+First, two sets of committed files had not been regenerated after the code changed. H2A and H2B
+were added to the search when the prediction bundles were written, after the search had run, so
+the committed ortholog and alignment tables lacked them. Step 05 had also run before step 03
+wrote the labels, so it built bundles for the seven Jamesozyma species only, where the code
+builds them for the discovery genus and every species whose label is not ancestral. A fresh run
+finds H2A in 114 genomes and H2B in 117, and builds 90 bundles for 30 species, 54 of which still
+borrow at least one S. cerevisiae histone. None of this reaches the labels, the features or any
+control.
+
+Second, the species tree was built without a fixed seed, so IQ-TREE took one from the clock and
+every run gave a different tree. The first analysis used IQ-TREE 2.0.7, which bioconda does not
+carry, and the pinned environment has 2.4.0. The tree step now passes the seed used everywhere
+else in the project, 20261206, to IQ-TREE. The seed was set for reproducibility before the
+seeded run was made. Two runs with that seed, IQ-TREE 2.4.0 and 8 threads gave the same topology
+and the same support values, and no branch length differed by more than 1e-7.
+
+Third, the seeded tree moves one label. Oligophagozyma castellii is the only species of its
+genus, so under amendment 6 its ancestral state falls back on the whole tree estimate, and its
+place in the tree is poorly supported, at 66 to 76 per cent ultrafast bootstrap across the three
+trees. In the first tree and in an unseeded clean run it sits next to Cylindricascospora, its
+reconstructed ancestral CDEII length is 100.8 and 97.7 bp against its own 86 bp, and it is
+labelled transitioned. In the seeded tree it sits next to Nakaseomyces, the reconstructed value
+is 81.5 bp, less than the 8 bp a shift needs, and it is labelled ancestral. The held out arm
+therefore carries 23 positives instead of 24, and the genus root definition gives 25 positives
+of 133 instead of 26.
+
+The three runs are compared in `results/tree_reconstruction_runs.tsv`.
+
+| | first analysis | clean run, no seed | clean run, seed 20261206 |
+| --- | --- | --- | --- |
+| IQ-TREE | 2.0.7 | 2.4.0 | 2.4.0 |
+| splits differing from the seeded tree | 8 | 30 | 0 |
+| positives among the held out species | 24 | 24 | 23 |
+| transfer AUROC | 0.631 (0.484 to 0.772) | 0.631 (0.484 to 0.772) | 0.651 (0.510 to 0.791) |
+| within genus permutation p | 0.4545 | 0.4545 | 0.4545 |
+| delta AUROC against the baseline | -0.043 (-0.165 to 0.091) | +0.002 (-0.133 to 0.152) | -0.007 (-0.130 to 0.123) |
+| checks passed | 1 of 6 | 1 of 6 | 2 of 6 |
+| Cbf1, J. spencerorum, corrected p | 0.0025 | 0.0057 | 0.0025 |
+
+In the seeded run the transfer interval clears chance and control 1 passes. That pass is
+reported as it is, and it is narrow: the lower bound is 0.510, the check fails in both other
+reconstructions, and the difference comes from one species whose position in the tree is
+weakly supported. The phylogeny aware permutation null of control 2 gives p = 0.4545 in all
+three runs, so the signal is no more than genus membership in any of them, and the conclusion
+of the benchmark does not change.
+
+The other numbers in amendments 8 to 11 are as they stood when each was written. The current
+ones are in `results/`. For the secondary analyses of amendment 10 they are an AUROC of 0.51
+(0.39 to 0.63) for A, unchanged, 0.66 (0.52 to 0.79) for B and 0.65 (0.51 to 0.78) for C, whose
+gain over the plain baseline is 0.26 with a lower bound of 0.01. Lachancea now supplies 13 of
+the 23 held out positives, and removing it takes the AUROC from 0.65 to 0.51. The selection
+tests of amendment 11 give the same five significant branches in the seeded run as in the first
+analysis. In the unseeded clean run Cbf1 of J. spencerorum came out at p = 0.0057, and two
+further branches fell just under 0.05, the Mif2 tip of J. hellenica at 0.042 and the Ndc10
+branch above J. gamospora, J. hellenica and J. lodderae at 0.049. In the seeded run that Mif2
+tip is at 0.050.

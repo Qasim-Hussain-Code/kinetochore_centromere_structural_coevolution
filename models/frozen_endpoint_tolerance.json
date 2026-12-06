@@ -1,0 +1,50 @@
+{
+ "analysis": "endpoint_tolerance",
+ "created_utc": "2026-12-06T04:30:47Z",
+ "label": "length_tolerance",
+ "features": [
+  "radical_frac",
+  "net_charge_shift",
+  "conserved_site_shift",
+  "indel_burden",
+  "interface_dnds_ratio"
+ ],
+ "discovery_species": [
+  "Jamesozyma gamospora",
+  "Jamesozyma hellenica",
+  "Jamesozyma jinghongensis",
+  "Jamesozyma lodderae",
+  "Jamesozyma piceae",
+  "Jamesozyma rosinii",
+  "Jamesozyma spencerorum"
+ ],
+ "scaler_mean": {
+  "radical_frac": 0.013777314639383604,
+  "net_charge_shift": 0.0,
+  "conserved_site_shift": 0.05595006923740837,
+  "indel_burden": 0.31684409340659336,
+  "interface_dnds_ratio": 0.5656989095534378
+ },
+ "scaler_sd": {
+  "radical_frac": 0.010825364668450894,
+  "net_charge_shift": 0.24090602791485788,
+  "conserved_site_shift": 0.0189051982378757,
+  "indel_burden": 0.01834647024693146,
+  "interface_dnds_ratio": 0.27412856260677027
+ },
+ "fill_values": {
+  "radical_frac": 0.013777314639383604,
+  "net_charge_shift": 0.0,
+  "conserved_site_shift": 0.05595006923740837,
+  "indel_burden": 0.31684409340659336,
+  "interface_dnds_ratio": 0.5656989095534378
+ },
+ "coefficients": {
+  "radical_frac": -0.924457073681918,
+  "net_charge_shift": 0.10361101555941105,
+  "conserved_site_shift": -0.1805404305064953,
+  "indel_burden": -0.7458564618882491,
+  "interface_dnds_ratio": -0.2007051079134111
+ },
+ "intercept": -0.8553187275311149
+}

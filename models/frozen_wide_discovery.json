@@ -1,0 +1,68 @@
+{
+ "analysis": "wide_discovery",
+ "created_utc": "2026-12-06T04:30:51Z",
+ "label": "transition_state",
+ "features": [
+  "radical_frac",
+  "net_charge_shift",
+  "conserved_site_shift",
+  "indel_burden",
+  "interface_dnds_ratio"
+ ],
+ "discovery_species": [
+  "Lachancea cidri",
+  "Lachancea dasiensis",
+  "Lachancea fantastica",
+  "Lachancea fermentati",
+  "Lachancea kluyveri",
+  "Lachancea lanzarotensis",
+  "Lachancea meyersii",
+  "Lachancea mirantina",
+  "Lachancea nothofagi",
+  "Lachancea quebecensis",
+  "Lachancea sp. yHQL494",
+  "Lachancea thermotolerans",
+  "Lachancea waltii",
+  "Zygosaccharomyces bailii",
+  "Zygosaccharomyces bisporus",
+  "Zygosaccharomyces gambellarensis",
+  "Zygosaccharomyces kombuchaensis",
+  "Zygosaccharomyces lentus",
+  "Zygosaccharomyces mellis",
+  "Zygosaccharomyces parabailii",
+  "Zygosaccharomyces pseudobailii",
+  "Zygosaccharomyces pseudorouxii",
+  "Zygosaccharomyces rouxii",
+  "Zygosaccharomyces sapae",
+  "Zygosaccharomyces siamensis"
+ ],
+ "scaler_mean": {
+  "radical_frac": 0.011391859901314852,
+  "net_charge_shift": -0.11333333333333333,
+  "conserved_site_shift": 0.037423873282395596,
+  "indel_burden": 0.3229551282051282,
+  "interface_dnds_ratio": 0.32599821624569864
+ },
+ "scaler_sd": {
+  "radical_frac": 0.012042895642575142,
+  "net_charge_shift": 0.2963950067055786,
+  "conserved_site_shift": 0.016036387216542203,
+  "indel_burden": 0.03466191761916058,
+  "interface_dnds_ratio": 0.13298725313737514
+ },
+ "fill_values": {
+  "radical_frac": 0.011391859901314852,
+  "net_charge_shift": -0.11333333333333333,
+  "conserved_site_shift": 0.037423873282395596,
+  "indel_burden": 0.3229551282051282,
+  "interface_dnds_ratio": 0.32599821624569864
+ },
+ "coefficients": {
+  "radical_frac": 1.1159194763350604,
+  "net_charge_shift": -0.37006440760200054,
+  "conserved_site_shift": 0.49104251641653024,
+  "indel_burden": -1.2711158046376725,
+  "interface_dnds_ratio": 0.8185926401951323
+ },
+ "intercept": 0.33882289901193463
+}

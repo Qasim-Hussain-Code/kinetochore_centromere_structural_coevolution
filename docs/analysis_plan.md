@@ -415,3 +415,37 @@ there to account for.
 The count is 26 positives of 133 species under this definition, against 24 under a whole tree
 leave one out estimate and 12 under a plain genus median. The discovery clade carries 2
 positives under all three, so the fitted model does not depend on the choice.
+
+### 2026-12-06, amendment 10: three analyses run after the main result was written down
+
+The control suite was run, written to `results/benchmark_summary.tsv` and committed before any
+of the following was started. None of them replaces that result, and each is labelled in
+`results/secondary_analyses.tsv` for what it is.
+
+Analysis A is confirmatory. It tests the second endpoint of section 2, whether a genome holds
+more than one CDEII length class, which was written into this plan before anything was
+fitted. The discovery clade carries one positive out of seven on that endpoint, which is
+thinner than the primary endpoint rather than better powered, and the result is an AUROC of
+0.51 with an interval from 0.39 to 0.63.
+
+Analysis B is a sensitivity check and answers the failure found by control 5. Each of the five
+features has a linear fit on log contig N50, log contig count, log genome size and GC content
+subtracted from it, and the whole frozen pipeline is run again on the residuals. Features
+tracking an assembly metric more closely than the label fall from four of five to two of five,
+and transfer stays where it was, at an AUROC of 0.64 with an interval from 0.49 to 0.78. The
+failure of the main analysis is therefore an absence of signal and not an artefact of uneven
+assembly quality.
+
+Analysis C is exploratory and is labelled so because the discovery clade is chosen after the
+first result was known. The clade is not hand picked: the rule, fixed before the analysis ran,
+takes whole genera in order of decreasing species count until the discovery set holds at least
+five positives and five negatives, which gives Lachancea and Zygosaccharomyces, 25 species with
+13 positives. It is the only run whose interval clears chance, at 0.66 with an interval from
+0.54 to 0.78, and it beats the plain baseline by 0.27. It fails the phylogeny aware permutation
+null at p = 0.14, so it is not reported as a positive finding.
+
+A diagnostic was added at the same time. Lachancea supplies 13 of the 24 positives among the
+held out species and every species of that genus is positive, because the reconstructed
+ancestral length of that genus falls between its two length regimes. Removing Lachancea from
+the held out set drops the transfer AUROC from 0.63 to 0.48. Most of what the primary analysis
+appeared to detect was the identity of one genus.

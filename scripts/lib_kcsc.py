@@ -8,6 +8,7 @@
 
 import hashlib
 import json
+import math
 import os
 import resource
 import shutil
@@ -16,6 +17,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import numpy as np
 
 
 ################## where things live ##################
@@ -264,8 +267,6 @@ RADICAL_CUTOFF = 100.0
 
 
 def grantham(a, b):
-    import math
-
     if a not in GRANTHAM_PROPS or b not in GRANTHAM_PROPS:
         return 0.0
     c1, p1, v1 = GRANTHAM_PROPS[a]
@@ -292,8 +293,6 @@ def commonest(items):
 
 def entropy_of(column):
     # shannon entropy of one alignment column, scaled so that 1 is as variable as it gets
-    import math
-
     letters = [c for c in column if c != "-"]
     if len(letters) < 2:
         return 0.0
@@ -343,6 +342,89 @@ def nei_gojobori(seq1, seq2):
     pn = nd / n_sites if n_sites > 0 else float("nan")
     ps = sd / s_sites if s_sites > 0 else float("nan")
     return pn, ps
+
+
+################## measures ##################
+BOOTSTRAPS = 2000
+RANDOM_SEED = 20261206
+
+
+def auroc(y, s):
+    y = np.asarray(y)
+    s = np.asarray(s, dtype=float)
+    pos, neg = s[y == 1], s[y == 0]
+    if len(pos) == 0 or len(neg) == 0:
+        return np.nan
+    # rank based, ties counted as a half
+    order = np.argsort(np.concatenate([pos, neg]), kind="mergesort")
+    ranks = np.empty(len(order), dtype=float)
+    ranks[order] = np.arange(1, len(order) + 1)
+    allv = np.concatenate([pos, neg])
+    # average the ranks of tied values
+    for v in np.unique(allv):
+        m = allv == v
+        if m.sum() > 1:
+            ranks[m] = ranks[m].mean()
+    r_pos = ranks[: len(pos)].sum()
+    return (r_pos - len(pos) * (len(pos) + 1) / 2.0) / (len(pos) * len(neg))
+
+
+def pr_auc(y, s):
+    y = np.asarray(y)
+    s = np.asarray(s, dtype=float)
+    if y.sum() == 0:
+        return np.nan
+    order = np.argsort(-s, kind="mergesort")
+    y = y[order]
+    tp = np.cumsum(y)
+    fp = np.cumsum(1 - y)
+    prec = tp / np.maximum(tp + fp, 1)
+    rec = tp / y.sum()
+    # average precision, the usual step wise estimate
+    out, prev = 0.0, 0.0
+    for p, r in zip(prec, rec):
+        out += p * (r - prev)
+        prev = r
+    return out
+
+
+def mcc(y, pred):
+    y = np.asarray(y)
+    pred = np.asarray(pred)
+    tp = int(((pred == 1) & (y == 1)).sum())
+    tn = int(((pred == 0) & (y == 0)).sum())
+    fp = int(((pred == 1) & (y == 0)).sum())
+    fn = int(((pred == 0) & (y == 1)).sum())
+    den = math.sqrt(float((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)))
+    if den == 0:
+        return 0.0
+    return (tp * tn - fp * fn) / den
+
+
+def bootstrap_ci(y, score, pred, n=BOOTSTRAPS, seed=RANDOM_SEED):
+    # resampling is done inside each class, so that a draw never loses the positives
+    rng = np.random.default_rng(seed)
+    y = np.asarray(y)
+    score = np.asarray(score, dtype=float)
+    pred = np.asarray(pred)
+    idx_pos = np.where(y == 1)[0]
+    idx_neg = np.where(y == 0)[0]
+    if len(idx_pos) == 0 or len(idx_neg) == 0:
+        return {}
+    out = {"auroc": [], "pr_auc": [], "mcc": []}
+    for _ in range(n):
+        take = np.concatenate([
+            rng.choice(idx_pos, len(idx_pos), replace=True),
+            rng.choice(idx_neg, len(idx_neg), replace=True),
+        ])
+        out["auroc"].append(auroc(y[take], score[take]))
+        out["pr_auc"].append(pr_auc(y[take], score[take]))
+        out["mcc"].append(mcc(y[take], pred[take]))
+    ci = {}
+    for k, v in out.items():
+        v = np.asarray([x for x in v if x == x])
+        ci[k] = (float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))) if len(v) else (np.nan, np.nan)
+    return ci
 
 
 ################## trees ##################

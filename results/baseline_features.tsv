@@ -1,0 +1,131 @@
+species	genus	transition_state	split	phylo_distance	genome_wide_dnds	protein_length	genomic_gc
+Arxiozyma bovina	Arxiozyma	0	held_out_budding_yeast	0.5946404957000001	0.07050475756654058	540.2	31.5
+Arxiozyma heterogenica	Arxiozyma	0	held_out_budding_yeast	0.5972203141	0.06993511169281534	596.4	30.5
+Arxiozyma pintolopesii	Arxiozyma	0	held_out_budding_yeast	0.601631917	0.07073936706751838	594.0	30.5
+Arxiozyma sp. Y4206	Arxiozyma	0	held_out_budding_yeast	0.6028451062	0.07042441489772001	600.6	30.5
+Arxiozyma telluris	Arxiozyma	0	held_out_budding_yeast	0.5916206160000002	0.07169254115267057	594.4	32.0
+Ashbya aceri	Ashbya	0	held_out_budding_yeast	0.8338344949000002	0.07178581905684478	476.2	51.5
+Cylindricascospora bacillispora	Cylindricascospora	1	held_out_budding_yeast	0.4709978448	0.07023773447015953	545.8	37.0
+Eremothecium coryli	Eremothecium	0	held_out_budding_yeast	0.649573756	0.08645593478582682	474.6	41.5
+Eremothecium cymbalariae	Eremothecium	0	held_out_budding_yeast	0.7455967708000001	0.08080469569592418	489.2	40.5
+Eremothecium gossypii	Eremothecium	0	held_out_budding_yeast	0.8510722462000002	0.071888198473773	474.4	52.0
+Eremothecium sinecaudum	Eremothecium	0	held_out_budding_yeast	0.6541873929	0.09022784085167547	478.6	40.0
+Grigorovia humatica	Grigorovia	0	held_out_budding_yeast	0.5771385338	0.07482752672410452	573.4	33.0
+Grigorovia transvaalensis	Grigorovia	0	held_out_budding_yeast	0.5805037473	0.07980551977633672	570.6	33.5
+Grigorovia yakushimaensis	Grigorovia	0	held_out_budding_yeast	0.5594099611000001	0.08016567455863507	577.6	30.5
+Hagleromyces aurorensis	Hagleromyces	1	held_out_budding_yeast	0.49524491849999996	0.06325769588872879	498.6	43.0
+Henningerozyma blattae	Henningerozyma	1	held_out_budding_yeast	0.5876205216000001	0.08589458849249432	620.0	31.5
+Huiozyma naganishii	Huiozyma	0	held_out_budding_yeast	0.5583229139000001	0.06264518662471684	522.8	46.0
+Huiozyma sinensis	Huiozyma	0	held_out_budding_yeast	0.5526366762000001	0.06117726640902066	520.4	46.0
+Jamesozyma gamospora	Jamesozyma	0	discovery	0.5534546195000001	0.06504116679854742	562.25	27.5
+Jamesozyma hellenica	Jamesozyma	0	discovery	0.5451778643	0.06510455210594075	564.6	29.0
+Jamesozyma jinghongensis	Jamesozyma	1	discovery	0.5597695915	0.0738278319877347	540.0	35.5
+Jamesozyma lodderae	Jamesozyma	0	discovery	0.51798907	0.06354784321771977	553.0	33.5
+Jamesozyma piceae	Jamesozyma	0	discovery	0.5367618829	0.07312181527961222	575.2	32.5
+Jamesozyma rosinii	Jamesozyma	0	discovery	0.49185924379999996	0.07027164049379575	572.6	40.5
+Jamesozyma spencerorum	Jamesozyma	1	discovery	0.6144382482	0.06656905186450547	544.8	33.5
+Kazachstania africana	Kazachstania	0	held_out_budding_yeast	0.5550058407	0.06954808235165594	514.6	36.5
+Kazachstania bromeliacearum	Kazachstania	0	held_out_budding_yeast	0.517929462	0.07802669996845249	511.0	34.5
+Kazachstania kunashirensis	Kazachstania	0	held_out_budding_yeast	0.5403570674	0.06935194765560328	517.0	32.5
+Kazachstania martiniae	Kazachstania	0	held_out_budding_yeast	0.5217638339	0.0649410443617207	539.0	34.0
+Kazachstania psychrophila	Kazachstania	0	held_out_budding_yeast	0.5218906364	0.07800835543640096	558.6	33.5
+Kazachstania taianensis	Kazachstania	0	held_out_budding_yeast	0.5198800566	0.061919476776810416	554.8	43.5
+Kazachstania viticola	Kazachstania	0	held_out_budding_yeast	0.5382540641	0.06522837861533015	583.75	32.5
+Kluyveromyces aestuarii	Kluyveromyces	0	held_out_budding_yeast	0.5970014320000001	0.08673863160281658	482.2	38.5
+Kluyveromyces dobzhanskii	Kluyveromyces	0	held_out_budding_yeast	0.570276258	0.09821780940411887	500.8	41.5
+Kluyveromyces lactis	Kluyveromyces	0	held_out_budding_yeast	0.5756767588	0.09350011514193209	499.2	39.0
+Kluyveromyces marxianus	Kluyveromyces	0	held_out_budding_yeast	0.5543631739	0.09347313366137185	498.2	40.0
+Kluyveromyces nonfermentans	Kluyveromyces	0	held_out_budding_yeast	0.6419999894	0.09127542801350329	487.4	36.0
+Kluyveromyces siamensis	Kluyveromyces	0	held_out_budding_yeast	0.5942447208	0.08688927744534977	482.8	38.5
+Kluyveromyces sp. PCH397	Kluyveromyces	0	held_out_budding_yeast	0.5852876804	0.09934535234506353	453.6	40.0
+Kluyveromyces sp. yHMH660	Kluyveromyces	0	held_out_budding_yeast	0.6180988014000001	0.08910601946105363	488.4	44.0
+Kluyveromyces starmeri	Kluyveromyces	0	held_out_budding_yeast	0.6516418724	0.08423470614550771	488.0	44.0
+Kluyveromyces wickerhamii	Kluyveromyces	0	held_out_budding_yeast	0.5912421725000001	0.08266501565952232	477.2	41.0
+Lachancea cidri	Lachancea	1	held_out_budding_yeast	0.5639577964	0.08312802242083511	448.0	41.0
+Lachancea dasiensis	Lachancea	1	held_out_budding_yeast	0.7006689538	0.07951061653477158	494.0	45.0
+Lachancea fantastica	Lachancea	1	held_out_budding_yeast	0.7150389446	0.0794857869406051	505.2	44.5
+Lachancea fermentati	Lachancea	1	held_out_budding_yeast	0.5341642312	0.07599656665626099	494.4	42.5
+Lachancea kluyveri	Lachancea	1	held_out_budding_yeast	0.4664862256	0.08451749985987354	496.2	41.5
+Lachancea lanzarotensis	Lachancea	1	held_out_budding_yeast	0.7174180416	0.08427685932677015	501.0	44.5
+Lachancea meyersii	Lachancea	1	held_out_budding_yeast	0.6906479343	0.07710675344357147	500.0	45.5
+Lachancea mirantina	Lachancea	1	held_out_budding_yeast	0.6320734392	0.07394496131214162	498.6	45.0
+Lachancea nothofagi	Lachancea	1	held_out_budding_yeast	0.6467398423	0.08371918007967956	491.4	43.5
+Lachancea quebecensis	Lachancea	1	held_out_budding_yeast	0.6647128452000001	0.0719125741598213	501.8	46.5
+Lachancea sp. yHQL494	Lachancea	1	held_out_budding_yeast	0.7087470485	0.07860795997185956	496.6	43.0
+Lachancea thermotolerans	Lachancea	1	held_out_budding_yeast	0.6564557347000001	0.07288716382178831	490.0	47.5
+Lachancea waltii	Lachancea	1	held_out_budding_yeast	0.646334904	0.07618365805341368	488.0	44.5
+Maudiozyma barnettii	Maudiozyma	0	held_out_budding_yeast	0.6011429796	0.07621803209438621	554.6	33.5
+Maudiozyma exigua	Maudiozyma	0	held_out_budding_yeast	0.543379055	0.07282842653631667	571.8	33.5
+Maudiozyma humilis	Maudiozyma	0	held_out_budding_yeast	0.6412743608000001	0.05648705092327378	541.8	49.0
+Maudiozyma pseudohumilis	Maudiozyma	0	held_out_budding_yeast	0.5934179263000001	0.05807826551053708	552.2	45.0
+Maudiozyma saulgeensis	Maudiozyma	0	held_out_budding_yeast	0.5779172942	0.07355785656228822	553.4	32.5
+Maudiozyma serrabonitensis	Maudiozyma	0	held_out_budding_yeast	0.5748315167	0.0735648185058497	552.8	32.0
+Maudiozyma turicensis	Maudiozyma	0	held_out_budding_yeast	0.5431938069000001	0.07402612259629236	571.8	33.0
+Monosporozyma aerobia	Monosporozyma	0	held_out_budding_yeast	0.6025743129	0.07156100328274195	548.0	36.0
+Monosporozyma aquatica	Monosporozyma	0	held_out_budding_yeast	0.5702251249	0.06893957758639171	576.8	34.5
+Monosporozyma servazzii	Monosporozyma	0	held_out_budding_yeast	0.5991866182	0.07198771438454708	545.0	34.5
+Monosporozyma siamensis	Monosporozyma	0	held_out_budding_yeast	0.5407375767	0.06928947209817228	583.2	33.0
+Monosporozyma solicola	Monosporozyma	0	held_out_budding_yeast	0.6018200122	0.07170876572241935	549.0	35.5
+Monosporozyma unispora	Monosporozyma	0	held_out_budding_yeast	0.5428032576000001	0.06814726099771479	542.0	32.5
+Monosporozyma yasuniensis	Monosporozyma	0	held_out_budding_yeast	0.5327627089	0.0694217157668035	562.2	31.0
+Nakaseomyces bracarensis	Nakaseomyces	0	held_out_budding_yeast	0.4527747733	0.06918262260406634	530.6	36.0
+Nakaseomyces delphensis	Nakaseomyces	0	held_out_budding_yeast	0.5099705774000001	0.061547986535405184	531.6	39.0
+Nakaseomyces glabratus	Nakaseomyces	0	held_out_budding_yeast	0.4210748657	0.06652779604709726	548.4	38.5
+Nakaseomyces kungkrabaensis	Nakaseomyces	0	held_out_budding_yeast	0.43411133770000004	0.06910929878908956	525.6	37.0
+Nakaseomyces nivariensis	Nakaseomyces	0	held_out_budding_yeast	0.4375207189	0.0688539583311915	526.6	37.0
+Nakaseomyces sp. yHDO568	Nakaseomyces	0	held_out_budding_yeast	0.4473855527	0.06734467108594751	538.2	38.0
+Nakaseomyces uthaithaninus	Nakaseomyces	0	held_out_budding_yeast	0.5096329642	0.06286556080020253	516.8	42.0
+Oligophagozyma castellii	Oligophagozyma	1	held_out_budding_yeast	0.6601097180000001	0.0621925847566451	533.6	41.0
+Saccharomyces arboricola	Saccharomyces	0	held_out_budding_yeast	0.1504433275	0.024045168688671473	540.2	39.0
+Saccharomyces cerevisiae	Saccharomyces	0	held_out_budding_yeast	0.0		538.6	38.5
+Saccharomyces eubayanus	Saccharomyces	0	held_out_budding_yeast	0.1715054011	0.03257728236716281	534.8	40.0
+Saccharomyces jurei	Saccharomyces	0	held_out_budding_yeast	0.12464201120000001	0.013689192287795257	533.2	38.0
+Saccharomyces kudriavzevii	Saccharomyces	0	held_out_budding_yeast	0.1486977807	0.026249549968072005	536.2	40.0
+Saccharomyces mikatae	Saccharomyces	0	held_out_budding_yeast	0.11928992730000001	0.014151889868887952	533.2	38.0
+Saccharomyces paradoxus	Saccharomyces	0	held_out_budding_yeast	0.0706018064	0.01470749585840899	535.6	38.5
+Saccharomyces uvarum	Saccharomyces	0	held_out_budding_yeast	0.17015525210000002	0.03508807694644397	535.6	40.0
+Sungouiozyma ichnusensis	Sungouiozyma	0	held_out_budding_yeast	0.5539127534000001	0.07391568241450149	524.4	37.5
+Sungouiozyma intestinalis	Sungouiozyma	0	held_out_budding_yeast	0.5024952220000001	0.07561762727788054	517.4	41.5
+Tetrapisispora arboricola	Tetrapisispora	0	held_out_budding_yeast	0.6042880139	0.08064559087975545	545.4	31.5
+Tetrapisispora fleetii	Tetrapisispora	0	held_out_budding_yeast	0.5905536415000001	0.08098929571182421	536.8	33.0
+Tetrapisispora iriomotensis	Tetrapisispora	0	held_out_budding_yeast	0.5626853608	0.08028741637605673	523.6	32.5
+Tetrapisispora namnaoensis	Tetrapisispora	0	held_out_budding_yeast	0.6071381977	0.07907695735739824	532.4	32.5
+Tetrapisispora nanseiensis	Tetrapisispora	1	held_out_budding_yeast	0.5931258693000001	0.07958824972995997	529.8	31.0
+Tetrapisispora phaffii	Tetrapisispora	0	held_out_budding_yeast	0.5989406429999999	0.08082563203457022	528.6	33.5
+Tetrapisispora pingtungensis	Tetrapisispora	1	held_out_budding_yeast	0.5753940609	0.08042418709210737	533.0	29.0
+Tetrapisispora taiwanensis	Tetrapisispora	0	held_out_budding_yeast	0.5743671832999999	0.0817742310332138	532.2	27.5
+Torulaspora delbrueckii	Torulaspora	0	held_out_budding_yeast	0.5095301406	0.07553065816444939	558.5	42.0
+Torulaspora franciscae	Torulaspora	0	held_out_budding_yeast	0.5379976398	0.06458528194650087	508.0	45.0
+Torulaspora globosa	Torulaspora	0	held_out_budding_yeast	0.5419156589	0.06217327285088274	506.4	46.0
+Torulaspora indica	Torulaspora	0	held_out_budding_yeast	0.5489628201000001	0.06346686973168501	500.2	46.0
+Torulaspora maleeae	Torulaspora	0	held_out_budding_yeast	0.4991969323	0.06629351430007466	560.25	46.0
+Torulaspora microellipsoides	Torulaspora	0	held_out_budding_yeast	0.5215708282	0.06691778814308035	518.6	38.5
+Torulaspora pretoriensis	Torulaspora	0	held_out_budding_yeast	0.5318648942	0.06557173547099639	506.6	45.0
+Torulaspora quercuum	Torulaspora	0	held_out_budding_yeast	0.4971195436	0.066128529583668	521.6	41.5
+Torulaspora sp. 2017 36-1	Torulaspora	0	held_out_budding_yeast	0.5323215664000001	0.06571058448780083	506.6	45.0
+Torulaspora sp. 2017 38-3	Torulaspora	0	held_out_budding_yeast	0.5034569744	0.07010161102694698	558.25	41.5
+Torulaspora sp. yHMJ407	Torulaspora	1	held_out_budding_yeast	0.516134288	0.06613417350638227	508.0	44.5
+Vanderwaltozyma polyspora	Vanderwaltozyma	0	held_out_budding_yeast	0.5678717793	0.08246653796676932	540.2	33.0
+Vanderwaltozyma tropicalis	Vanderwaltozyma	0	held_out_budding_yeast	0.5250725886000001	0.08268350434275355	518.2	30.5
+Vanderwaltozyma verrucispora	Vanderwaltozyma	0	held_out_budding_yeast	0.5702050903	0.07896250043500112	537.2	29.5
+Vanderwaltozyma yarrowii	Vanderwaltozyma	1	held_out_budding_yeast	0.5491171624000001	0.07684192513676923	540.0	30.5
+Yueomyces silvicola	Yueomyces	1	held_out_budding_yeast	0.6705369766000001	0.09065490415715098	567.75	36.5
+Yueomyces sinensis	Yueomyces	1	held_out_budding_yeast	0.5989163355	0.09044029271361012	494.0	29.5
+Yueomyces sp. yHKB289	Yueomyces	1	held_out_budding_yeast	0.6699699922000001	0.09029307368912018	623.3333333333334	36.5
+Zygosaccharomyces bailii	Zygosaccharomyces	0	held_out_budding_yeast	0.6739423951000001	0.06755793740356496	489.0	42.5
+Zygosaccharomyces bisporus	Zygosaccharomyces	0	held_out_budding_yeast	0.6682958538	0.06883310410295926	494.2	44.0
+Zygosaccharomyces gambellarensis	Zygosaccharomyces	0	held_out_budding_yeast	0.6265708571	0.08478956827841555	485.2	39.0
+Zygosaccharomyces kombuchaensis	Zygosaccharomyces	0	held_out_budding_yeast	0.7330878751000001	0.06734646915095341	500.2	44.5
+Zygosaccharomyces lentus	Zygosaccharomyces	0	held_out_budding_yeast	0.7469140470000001	0.06710422335738529	489.0	45.0
+Zygosaccharomyces mellis	Zygosaccharomyces	0	held_out_budding_yeast	0.7070893727	0.09036121161972267	484.0	39.0
+Zygosaccharomyces parabailii	Zygosaccharomyces	0	held_out_budding_yeast	0.6830211272000001	0.06713197954070374	489.4	42.5
+Zygosaccharomyces pseudobailii	Zygosaccharomyces	0	held_out_budding_yeast	0.6778574943000001	0.06663363476087981	488.4	42.0
+Zygosaccharomyces pseudorouxii	Zygosaccharomyces	0	held_out_budding_yeast	0.6243495868000001	0.0867183260900705	485.6	40.0
+Zygosaccharomyces rouxii	Zygosaccharomyces	0	held_out_budding_yeast	0.5678444047000001	0.08804885059968924	486.6	39.0
+Zygosaccharomyces sapae	Zygosaccharomyces	0	held_out_budding_yeast	0.5726204699	0.08721679690132574	443.2	39.5
+Zygosaccharomyces siamensis	Zygosaccharomyces	0	held_out_budding_yeast	0.6911835273000001	0.09010234284242684	484.0	39.0
+Zygotorulaspora chibaensis	Zygotorulaspora	0	held_out_budding_yeast	0.5578851862	0.06980060288176249	505.2	41.5
+Zygotorulaspora danielsina	Zygotorulaspora	0	held_out_budding_yeast	0.6022213761	0.06840409814388708	508.4	40.5
+Zygotorulaspora florentina	Zygotorulaspora	0	held_out_budding_yeast	0.5460273169000001	0.07068564022432305	502.8	41.0
+Zygotorulaspora mrakii	Zygotorulaspora	0	held_out_budding_yeast	0.5977993253	0.06748962064366554	512.4	40.0
+Zygotorulaspora sp. yHDO592	Zygotorulaspora	0	held_out_budding_yeast	0.5711766491	0.07481330113028765	500.8	37.0

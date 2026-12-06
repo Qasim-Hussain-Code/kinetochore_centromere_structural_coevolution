@@ -1,0 +1,63 @@
+{
+ "analysis": "wide_discovery_baseline",
+ "created_utc": "2026-12-06T04:30:51Z",
+ "label": "transition_state",
+ "features": [
+  "phylo_distance",
+  "genome_wide_dnds",
+  "protein_length",
+  "genomic_gc"
+ ],
+ "discovery_species": [
+  "Lachancea cidri",
+  "Lachancea dasiensis",
+  "Lachancea fantastica",
+  "Lachancea fermentati",
+  "Lachancea kluyveri",
+  "Lachancea lanzarotensis",
+  "Lachancea meyersii",
+  "Lachancea mirantina",
+  "Lachancea nothofagi",
+  "Lachancea quebecensis",
+  "Lachancea sp. yHQL494",
+  "Lachancea thermotolerans",
+  "Lachancea waltii",
+  "Zygosaccharomyces bailii",
+  "Zygosaccharomyces bisporus",
+  "Zygosaccharomyces gambellarensis",
+  "Zygosaccharomyces kombuchaensis",
+  "Zygosaccharomyces lentus",
+  "Zygosaccharomyces mellis",
+  "Zygosaccharomyces parabailii",
+  "Zygosaccharomyces pseudobailii",
+  "Zygosaccharomyces pseudorouxii",
+  "Zygosaccharomyces rouxii",
+  "Zygosaccharomyces sapae",
+  "Zygosaccharomyces siamensis"
+ ],
+ "scaler_mean": {
+  "phylo_distance": 0.652648918096,
+  "genome_wide_dnds": 0.07812488188917956,
+  "protein_length": 488.96,
+  "genomic_gc": 42.82
+ },
+ "scaler_sd": {
+  "phylo_distance": 0.06613390350930794,
+  "genome_wide_dnds": 0.007779456194444407,
+  "protein_length": 14.097262145537341,
+  "genomic_gc": 2.4774180107523236
+ },
+ "fill_values": {
+  "phylo_distance": 0.652648918096,
+  "genome_wide_dnds": 0.07812488188917956,
+  "protein_length": 488.96,
+  "genomic_gc": 42.82
+ },
+ "coefficients": {
+  "phylo_distance": -0.8031926948110374,
+  "genome_wide_dnds": 0.9431383726678496,
+  "protein_length": 0.2434509877064687,
+  "genomic_gc": 1.8997049238301453
+ },
+ "intercept": 0.08872315355593267
+}

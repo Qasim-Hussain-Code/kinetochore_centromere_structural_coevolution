@@ -92,6 +92,9 @@ run_step 06 scripts/06_score_complexes.py
 # the four figures
 run_step 07 scripts/07_generate_figures.py
 
+# the second endpoint, the assembly sensitivity check and the wider discovery clade
+run_step 08 scripts/08_secondary_analyses.py
+
 echo ""
 echo "=============== done ==============="
 echo "the benchmark table is in results/benchmark_summary.tsv"

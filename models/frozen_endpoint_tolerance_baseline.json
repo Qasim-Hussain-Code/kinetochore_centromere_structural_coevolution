@@ -1,0 +1,45 @@
+{
+ "analysis": "endpoint_tolerance_baseline",
+ "created_utc": "2026-12-06T04:30:47Z",
+ "label": "length_tolerance",
+ "features": [
+  "phylo_distance",
+  "genome_wide_dnds",
+  "protein_length",
+  "genomic_gc"
+ ],
+ "discovery_species": [
+  "Jamesozyma gamospora",
+  "Jamesozyma hellenica",
+  "Jamesozyma jinghongensis",
+  "Jamesozyma lodderae",
+  "Jamesozyma piceae",
+  "Jamesozyma rosinii",
+  "Jamesozyma spencerorum"
+ ],
+ "scaler_mean": {
+  "phylo_distance": 0.5456357886000001,
+  "genome_wide_dnds": 0.06821198596397944,
+  "protein_length": 558.9214285714286,
+  "genomic_gc": 33.142857142857146
+ },
+ "scaler_sd": {
+  "phylo_distance": 0.03531468869845096,
+  "genome_wide_dnds": 0.003855423390276257,
+  "protein_length": 12.466637109354192,
+  "genomic_gc": 3.952524380644835
+ },
+ "fill_values": {
+  "phylo_distance": 0.5456357886000001,
+  "genome_wide_dnds": 0.06821198596397944,
+  "protein_length": 558.9214285714286,
+  "genomic_gc": 33.142857142857146
+ },
+ "coefficients": {
+  "phylo_distance": 0.054771498577939885,
+  "genome_wide_dnds": 0.9029871106688179,
+  "protein_length": -0.9200214234701546,
+  "genomic_gc": 0.23829383255992428
+ },
+ "intercept": -1.2896790453413596
+}

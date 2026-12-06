@@ -64,6 +64,8 @@ MIN_ORF_NT = 210
 WINDOW = 5000
 EVALUE = 1e-10
 DISCOVERY_GENUS = "Jamesozyma"
+# the same seed the other steps use
+TREE_SEED = 20261206
 
 
 ################## the query set ##################
@@ -517,9 +519,12 @@ def stage_tree(threads):
     print("  supermatrix is %d species by %d nucleotides" % (len(cat), offset))
 
     out_prefix = path("data", "interim", "species_tree")
+    # iqtree takes its random seed from the clock unless it is given one
+    # with a fixed seed the same version and thread count give the same tree every time
     run([
         "iqtree2", "-s", sup, "-m", "GTR+G4", "-B", "1000",
-        "-T", str(threads), "--prefix", out_prefix, "-redo", "--quiet",
+        "-T", str(threads), "--seed", str(TREE_SEED),
+        "--prefix", out_prefix, "-redo", "--quiet",
     ])
     tree = out_prefix + ".treefile"
     shutil.copy(tree, path("results", "species_tree.treefile"))

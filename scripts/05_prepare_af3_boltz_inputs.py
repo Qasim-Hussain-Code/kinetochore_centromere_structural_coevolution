@@ -11,8 +11,12 @@
 #   the same longer sequence scrambled, keeping its length and its AT content
 # the scrambled one is the negative control, it should not form a proper complex
 #
-# H2A and H2B were not collected per species, so the S. cerevisiae copies are used for
-# every bundle and each file records which chains were substituted
+# H2A and H2B are searched for in every genome like the other proteins
+# where a genome has no copy we use the S. cerevisiae one, and each file records which
+# chains were substituted
+#
+# the species are the discovery genus plus every species whose label is not ancestral,
+# so step 03 has to have written results/labels.tsv first
 #
 # usage:
 #   python scripts/05_prepare_af3_boltz_inputs.py

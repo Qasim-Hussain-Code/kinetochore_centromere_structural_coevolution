@@ -593,6 +593,22 @@ FEATURES = ["radical_frac", "net_charge_shift", "conserved_site_shift",
             "indel_burden", "interface_dnds_ratio"]
 
 
+def discovery_matrix(data):
+    # the discovery clade with every feature filled in and standardised
+    train = data[data["genus"] == DISCOVERY_GENUS].copy()
+    X = train[FEATURES].astype(float)
+    # a missing feature is filled with the clade mean, and the value used is written down
+    fill = X.mean(numeric_only=True)
+    X = X.fillna(fill)
+    mean, sd = X.mean(), X.std(ddof=0).replace(0, 1.0)
+    Z = (X - mean) / sd
+    return train, fill, mean, sd, Z
+
+
+def matrix_sha256(Z):
+    return hashlib.sha256(Z.round(6).to_csv(index=False).encode()).hexdigest()
+
+
 def stage_fit(data):
     print("")
     print("################## fitting on the discovery clade and freezing ##################")
@@ -600,22 +616,23 @@ def stage_fit(data):
 
     out_file = path("models", "frozen_signature.json")
     if os.path.exists(out_file):
+        frozen = json.load(open(out_file))
         print("  models/frozen_signature.json is already here, so nothing is refitted")
         print("  delete that file by hand if you really mean to fit again")
-        return json.load(open(out_file))
+        # check that the discovery features built on this run are the ones the model was fitted on
+        if matrix_sha256(discovery_matrix(data)[4]) == frozen.get("training_matrix_sha256"):
+            print("  the discovery features built on this run match the ones the model was fitted on")
+        else:
+            print("  warning: the discovery features built on this run differ from the ones the "
+                  "model was fitted on, so the scores will not match ours exactly")
+        return frozen
 
-    train = data[data["genus"] == DISCOVERY_GENUS].copy()
+    train, fill, mean, sd, Z = discovery_matrix(data)
     print("  the discovery clade has %d species and %d of them are positive"
           % (len(train), int(train["transition_state"].sum())))
     if train["transition_state"].nunique() < 2:
         raise SystemExit("the discovery clade has only one class, nothing can be fitted")
 
-    X = train[FEATURES].astype(float)
-    # a missing feature is filled with the clade mean, and the value used is written down
-    fill = X.mean(numeric_only=True)
-    X = X.fillna(fill)
-    mean, sd = X.mean(), X.std(ddof=0).replace(0, 1.0)
-    Z = (X - mean) / sd
     y = train["transition_state"].values
 
     model = LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000,
@@ -650,8 +667,7 @@ def stage_fit(data):
         "threshold": best_t,
         "youden_j_on_discovery": float(best_j),
         "random_seed": RANDOM_SEED,
-        "training_matrix_sha256": hashlib.sha256(
-            Z.round(6).to_csv(index=False).encode()).hexdigest(),
+        "training_matrix_sha256": matrix_sha256(Z),
         "note": "fitted once on the discovery clade, never refitted",
     }
     ensure_dir(path("models"))

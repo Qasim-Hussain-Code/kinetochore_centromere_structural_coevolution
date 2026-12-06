@@ -6,7 +6,7 @@
 #   ./run_all.sh --from 04       from step 04 onwards
 #   ./run_all.sh --only 03       just step 03
 #   ./run_all.sh --jobs 6        how many genomes or genes to work on at once
-#   ./run_all.sh --quick         a short run on 12 genomes, for a first look
+#   ./run_all.sh --threads 8     how many threads the tree and the selection tests use
 #   ./run_all.sh --help
 
 set -euo pipefail
@@ -15,7 +15,6 @@ JOBS=4
 THREADS=4
 FROM="01"
 ONLY=""
-QUICK=""
 
 ################## read the options ##################
 while [ $# -gt 0 ]; do
@@ -24,7 +23,6 @@ while [ $# -gt 0 ]; do
         --only) ONLY="$2"; shift 2 ;;
         --jobs) JOBS="$2"; shift 2 ;;
         --threads) THREADS="$2"; shift 2 ;;
-        --quick) QUICK="--limit 12"; shift ;;
         --help|-h)
             sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
@@ -95,7 +93,7 @@ run_step 01 scripts/01_fetch_data.py
 # and runs the selection tests on the discovery genus
 # on our laptop the search took 11 min, the alignments 19 min and the tree 1 h 15 min
 run_step 02 scripts/02_orthologs_and_selection.py --stage queries
-run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS" $QUICK
+run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage collect
 run_step 02 scripts/02_orthologs_and_selection.py --stage align --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage tree --threads "$THREADS"

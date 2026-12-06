@@ -51,7 +51,8 @@ def save(fig, name):
     out = path("figures", name)
     ensure_dir(path("figures"))
     fig.savefig(out + ".png", dpi=DPI)
-    fig.savefig(out + ".pdf")
+    # no creation date in the pdf, so the same figure gives the same file on every run
+    fig.savefig(out + ".pdf", metadata={"CreationDate": None})
     plt.close(fig)
     print("  %s.png and %s.pdf" % (name, name))
 

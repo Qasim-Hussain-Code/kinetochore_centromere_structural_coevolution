@@ -68,9 +68,9 @@ def fit_freeze_score(data, discovery, label_col, features, tag):
                                random_state=RANDOM_SEED)
     model.fit((X - mean) / sd, train[label_col].values)
 
+    # fitted again on every run, so no date, and a run on the same data writes the same file
     frozen = {
         "analysis": tag,
-        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "label": label_col,
         "features": features,
         "discovery_species": sorted(discovery),

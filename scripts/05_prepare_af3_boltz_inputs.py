@@ -123,6 +123,7 @@ def build_bundle(species, variant, dna_seq, proteins, substituted):
         "version": 1,
     }
     # a few notes of our own, so the bundle can be read on its own in a year
+    # there is no build date, so a run on the same data writes the same file
     af3["userMetadata"] = {
         "species": species,
         "variant": variant,
@@ -130,7 +131,6 @@ def build_bundle(species, variant, dna_seq, proteins, substituted):
         "dna_at_fraction": round((dna_seq.upper().count("A") + dna_seq.upper().count("T"))
                                  / max(1, len(dna_seq)), 4),
         "substituted_chains": substituted,
-        "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     return name, af3
 

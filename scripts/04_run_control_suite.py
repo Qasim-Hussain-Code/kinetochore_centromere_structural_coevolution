@@ -449,8 +449,9 @@ def control_four(d, frozen, rows):
                                random_state=RANDOM_SEED)
     model.fit((X - mean) / sd, train["transition_state"].values)
 
+    # this model is fitted again on every run, so it carries no date
+    # and a run on the same data writes the same file
     base = {
-        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "features": BASELINE_FEATURES,
         "scaler_mean": {k: float(v) for k, v in mean.items()},
         "scaler_sd": {k: float(v) for k, v in sd.items()},

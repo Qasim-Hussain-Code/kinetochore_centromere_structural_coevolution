@@ -230,6 +230,265 @@ def revcomp(dna):
     return dna.translate(table)[::-1]
 
 
+################## amino acid properties ##################
+AA3 = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q",
+    "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I", "LEU": "L", "LYS": "K",
+    "MET": "M", "PHE": "F", "PRO": "P", "SER": "S", "THR": "T", "TRP": "W",
+    "TYR": "Y", "VAL": "V", "MSE": "M", "SEC": "U", "PYL": "O",
+}
+
+# Grantham 1974, composition, polarity and molecular volume of each amino acid
+# we call a substitution radical when the distance between the two residues is 100 or more
+GRANTHAM_PROPS = {
+    "A": (0.00, 8.1, 31.0), "R": (0.65, 10.5, 124.0), "N": (1.33, 11.6, 56.0),
+    "D": (1.38, 13.0, 54.0), "C": (2.75, 5.5, 55.0), "Q": (0.89, 10.5, 85.0),
+    "E": (0.92, 12.3, 83.0), "G": (0.74, 9.0, 3.0), "H": (0.58, 10.4, 96.0),
+    "I": (0.00, 5.2, 111.0), "L": (0.00, 4.9, 111.0), "K": (0.33, 11.3, 119.0),
+    "M": (0.00, 5.7, 105.0), "F": (0.00, 5.2, 132.0), "P": (0.39, 8.0, 32.5),
+    "S": (1.42, 9.2, 32.0), "T": (0.71, 8.6, 61.0), "W": (0.13, 5.4, 170.0),
+    "Y": (0.20, 6.2, 136.0), "V": (0.00, 5.9, 84.0),
+}
+CHARGE = {"D": -1, "E": -1, "K": 1, "R": 1, "H": 0.5}
+
+# the side chain area of each residue when nothing is covering it, Tien et al. 2013
+# used to turn an absolute area into a fraction exposed
+MAX_ASA = {
+    "A": 129.0, "R": 274.0, "N": 195.0, "D": 193.0, "C": 167.0, "Q": 225.0,
+    "E": 223.0, "G": 104.0, "H": 224.0, "I": 197.0, "L": 201.0, "K": 236.0,
+    "M": 224.0, "F": 240.0, "P": 159.0, "S": 155.0, "T": 172.0, "W": 285.0,
+    "Y": 263.0, "V": 174.0,
+}
+
+RADICAL_CUTOFF = 100.0
+
+
+def grantham(a, b):
+    import math
+
+    if a not in GRANTHAM_PROPS or b not in GRANTHAM_PROPS:
+        return 0.0
+    c1, p1, v1 = GRANTHAM_PROPS[a]
+    c2, p2, v2 = GRANTHAM_PROPS[b]
+    # each squared difference carries its own weight, then the whole root is scaled
+    # the published distance for aspartate to lysine is 101, which is what this returns
+    return 50.723 * math.sqrt(
+        1.833 * (c1 - c2) ** 2 + 0.1018 * (p1 - p2) ** 2 + 0.000399 * (v1 - v2) ** 2
+    )
+
+
+def entropy_of(column):
+    # shannon entropy of one alignment column, scaled so that 1 is as variable as it gets
+    import math
+
+    letters = [c for c in column if c != "-"]
+    if len(letters) < 2:
+        return 0.0
+    counts = {}
+    for c in letters:
+        counts[c] = counts.get(c, 0) + 1
+    h = 0.0
+    for v in counts.values():
+        p = v / len(letters)
+        h -= p * math.log(p)
+    return h / math.log(20)
+
+
+def nei_gojobori(seq1, seq2):
+    # counts synonymous and non synonymous differences and the sites available for each
+    # no correction for more than one hit per site, which is fine over these short distances
+    nd = sd = n_sites = s_sites = 0.0
+    for i in range(0, min(len(seq1), len(seq2)) - 2, 3):
+        c1, c2 = seq1[i : i + 3].upper(), seq2[i : i + 3].upper()
+        if "-" in c1 or "-" in c2 or "N" in c1 or "N" in c2:
+            continue
+        if c1 not in CODON_TABLE or c2 not in CODON_TABLE:
+            continue
+        for codon in (c1, c2):
+            syn = 0.0
+            aa = CODON_TABLE[codon]
+            for p in range(3):
+                for base in "ACGT":
+                    if base == codon[p]:
+                        continue
+                    alt = codon[:p] + base + codon[p + 1 :]
+                    if CODON_TABLE.get(alt) == aa:
+                        syn += 1.0 / 3.0
+            s_sites += syn / 2.0
+            n_sites += (3.0 - syn) / 2.0
+        if c1 == c2:
+            continue
+        diffs = [p for p in range(3) if c1[p] != c2[p]]
+        if CODON_TABLE[c1] == CODON_TABLE[c2]:
+            sd += len(diffs)
+        elif len(diffs) == 1:
+            nd += 1
+        else:
+            # with more than one difference we split the change evenly over the possible paths
+            nd += len(diffs) * 0.5
+            sd += len(diffs) * 0.5
+    pn = nd / n_sites if n_sites > 0 else float("nan")
+    ps = sd / s_sites if s_sites > 0 else float("nan")
+    return pn, ps
+
+
+################## trees ##################
+def read_tree_newick(filename):
+    # a small newick reader, enough for the tree iqtree writes
+    text = open(filename).read().strip().rstrip(";")
+    pos = [0]
+
+    def parse():
+        node = {"children": [], "name": "", "length": 0.0}
+        if text[pos[0]] == "(":
+            pos[0] += 1
+            while True:
+                node["children"].append(parse())
+                if text[pos[0]] == ",":
+                    pos[0] += 1
+                    continue
+                if text[pos[0]] == ")":
+                    pos[0] += 1
+                    break
+        start = pos[0]
+        while pos[0] < len(text) and text[pos[0]] not in ",):":
+            pos[0] += 1
+        node["name"] = text[start : pos[0]].strip()
+        if pos[0] < len(text) and text[pos[0]] == ":":
+            pos[0] += 1
+            start = pos[0]
+            while pos[0] < len(text) and text[pos[0]] not in ",)":
+                pos[0] += 1
+            try:
+                node["length"] = float(text[start : pos[0]])
+            except ValueError:
+                node["length"] = 0.0
+        return node
+
+    return parse()
+
+
+def tip_names(node):
+    if not node["children"]:
+        return [node["name"]]
+    out = []
+    for ch in node["children"]:
+        out.extend(tip_names(ch))
+    return out
+
+
+def root_distances(node, acc=0.0, out=None):
+    # distance from the root to every tip, which is all we need for a rough divergence measure
+    if out is None:
+        out = {}
+    d = acc + node.get("length", 0.0)
+    if not node["children"]:
+        out[node["name"]] = d
+    for ch in node["children"]:
+        root_distances(ch, d, out)
+    return out
+
+
+def patristic_to(tree, target):
+    # distance along the branches from one tip to every other tip
+    paths = {}
+
+    def walk(node, path):
+        path = path + [node]
+        if not node["children"]:
+            paths[node["name"]] = path
+        for ch in node["children"]:
+            walk(ch, path)
+
+    walk(tree, [])
+    if target not in paths:
+        return {}
+    tpath = paths[target]
+    tset = {id(n): i for i, n in enumerate(tpath)}
+    out = {}
+    for name, p in paths.items():
+        # find where the two paths part company
+        common = None
+        for n in reversed(p):
+            if id(n) in tset:
+                common = n
+                break
+        if common is None:
+            continue
+        d = 0.0
+        for n in p[p.index(common) + 1 :]:
+            d += n.get("length", 0.0)
+        for n in tpath[tset[id(common)] + 1 :]:
+            d += n.get("length", 0.0)
+        out[name] = d
+    return out
+
+
+def brownian_ancestral(tree, values):
+    # the state at every internal node under a brownian motion model
+    # one pass up from the tips, then one back down carrying what the rest of the tree says
+    def up(node):
+        if not node["children"]:
+            x = values.get(node["name"])
+            node["x"], node["v"] = x, 0.0 if x is not None else None
+            return
+        est, prec = 0.0, 0.0
+        for ch in node["children"]:
+            up(ch)
+            if ch["x"] is None:
+                continue
+            vv = ch["v"] + max(ch["length"], 1e-9)
+            est += ch["x"] / vv
+            prec += 1.0 / vv
+        if prec == 0:
+            node["x"], node["v"] = None, None
+        else:
+            node["v"] = 1.0 / prec
+            node["x"] = est * node["v"]
+
+    def down(node, up_x, up_v):
+        parts = []
+        if node["x"] is not None:
+            parts.append((node["x"], node["v"]))
+        if up_x is not None:
+            parts.append((up_x, up_v))
+        if parts:
+            prec = sum(1.0 / max(v, 1e-9) for _x, v in parts)
+            node["anc"] = sum(x / max(v, 1e-9) for x, v in parts) / prec
+        else:
+            node["anc"] = None
+        for ch in node["children"]:
+            # what every other child and the rest of the tree say about this node
+            others = [(c["x"], c["v"] + max(c["length"], 1e-9))
+                      for c in node["children"] if c is not ch and c["x"] is not None]
+            if up_x is not None:
+                others.append((up_x, up_v))
+            if others:
+                prec = sum(1.0 / max(v, 1e-9) for _x, v in others)
+                ox = sum(x / max(v, 1e-9) for x, v in others) / prec
+                ov = 1.0 / prec + max(ch["length"], 1e-9)
+            else:
+                ox, ov = None, None
+            down(ch, ox, ov)
+
+    up(tree)
+    down(tree, None, None)
+    return tree
+
+
+def collect_parent_states(tree, out=None, parent=None):
+    # the reconstructed state at the parent node of every tip
+    if out is None:
+        out = {}
+    if not tree["children"]:
+        if parent is not None:
+            out[tree["name"]] = parent.get("anc")
+        return out
+    for ch in tree["children"]:
+        collect_parent_states(ch, out, tree)
+    return out
+
+
 ################## running other programs ##################
 def run(cmd, quiet=True, check=True):
     # cmd is a list, never a string, so that species names with spaces cause no trouble

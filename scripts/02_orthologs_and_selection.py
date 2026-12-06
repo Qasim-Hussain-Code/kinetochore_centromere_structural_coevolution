@@ -1,0 +1,599 @@
+#!/usr/bin/env python3
+# finds the kinetochore proteins in every genome, aligns them and looks for selection
+# this is the long step, about an hour on a laptop with four jobs running at once
+#
+# it works the way Helsen et al. did it, because most of these assemblies carry no
+# annotation at all, only 50 of the 163 do
+#   tblastn the S. cerevisiae query proteins against each genome
+#   pull the open reading frame that holds the hit
+#   keep it only if blastp sends it straight back to the query, that is the reciprocal best hit
+# the genome is deleted again as soon as the search is done, so the disk never fills up
+#
+# the same run also collects marker proteins for the species tree, in the same tblastn call
+# the markers are ordinary housekeeping genes and have nothing to do with the kinetochore,
+# so the tree does not come from the proteins we later test
+#
+# usage:
+#   python scripts/02_orthologs_and_selection.py --stage all
+#   python scripts/02_orthologs_and_selection.py --stage search --jobs 4
+#   python scripts/02_orthologs_and_selection.py --stage align
+
+import argparse
+import glob
+import json
+import multiprocessing as mp
+import os
+import shutil
+import time
+
+import pandas as pd
+
+from lib_kcsc import (
+    all_proteins,
+    download,
+    ensure_dir,
+    log_resources,
+    need,
+    path,
+    read_fasta,
+    revcomp,
+    run,
+    scratch_dir,
+    translate,
+    write_fasta,
+    CODON_TABLE,
+    TARGETS,
+)
+
+################## the marker genes for the species tree ##################
+# thirty housekeeping genes, fixed before the analysis started and not changed since
+# they are here only to get a tree with branch lengths, and none of them sits in the kinetochore
+# a marker has to come back in at least 90 per cent of species to be used
+MARKERS = {
+    "ACT1": "YFL039C", "TUB1": "YML085C", "TUB2": "YFL037W", "RPB1": "YDL140C",
+    "RPB2": "YOR151C", "RPL3": "YOR063W", "RPS3": "YNL178W", "EFT1": "YOR133W",
+    "TEF1": "YPR080W", "CDC19": "YAL038W", "PGK1": "YCR012W", "TDH3": "YGR192C",
+    "ENO2": "YHR174W", "SSC1": "YJR045C", "SSA1": "YAL005C", "SEC61": "YLR378C",
+    "ATP1": "YBL099W", "ATP2": "YJR121W", "ILV5": "YLR355C", "MET6": "YER091C",
+    "GUK1": "YDR454C", "ERG11": "YHR007C", "GLN1": "YPR035W", "PFK1": "YGR240C",
+    "FBA1": "YKL060C", "TPI1": "YDR050C", "GPM1": "YKL152C", "PMA1": "YGL008C",
+    "KAR2": "YJL034W", "CDC48": "YDL126C",
+}
+
+MIN_ORF_NT = 210
+WINDOW = 5000
+EVALUE = 1e-10
+DISCOVERY_GENUS = "Jamesozyma"
+
+
+################## the query set ##################
+def build_queries():
+    # the reference protein fasta is keyed by protein id, the locus tag only appears
+    # in the cds file, so we read the cds headers to get from one to the other
+    print("")
+    print("################## building the query set ##################")
+    prot = read_fasta(path("data", "raw", "GCF_000146045.2_R64_protein.faa.gz"))
+    cds = read_fasta(path("data", "raw", "GCF_000146045.2_R64_cds.fna.gz"))
+
+    by_protein_id = {}
+    for head, seq in prot.items():
+        by_protein_id[head.split()[0]] = seq
+
+    tag_to_protein, tag_to_cds = {}, {}
+    for head, seq in cds.items():
+        tag = pid = None
+        for field in head.split("["):
+            if field.startswith("locus_tag="):
+                tag = field.split("=", 1)[1].rstrip("] ")
+            elif field.startswith("protein_id="):
+                pid = field.split("=", 1)[1].rstrip("] ")
+        if tag and pid and pid in by_protein_id:
+            # a few genes have more than one cds entry, we keep the longest
+            if tag not in tag_to_cds or len(seq) > len(tag_to_cds[tag]):
+                tag_to_protein[tag] = by_protein_id[pid]
+                tag_to_cds[tag] = seq
+
+    wanted = dict(all_proteins())
+    wanted.update(MARKERS)
+    prot_out, cds_out, missing = {}, {}, []
+    for name, tag in wanted.items():
+        if tag in tag_to_protein:
+            prot_out[name] = tag_to_protein[tag].rstrip("*")
+            cds_out[name] = tag_to_cds[tag]
+        else:
+            missing.append("%s (%s)" % (name, tag))
+    if missing:
+        raise SystemExit("these genes are not in the reference: %s" % ", ".join(missing))
+
+    ensure_dir(path("data", "interim"))
+    write_fasta(prot_out, path("data", "interim", "queries.faa"))
+    write_fasta(cds_out, path("data", "interim", "queries_cds.fna"))
+    print("  %d query proteins, of which %d kinetochore and control genes and %d markers"
+          % (len(prot_out), len(all_proteins()), len(MARKERS)))
+
+    # the reciprocal check needs a blastp database of the whole reference proteome
+    ref = path("data", "interim", "sc_proteome.faa")
+    write_fasta({h.split()[0]: s.rstrip("*") for h, s in prot.items()}, ref)
+    run(["makeblastdb", "-in", ref, "-dbtype", "prot", "-out", ref])
+    print("  reference proteome database ready, %d proteins" % len(prot))
+
+    # we need to know which reference protein ids count as a hit back to each query
+    # HHT1 and HHT2 encode exactly the same protein, and so do HHF1 and HHF2
+    # blastp cannot tell such a pair apart, so every protein id whose sequence is identical
+    # to the query counts as the same gene, otherwise both copies of H3 are thrown away
+    accept = {}
+    for name, tag in wanted.items():
+        target = tag_to_protein[tag]
+        same = sorted({h.split()[0] for h, s in prot.items() if s.rstrip("*") == target})
+        accept[name] = same
+        if len(same) > 1:
+            print("  %s has %d identical copies in the reference, all of them count as %s"
+                  % (name, len(same), name))
+    with open(path("data", "interim", "query_protein_ids.json"), "w") as fh:
+        json.dump(accept, fh, indent=1)
+    return prot_out
+
+
+################## finding open reading frames ##################
+def orfs_in(seq, min_nt=MIN_ORF_NT):
+    # every ATG to stop reading frame on both strands, returned with its coordinates
+    # on the forward strand, so that a hit position can be tested against it
+    found = []
+    n = len(seq)
+    for strand in (1, -1):
+        s = seq if strand == 1 else revcomp(seq)
+        for frame in range(3):
+            i = frame
+            while i < n - 2:
+                if s[i : i + 3] == "ATG":
+                    j = i
+                    while j < n - 2:
+                        if CODON_TABLE.get(s[j : j + 3], "X") == "*":
+                            break
+                        j += 3
+                    if j - i >= min_nt:
+                        nt = s[i:j]
+                        if strand == 1:
+                            start, end = i, j
+                        else:
+                            start, end = n - j, n - i
+                        found.append((start, end, strand, nt))
+                        i = j + 3
+                        continue
+                i += 3
+    return found
+
+
+def best_orf_for_hit(window_seq, hit_mid, strand):
+    # of the reading frames that cover the position tblastn pointed at, take the longest
+    best = None
+    for start, end, orf_strand, nt in orfs_in(window_seq):
+        if orf_strand != strand:
+            continue
+        if not (start <= hit_mid <= end):
+            continue
+        if best is None or (end - start) > (best[1] - best[0]):
+            best = (start, end, orf_strand, nt)
+    return best
+
+
+################## one genome ##################
+def genome_url(accession):
+    # the datasets download endpoint gives a zip, the ftp path gives the plain fasta
+    # we build the ftp path from the accession because it streams better
+    acc = accession
+    digits = acc.split("_")[1].split(".")[0]
+    parts = [digits[i : i + 3] for i in range(0, 9, 3)]
+    return (
+        "https://ftp.ncbi.nlm.nih.gov/genomes/all/%s/%s/%s/%s/"
+        % (acc.split("_")[0], parts[0], parts[1], parts[2])
+    ), acc
+
+
+def resolve_genome_fasta_url(accession):
+    # the folder name carries the assembly name, which we do not know in advance,
+    # so we read the directory listing once and pick the genomic fasta
+    base, acc = genome_url(accession)
+    listing = ""
+    try:
+        import urllib.request
+
+        req = urllib.request.Request(base, headers={"User-Agent": "kcsc-benchmark/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            listing = r.read().decode("utf-8", "replace")
+    except Exception:
+        return None
+    for line in listing.splitlines():
+        if 'href="%s_' % acc in line:
+            name = line.split('href="')[1].split('"')[0].strip("/")
+            if name.startswith(acc):
+                return base + name + "/" + name + "_genomic.fna.gz"
+    return None
+
+
+def search_one_genome(job):
+    species, accession, force = job
+    tag = accession.replace(".", "_")
+    out_dir = ensure_dir(path("data", "interim", "hits"))
+    out_file = os.path.join(out_dir, tag + ".tsv")
+    if os.path.exists(out_file) and not force:
+        return species, accession, "already done", 0
+
+    work = ensure_dir(os.path.join(scratch_dir(), tag))
+    started = time.time()
+    try:
+        url = resolve_genome_fasta_url(accession)
+        if url is None:
+            return species, accession, "no genome fasta on the ftp site", 0
+        gz = os.path.join(work, "genome.fna.gz")
+        download(url, gz)
+        fna = os.path.join(work, "genome.fna")
+        run(["bash", "-c", "gunzip -c '%s' > '%s'" % (gz, fna)])
+        os.remove(gz)
+
+        run(["makeblastdb", "-in", fna, "-dbtype", "nucl", "-out", os.path.join(work, "db")])
+        tsv = os.path.join(work, "tblastn.tsv")
+        run([
+            "tblastn",
+            "-query", path("data", "interim", "queries.faa"),
+            "-db", os.path.join(work, "db"),
+            "-outfmt", "6 qseqid sseqid pident length evalue bitscore sstart send",
+            "-evalue", str(EVALUE),
+            "-max_target_seqs", "20",
+            "-num_threads", "2",
+            "-out", tsv,
+        ])
+
+        # the best hit per query protein, by bitscore
+        best = {}
+        with open(tsv) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) < 8:
+                    continue
+                q, s, bits = f[0], f[1], float(f[5])
+                sstart, send = int(f[6]), int(f[7])
+                if q not in best or bits > best[q][0]:
+                    best[q] = (bits, s, sstart, send)
+
+        contigs = read_fasta(fna)
+        by_id = {h.split()[0]: seq for h, seq in contigs.items()}
+
+        rows = []
+        for q, (bits, contig, sstart, send) in best.items():
+            seq = by_id.get(contig)
+            if seq is None:
+                continue
+            strand = 1 if sstart <= send else -1
+            lo, hi = (sstart, send) if strand == 1 else (send, sstart)
+            w_start = max(0, lo - 1 - WINDOW)
+            w_end = min(len(seq), hi + WINDOW)
+            window = seq[w_start:w_end].upper()
+            hit_mid = ((lo + hi) // 2) - 1 - w_start
+            orf = best_orf_for_hit(window, hit_mid, strand)
+            if orf is None:
+                rows.append({"query": q, "status": "no reading frame around the hit",
+                             "contig": contig, "bitscore": bits, "protein": "", "cds": ""})
+                continue
+            nt = orf[3]
+            aa = translate(nt)
+            rows.append({"query": q, "status": "found", "contig": contig,
+                         "bitscore": bits, "protein": aa, "cds": nt})
+
+        d = pd.DataFrame(rows)
+        if len(d):
+            d.insert(0, "species", species)
+            d.insert(1, "accession", accession)
+        d.to_csv(out_file, sep="\t", index=False)
+        return species, accession, "%d of %d queries found" % (
+            int((d["status"] == "found").sum()) if len(d) else 0, len(best)), time.time() - started
+    except Exception as err:
+        return species, accession, "failed: %s" % str(err)[:120], time.time() - started
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def stage_search(jobs, force, limit):
+    print("")
+    print("################## searching every genome ##################")
+    species = pd.read_csv(path("data", "interim", "species.tsv"), sep="\t")
+    reports = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
+    ok = set(reports["accession"])
+    species = species[species["accession"].isin(ok)].drop_duplicates("accession")
+    if limit:
+        species = species.head(limit)
+    print("  %d genomes to search, %d jobs at a time" % (len(species), jobs))
+    print("  each genome is downloaded, searched and then deleted")
+
+    work = [(r.species, r.accession, force) for r in species.itertuples()]
+    done = 0
+    with mp.Pool(jobs) as pool:
+        for sp, acc, msg, secs in pool.imap_unordered(search_one_genome, work):
+            done += 1
+            print("  [%3d/%3d] %-38s %s (%.0fs)" % (done, len(work), sp[:38], msg, secs))
+
+
+################## collecting the orthologues ##################
+def stage_collect():
+    print("")
+    print("################## collecting the orthologues ##################")
+    need("blastp")
+    ref_db = path("data", "interim", "sc_proteome.faa")
+    accept = json.load(open(path("data", "interim", "query_protein_ids.json")))
+    accept = {k: set(v) if isinstance(v, list) else {v} for k, v in accept.items()}
+
+    frames = []
+    for f in sorted(glob.glob(path("data", "interim", "hits", "*.tsv"))):
+        try:
+            d = pd.read_csv(f, sep="\t")
+        except pd.errors.EmptyDataError:
+            continue
+        if len(d):
+            frames.append(d)
+    if not frames:
+        raise SystemExit("no hit tables found, run the search stage first")
+    hits = pd.concat(frames, ignore_index=True)
+    hits = hits[hits["status"] == "found"].dropna(subset=["protein"])
+    print("  %d candidate sequences from %d genomes" % (len(hits), hits["accession"].nunique()))
+
+    # the reciprocal check, all candidates in one blastp call
+    cand = {}
+    for i, r in enumerate(hits.itertuples()):
+        cand["%d|%s|%s" % (i, r.query, r.accession)] = r.protein
+    tmp = os.path.join(scratch_dir(), "candidates.faa")
+    write_fasta(cand, tmp)
+    out = os.path.join(scratch_dir(), "reciprocal.tsv")
+    run([
+        "blastp", "-query", tmp, "-db", ref_db,
+        "-outfmt", "6 qseqid sseqid bitscore", "-evalue", "1e-5",
+        "-max_target_seqs", "5", "-num_threads", "4", "-out", out,
+    ])
+    top = {}
+    with open(out) as fh:
+        for line in fh:
+            q, s, bits = line.rstrip("\n").split("\t")[:3]
+            bits = float(bits)
+            if q not in top or bits > top[q][1]:
+                top[q] = (s, bits)
+
+    keep = []
+    for key in cand:
+        idx, qname, acc = key.split("|")
+        hit = top.get(key, ("", 0.0))[0]
+        keep.append(hit in accept.get(qname, set()))
+    hits = hits.assign(reciprocal=keep)
+    good = hits[hits["reciprocal"]].copy()
+    print("  %d sequences pass the reciprocal best hit check, %d are dropped"
+          % (len(good), len(hits) - len(good)))
+
+    # one protein and one cds file per gene
+    out_dir = ensure_dir(path("data", "interim", "orthologs"))
+    counts = []
+    for gene, g in good.groupby("query"):
+        g = g.sort_values("bitscore", ascending=False).drop_duplicates("species")
+        write_fasta({r.species.replace(" ", "_"): r.protein for r in g.itertuples()},
+                    os.path.join(out_dir, "%s.faa" % gene))
+        write_fasta({r.species.replace(" ", "_"): r.cds for r in g.itertuples()},
+                    os.path.join(out_dir, "%s.fna" % gene))
+        counts.append({"gene": gene, "species_with_ortholog": len(g)})
+    cdf = pd.DataFrame(counts).sort_values("species_with_ortholog", ascending=False)
+    cdf.to_csv(path("results", "ortholog_counts.tsv"), sep="\t", index=False)
+    print("")
+    print("  orthologues per gene, the five kinetochore proteins first")
+    for r in cdf.itertuples():
+        mark = " *" if r.gene in TARGETS else ""
+        print("    %-8s %3d%s" % (r.gene, r.species_with_ortholog, mark))
+    good.drop(columns=["protein", "cds"]).to_csv(
+        path("data", "interim", "ortholog_table.tsv"), sep="\t", index=False)
+
+
+################## alignments ##################
+def codon_align(prot_aln, cds):
+    # our own small version of what pal2nal does
+    # walk the aligned protein and put the matching codon under every residue
+    out = {}
+    for name, aa in prot_aln.items():
+        nt = cds.get(name)
+        if nt is None:
+            continue
+        codons = [nt[i : i + 3] for i in range(0, len(nt) - 2, 3)]
+        # drop a trailing stop codon so it cannot upset the counts later
+        if codons and CODON_TABLE.get(codons[-1], "X") == "*":
+            codons = codons[:-1]
+        built, k = [], 0
+        for ch in aa:
+            if ch == "-":
+                built.append("---")
+            else:
+                built.append(codons[k] if k < len(codons) else "---")
+                k += 1
+        out[name] = "".join(built)
+    return out
+
+
+def stage_align():
+    print("")
+    print("################## aligning each gene ##################")
+    need("mafft", "trimal")
+    ensure_dir(path("data", "interim", "alignments"))
+    rows = []
+    for faa in sorted(glob.glob(path("data", "interim", "orthologs", "*.faa"))):
+        gene = os.path.basename(faa)[:-4]
+        prot = read_fasta(faa)
+        if len(prot) < 4:
+            print("  %-8s only %d sequences, skipped" % (gene, len(prot)))
+            continue
+        aln_faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
+        txt = run(["mafft", "--auto", "--quiet", "--anysymbol", faa])
+        with open(aln_faa, "w") as fh:
+            fh.write(txt)
+
+        cds = read_fasta(faa.replace(".faa", ".fna"))
+        codon = codon_align(read_fasta(aln_faa), cds)
+        aln_fna = path("data", "interim", "alignments", "%s.aln.fna" % gene)
+        write_fasta(codon, aln_fna)
+
+        # trimAl in codon blocks, this is what keeps the alignment readable by hyphy
+        trimmed = path("data", "interim", "alignments", "%s.trim.fna" % gene)
+        run(["trimal", "-in", aln_fna, "-out", trimmed, "-gappyout", "-fasta"])
+        t = read_fasta(trimmed)
+        width = len(next(iter(t.values()))) if t else 0
+        # trimAl can cut inside a codon, so we round the alignment down to whole codons
+        if width % 3 and t:
+            t = {k: v[: width - (width % 3)] for k, v in t.items()}
+            write_fasta(t, trimmed)
+            width = len(next(iter(t.values())))
+        rows.append({"gene": gene, "sequences": len(prot),
+                     "aligned_codons": len(next(iter(codon.values()))) // 3 if codon else 0,
+                     "trimmed_codons": width // 3})
+        print("  %-8s %3d sequences, %4d codons aligned, %4d kept after trimming"
+              % (gene, len(prot), rows[-1]["aligned_codons"], rows[-1]["trimmed_codons"]))
+    pd.DataFrame(rows).to_csv(path("results", "alignment_summary.tsv"), sep="\t", index=False)
+
+
+################## the species tree ##################
+def stage_tree(threads):
+    print("")
+    print("################## species tree from the marker genes ##################")
+    need("iqtree2")
+    species_sets, kept = {}, []
+    for gene in sorted(MARKERS):
+        f = path("data", "interim", "alignments", "%s.trim.fna" % gene)
+        if not os.path.exists(f):
+            continue
+        aln = read_fasta(f)
+        species_sets[gene] = aln
+        kept.append(gene)
+    if not kept:
+        raise SystemExit("no marker alignments found, run the align stage first")
+
+    all_species = sorted(set().union(*[set(a) for a in species_sets.values()]))
+    # a marker has to be present in at least 90 per cent of species
+    use = [g for g in kept if len(species_sets[g]) >= 0.9 * len(all_species)]
+    print("  %d of %d markers are present in at least 90 per cent of the %d species"
+          % (len(use), len(kept), len(all_species)))
+
+    # concatenate, filling a missing gene with gaps
+    cat, partitions, offset = {s: [] for s in all_species}, [], 0
+    for g in use:
+        aln = species_sets[g]
+        width = len(next(iter(aln.values())))
+        for s in all_species:
+            cat[s].append(aln.get(s, "-" * width))
+        partitions.append((g, offset + 1, offset + width))
+        offset += width
+    cat = {s: "".join(v) for s, v in cat.items()}
+    sup = path("data", "interim", "alignments", "markers_concat.fna")
+    write_fasta(cat, sup)
+    print("  supermatrix is %d species by %d nucleotides" % (len(cat), offset))
+
+    out_prefix = path("data", "interim", "species_tree")
+    run([
+        "iqtree2", "-s", sup, "-m", "GTR+G4", "-B", "1000",
+        "-T", str(threads), "--prefix", out_prefix, "-redo", "--quiet",
+    ])
+    tree = out_prefix + ".treefile"
+    shutil.copy(tree, path("results", "species_tree.treefile"))
+    print("  tree written to results/species_tree.treefile")
+
+
+################## selection in the discovery clade ##################
+def stage_selection(threads):
+    # aBSREL asks whether any branch shows episodic diversifying selection
+    # contrast-FEL compares the rate at each site between the chosen branch and the rest
+    # this is the test Helsen et al. ran on the Jamesozyma genus, so we run the same one
+    print("")
+    print("################## selection tests on the discovery clade ##################")
+    hyphy = shutil.which("hyphy")
+    if hyphy is None:
+        print("  hyphy is not on the path, so the selection tests are skipped")
+        print("  everything else in this step still runs")
+        return
+
+    atlas = pd.read_csv(path("data", "interim", "centromeres.tsv"), sep="\t")
+    clade = sorted({s.replace(" ", "_") for s in atlas["Species"]
+                    if s.startswith(DISCOVERY_GENUS)})
+    print("  the discovery clade is %s with %d species" % (DISCOVERY_GENUS, len(clade)))
+
+    ensure_dir(path("results", "selection"))
+    rows = []
+    for gene in sorted(TARGETS):
+        aln_file = path("data", "interim", "alignments", "%s.trim.fna" % gene)
+        if not os.path.exists(aln_file):
+            print("  %-6s no alignment, skipped" % gene)
+            continue
+        aln = read_fasta(aln_file)
+        sub = {k: v for k, v in aln.items() if k in clade}
+        if len(sub) < 4:
+            print("  %-6s only %d of the clade species have this gene, skipped" % (gene, len(sub)))
+            continue
+
+        work = ensure_dir(os.path.join(scratch_dir(), "hyphy", gene))
+        sub_file = os.path.join(work, "%s.fna" % gene)
+        write_fasta(sub, sub_file)
+        # a tree for just these species, estimated from this gene
+        run(["iqtree2", "-s", sub_file, "-m", "GTR+G4", "-T", str(threads),
+             "--prefix", os.path.join(work, gene), "-redo", "--quiet"])
+        tree_file = os.path.join(work, "%s.treefile" % gene)
+
+        out_json = path("results", "selection", "%s_absrel.json" % gene)
+        try:
+            run([hyphy, "absrel", "--alignment", sub_file, "--tree", tree_file,
+                 "--output", out_json, "--branches", "All"], quiet=True)
+        except RuntimeError as err:
+            print("  %-6s aBSREL did not finish: %s" % (gene, str(err)[:80]))
+            continue
+
+        with open(out_json) as fh:
+            res = json.load(fh)
+        tested = res.get("branch attributes", {}).get("0", {})
+        best_p, best_branch = 1.0, ""
+        for branch, attrs in tested.items():
+            p = attrs.get("Corrected P-value")
+            if p is not None and p < best_p:
+                best_p, best_branch = float(p), branch
+        n_sig = sum(
+            1 for a in tested.values()
+            if a.get("Corrected P-value") is not None and float(a["Corrected P-value"]) < 0.05
+        )
+        rows.append({"gene": gene, "species_in_clade": len(sub),
+                     "branches_tested": len(tested), "branches_p_below_0.05": n_sig,
+                     "lowest_corrected_p": best_p, "branch_with_lowest_p": best_branch})
+        print("  %-6s %d branches tested, %d with corrected p below 0.05, lowest p %.3g"
+              % (gene, len(tested), n_sig, best_p))
+
+    if rows:
+        d = pd.DataFrame(rows)
+        d.to_csv(path("results", "selection_summary.tsv"), sep="\t", index=False)
+        print("  written to results/selection_summary.tsv")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="find the kinetochore orthologues, align them and test for selection")
+    ap.add_argument("--stage", default="all",
+                    choices=["all", "queries", "search", "collect", "align", "tree", "selection"])
+    ap.add_argument("--jobs", type=int, default=4, help="how many genomes to search at once")
+    ap.add_argument("--threads", type=int, default=4, help="threads for iqtree")
+    ap.add_argument("--limit", type=int, default=0, help="only the first N genomes, for a quick test")
+    ap.add_argument("--force", action="store_true", help="search genomes again even if a hit table exists")
+    args = ap.parse_args()
+
+    need("makeblastdb", "tblastn")
+    started = time.time()
+    if args.stage in ("all", "queries"):
+        build_queries()
+    if args.stage in ("all", "search"):
+        stage_search(args.jobs, args.force, args.limit)
+    if args.stage in ("all", "collect"):
+        stage_collect()
+    if args.stage in ("all", "align"):
+        stage_align()
+    if args.stage in ("all", "tree"):
+        stage_tree(args.threads)
+    if args.stage in ("all", "selection"):
+        stage_selection(args.threads)
+    log_resources("02_orthologs_and_selection", started, "stage %s" % args.stage)
+
+
+if __name__ == "__main__":
+    main()

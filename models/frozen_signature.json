@@ -1,0 +1,55 @@
+{
+ "created_utc": "2026-12-06T03:30:52Z",
+ "discovery_genus": "Jamesozyma",
+ "discovery_species": [
+  "Jamesozyma gamospora",
+  "Jamesozyma hellenica",
+  "Jamesozyma jinghongensis",
+  "Jamesozyma lodderae",
+  "Jamesozyma piceae",
+  "Jamesozyma rosinii",
+  "Jamesozyma spencerorum"
+ ],
+ "features": [
+  "radical_frac",
+  "net_charge_shift",
+  "conserved_site_shift",
+  "indel_burden",
+  "interface_dnds_ratio"
+ ],
+ "contact_cutoff_angstrom": 5.0,
+ "scaler_mean": {
+  "radical_frac": 0.013777314639383604,
+  "net_charge_shift": 0.0,
+  "conserved_site_shift": 0.05595006923740837,
+  "indel_burden": 0.31684409340659336,
+  "interface_dnds_ratio": 0.5656989095534378
+ },
+ "scaler_sd": {
+  "radical_frac": 0.010825364668450894,
+  "net_charge_shift": 0.24090602791485788,
+  "conserved_site_shift": 0.0189051982378757,
+  "indel_burden": 0.01834647024693146,
+  "interface_dnds_ratio": 0.27412856260677027
+ },
+ "fill_values": {
+  "radical_frac": 0.013777314639383604,
+  "net_charge_shift": 0.0,
+  "conserved_site_shift": 0.05595006923740837,
+  "indel_burden": 0.31684409340659336,
+  "interface_dnds_ratio": 0.5656989095534378
+ },
+ "coefficients": {
+  "radical_frac": -0.6443420069700578,
+  "net_charge_shift": -0.22188470255028295,
+  "conserved_site_shift": -0.4403497843194108,
+  "indel_burden": -0.6366581278208592,
+  "interface_dnds_ratio": 0.695716225620657
+ },
+ "intercept": -0.73004733650025,
+ "threshold": 0.4242,
+ "youden_j_on_discovery": 0.8,
+ "random_seed": 20261206,
+ "training_matrix_sha256": "036988ee905db1df58389e8dad0ce5072762975dab445e50ff1d143b18153afc",
+ "note": "fitted once on the discovery clade, never refitted"
+}

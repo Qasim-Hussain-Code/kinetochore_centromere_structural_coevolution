@@ -515,6 +515,58 @@ def brownian_ancestral(tree, values):
     return tree
 
 
+def clade_root_state(tree, values):
+    # the brownian state at the node where a group of tips last shared an ancestor,
+    # worked out from those tips alone
+    #
+    # this is one number per group, not one per species, and it is what "the ancestral
+    # state of the clade" means. a leave one out estimate per species cannot do this job:
+    # in a genus where every species sits at the same length, each species gets pulled
+    # towards whatever lies outside the genus and the whole genus looks as though it moved
+    wanted = set(values)
+
+    def count(node):
+        if not node["children"]:
+            node["_in"] = 1 if node["name"] in wanted else 0
+            return node["_in"]
+        node["_in"] = sum(count(ch) for ch in node["children"])
+        return node["_in"]
+
+    total = count(tree)
+    if total == 0:
+        return None
+
+    # the deepest node that still holds every one of those tips
+    node = tree
+    while True:
+        deeper = [ch for ch in node["children"] if ch.get("_in", 0) == total]
+        if not deeper:
+            break
+        node = deeper[0]
+
+    def up(n):
+        if not n["children"]:
+            x = values.get(n["name"])
+            n["_x"], n["_v"] = x, 0.0 if x is not None else None
+            return
+        est, prec = 0.0, 0.0
+        for ch in n["children"]:
+            up(ch)
+            if ch["_x"] is None:
+                continue
+            vv = ch["_v"] + max(ch["length"], 1e-9)
+            est += ch["_x"] / vv
+            prec += 1.0 / vv
+        if prec == 0:
+            n["_x"], n["_v"] = None, None
+        else:
+            n["_v"] = 1.0 / prec
+            n["_x"] = est * n["_v"]
+
+    up(node)
+    return node["_x"]
+
+
 def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblings"):
     # for every tip, the state the tree expects it to have, with the tip itself left out
     # key picks which of the two estimates to read, the close relatives or the whole tree

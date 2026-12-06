@@ -367,3 +367,51 @@ rest of the clade holds still therefore counts for more than a change at a posit
 varies anyway. The feature count stays at five.
 
 This was found and fixed before the model was fitted.
+
+### 2026-12-06, amendment 8: the cross clade arm cannot be evaluated
+
+Section 6 sets out three test sets: held out budding yeast clades, bimodal species, and cross
+clade fungal controls. The third cannot be scored, and the reason is in the published data
+rather than in this pipeline.
+
+CDEII length is annotated only for the 133 Saccharomycetaceae of Supplementary Data 2. The
+four outgroup species, the Hanseniaspora genomes and the Mucoromycota genomes carry no CDEII
+label, because a CDEII in the point centromere sense is not defined for them. Their
+kinetochore orthologues were recovered and are in the alignments, so the proteins are
+available, but there is no centromere label to score a prediction against.
+
+Transfer is therefore measured on one arm only, 123 held out budding yeast species carrying
+24 positives, of which 8 are the bimodal species that the source paper treats as caught mid
+transition. The cross clade row is reported as not evaluable, with a count of zero, and the
+pass criterion of control 1 applies to the held out budding yeast arm alone.
+
+### 2026-12-06, amendment 9: the ancestral state is defined at the genus root
+
+Section 2 compares a species with the reconstructed ancestral state of its subclade without
+saying which node that is. Four ways of fixing it were written and tested against two cases
+where the source paper is unambiguous, and the counts of all three that survived are in
+`results/label_sensitivity.tsv`.
+
+The definition used is the Brownian state at the node where each genus last shared an
+ancestor, reconstructed on log CDEII length from that genus's species alone, with one number
+per genus. It reproduces the published calls for the discovery clade, marking
+J. spencerorum as transitioned and J. jinghongensis as bimodal while leaving the other five
+Jamesozyma species ancestral, and it leaves Eremothecium alone, where all four species sit
+within 2 bp of each other.
+
+A per species leave one out estimate was rejected because the state at a species' parent node
+is partly built from that species, and because J. spencerorum's nearest relative is
+J. jinghongensis, which is itself mid transition, so a local comparison hides the very
+transition the benchmark studies. A plain genus median was rejected because in Lachancea,
+which holds one group near 94 bp and another near 163 bp, the median lands between the two.
+
+The definition has a consequence worth stating. In a genus where a whole subclade shares a
+derived length, every species of that subclade counts as positive, because every one of them
+descends from the same transition. Eight Lachancea species near 94 bp are labelled this way.
+That makes the positives phylogenetically clustered, which is exactly what the clade grouped
+split of control 1, the permutation null of control 2 and the leakage audit of control 5 are
+there to account for.
+
+The count is 26 positives of 133 species under this definition, against 24 under a whole tree
+leave one out estimate and 12 under a plain genus median. The discovery clade carries 2
+positives under all three, so the fitted model does not depend on the choice.

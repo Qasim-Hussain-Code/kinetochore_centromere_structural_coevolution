@@ -32,6 +32,7 @@ from lib_kcsc import (
     RADICAL_CUTOFF,
     TARGETS,
     brownian_ancestral,
+    clade_root_state,
     collect_parent_states,
     ensure_dir,
     entropy_of,
@@ -351,36 +352,43 @@ def stage_labels():
         brownian_ancestral(tree, logs)
         whole_tree = collect_parent_states(tree, None, None, "expected_without_self")
 
-        within, outside = [], []
-        for r in d.itertuples():
-            me = r.species.replace(" ", "_")
-            mates = [s.replace(" ", "_") for s in d["species"]
-                     if s != r.species and s.split()[0] == r.genus]
-            dist = patristic_to(tree, me) if me in logs else {}
-            usable = [(m, dist[m]) for m in mates if m in dist and m in logs]
-            if usable:
-                weights = [1.0 / (dd + 1e-6) for _m, dd in usable]
-                est = sum(w * logs[m] for w, (m, _dd) in zip(weights, usable)) / sum(weights)
-                within.append(math.exp(est))
-            elif whole_tree.get(me) is not None:
-                # a genus with one species only, so the whole tree has to answer for it
-                within.append(math.exp(whole_tree[me]))
-            else:
-                within.append(np.nan)
-            outside.append(math.exp(whole_tree[me]) if whole_tree.get(me) is not None else np.nan)
+        # one ancestral length per genus, taken at the node where that genus last shared
+        # an ancestor. every species in the genus is then compared with that same number.
+        genus_root = {}
+        for genus, grp in d.groupby("genus"):
+            tips = {sp.replace(" ", "_"): logs[sp.replace(" ", "_")]
+                    for sp in grp["species"] if sp.replace(" ", "_") in logs}
+            if len(tips) >= 2:
+                est = clade_root_state(tree, tips)
+                if est is not None:
+                    genus_root[genus] = math.exp(est)
 
-        d["ancestral_median"] = within
-        d["ancestral_median_whole_tree"] = outside
+        # a genus with one species has no ancestral state of its own, so the whole tree
+        # has to answer for it, and those species are marked so a reader can see which
+        # ones could not be checked against a relative in the same genus
+        whole = [math.exp(whole_tree[s.replace(" ", "_")])
+                 if whole_tree.get(s.replace(" ", "_")) is not None else np.nan
+                 for s in d["species"]]
+        d["ancestral_median_whole_tree"] = whole
+        d["ancestral_from_genus_root"] = [genus_root.get(g, np.nan) for g in d["genus"]]
+        d["only_species_in_genus"] = [g not in genus_root for g in d["genus"]]
+        outside = [r.ancestral_from_genus_root if r.ancestral_from_genus_root ==
+                   r.ancestral_from_genus_root else w
+                   for r, w in zip(d.itertuples(), whole)]
+
+        d["ancestral_median"] = outside
         missing = int(pd.isna(d["ancestral_median"]).sum())
         if missing:
             print("  %d species are not in the tree, their genus median is used instead" % missing)
             fallback = d.groupby("genus")["cdeii_median"].transform("median")
             d["ancestral_median"] = d["ancestral_median"].fillna(fallback)
-        source = "species tree, log length, the rest of the genus weighted by tree distance"
+        source = "brownian motion on log length, the state at each genus root"
     else:
         print("  there is no species tree yet, so the genus median stands in for the ancestor")
         d["ancestral_median"] = d.groupby("genus")["cdeii_median"].transform("median")
         d["ancestral_median_whole_tree"] = np.nan
+        d["ancestral_from_genus_root"] = np.nan
+        d["only_species_in_genus"] = False
         source = "genus median"
 
     d["delta_from_ancestral"] = d["cdeii_median"] - d["ancestral_median"]
@@ -391,8 +399,36 @@ def stage_labels():
     # the second endpoint, any within genome length variation at all
     d["length_tolerance"] = (d["cdeii_classes"] > 1).astype(int)
 
+    # how much the label depends on which ancestral state is used
+    # the three estimates answer slightly different questions and they disagree, so the
+    # counts are written out rather than left for a reader to wonder about
+    sens = []
+    for name, col in (("genus root, used for the label", "ancestral_median"),
+                      ("whole tree, species left out", "ancestral_median_whole_tree"),
+                      ("plain genus median", None)):
+        if col is None:
+            anc = d.groupby("genus")["cdeii_median"].transform("median")
+        elif col in d.columns:
+            anc = d[col]
+        else:
+            continue
+        shifted = (d["cdeii_median"] - anc).abs() >= LENGTH_JUMP
+        positive = bimodal | shifted
+        sens.append({"ancestral_state": name,
+                     "species_shifted": int(shifted.sum()),
+                     "species_bimodal": int(bimodal.sum()),
+                     "species_positive": int(positive.sum()),
+                     "positive_in_discovery_clade":
+                         int(positive[d["genus"] == DISCOVERY_GENUS].sum())})
+    pd.DataFrame(sens).to_csv(path("results", "label_sensitivity.tsv"), sep="\t", index=False)
+
     d.to_csv(path("results", "labels.tsv"), sep="\t", index=False)
     print("  ancestral state taken from the %s" % source)
+    print("  how the count moves with the ancestral state used:")
+    for r in sens:
+        print("    %-30s %3d positive, %d of them in the discovery clade"
+              % (r["ancestral_state"], r["species_positive"],
+                 r["positive_in_discovery_clade"]))
     print("  %d species: %s" % (len(d), ", ".join(
         "%d %s" % (int(v), k) for k, v in d["label_class"].value_counts().items())))
     print("  the second endpoint, genomes holding more than one length class: %d of %d"
@@ -658,6 +694,15 @@ def stage_score(frozen, data):
     d.to_csv(path("results", "frozen_scores.tsv"), sep="\t", index=False)
     for name, g in d.groupby("split"):
         print("  %-24s %3d species, %2d positive" % (name, len(g), int(g["transition_state"].sum())))
+    if not (d["split"] == "cross_clade").any():
+        print("  cross_clade                0 species")
+        print("")
+        print("  there is no cross clade test to run, and this is a limit of the published data")
+        print("  rather than of the pipeline. CDEII length is only annotated for the 133")
+        print("  Saccharomycetaceae of the centromere atlas. the outgroup species and the")
+        print("  Hanseniaspora and Mucor genomes do have the kinetochore orthologues, and they")
+        print("  are in the alignments, but no centromere label exists for them, so there is")
+        print("  nothing to score them against")
     return d
 
 

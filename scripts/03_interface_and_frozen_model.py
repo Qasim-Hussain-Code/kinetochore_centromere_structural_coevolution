@@ -40,6 +40,7 @@ from lib_kcsc import (
     nei_gojobori,
     path,
     read_fasta,
+    patristic_to,
     read_tree_newick,
 )
 
@@ -328,31 +329,53 @@ def stage_labels():
         })
     d = pd.DataFrame(rows)
 
-    # what CDEII length the tree expects for each species, with that species left out
-    # the length is handled on a log scale, which is how a brownian walk on a size behaves
-    # two estimates are written down
-    #   from its closest relatives, the other branches off the same parent, used for the label
-    #   from the whole tree, kept beside it so the two can be compared
+    # what CDEII length the rest of the genus expects for each species
+    #
+    # the species itself is always left out, otherwise it would be compared against a
+    # number it helped produce. the comparison stays inside the genus on purpose.
+    # across the whole family CDEII runs from 30 to 193 bp, so an estimate drawn from the
+    # whole tree gets pulled around by distant relatives. inside a genus the length barely
+    # moves, which is what makes a species that has moved stand out.
+    #
+    # the nearest relatives alone are not enough either. J. spencerorum sits next to
+    # J. jinghongensis, which is itself halfway through the same transition, so a
+    # comparison with the sister branch alone would hide exactly what we are looking for.
+    #
+    # relatives are weighted by how close they sit on the tree, and length is handled on a
+    # log scale, which is how a brownian walk on a size behaves
     tree_file = path("results", "species_tree.treefile")
     if os.path.exists(tree_file):
         tree = read_tree_newick(tree_file)
-        values = {r.species.replace(" ", "_"): math.log(r.cdeii_median) for r in d.itertuples()}
-        brownian_ancestral(tree, values)
+        logs = {r.species.replace(" ", "_"): math.log(r.cdeii_median) for r in d.itertuples()}
+        brownian_ancestral(tree, logs)
+        whole_tree = collect_parent_states(tree, None, None, "expected_without_self")
 
-        def expected(key):
-            got = collect_parent_states(tree, None, None, key)
-            return [math.exp(got[s.replace(" ", "_")])
-                    if got.get(s.replace(" ", "_")) is not None else np.nan
-                    for s in d["species"]]
+        within, outside = [], []
+        for r in d.itertuples():
+            me = r.species.replace(" ", "_")
+            mates = [s.replace(" ", "_") for s in d["species"]
+                     if s != r.species and s.split()[0] == r.genus]
+            dist = patristic_to(tree, me) if me in logs else {}
+            usable = [(m, dist[m]) for m in mates if m in dist and m in logs]
+            if usable:
+                weights = [1.0 / (dd + 1e-6) for _m, dd in usable]
+                est = sum(w * logs[m] for w, (m, _dd) in zip(weights, usable)) / sum(weights)
+                within.append(math.exp(est))
+            elif whole_tree.get(me) is not None:
+                # a genus with one species only, so the whole tree has to answer for it
+                within.append(math.exp(whole_tree[me]))
+            else:
+                within.append(np.nan)
+            outside.append(math.exp(whole_tree[me]) if whole_tree.get(me) is not None else np.nan)
 
-        d["ancestral_median"] = expected("expected_from_siblings")
-        d["ancestral_median_whole_tree"] = expected("expected_without_self")
+        d["ancestral_median"] = within
+        d["ancestral_median_whole_tree"] = outside
         missing = int(pd.isna(d["ancestral_median"]).sum())
         if missing:
             print("  %d species are not in the tree, their genus median is used instead" % missing)
             fallback = d.groupby("genus")["cdeii_median"].transform("median")
             d["ancestral_median"] = d["ancestral_median"].fillna(fallback)
-        source = "species tree, brownian motion on log length, closest relatives"
+        source = "species tree, log length, the rest of the genus weighted by tree distance"
     else:
         print("  there is no species tree yet, so the genus median stands in for the ancestor")
         d["ancestral_median"] = d.groupby("genus")["cdeii_median"].transform("median")

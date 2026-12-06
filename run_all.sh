@@ -1,0 +1,99 @@
+#!/bin/bash
+# runs the whole benchmark in order, start to finish
+#
+# usage:
+#   ./run_all.sh                 everything
+#   ./run_all.sh --from 04       from step 04 onwards
+#   ./run_all.sh --only 03       just step 03
+#   ./run_all.sh --jobs 6        how many genomes or genes to work on at once
+#   ./run_all.sh --quick         a short run on 12 genomes, for a first look
+#   ./run_all.sh --help
+
+set -euo pipefail
+
+JOBS=4
+THREADS=4
+FROM="01"
+ONLY=""
+QUICK=""
+
+################## read the options ##################
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --from) FROM="$2"; shift 2 ;;
+        --only) ONLY="$2"; shift 2 ;;
+        --jobs) JOBS="$2"; shift 2 ;;
+        --threads) THREADS="$2"; shift 2 ;;
+        --quick) QUICK="--limit 12"; shift ;;
+        --help|-h)
+            sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0 ;;
+        *) echo "run_all.sh: I do not know the option $1, try --help" >&2; exit 1 ;;
+    esac
+done
+
+################## check this computer ##################
+PY="${KCSC_PYTHON:-python}"
+if ! command -v "$PY" > /dev/null; then
+    echo "run_all.sh: python is not on the path"
+    echo "make the environment first with conda env create -f environment.yml and activate it"
+    exit 1
+fi
+for prog in mafft tblastn makeblastdb blastp trimal iqtree2; do
+    if ! command -v "$prog" > /dev/null; then
+        echo "run_all.sh: $prog is not on the path"
+        echo "make the environment first with conda env create -f environment.yml and activate it"
+        exit 1
+    fi
+done
+if ! command -v hyphy > /dev/null; then
+    echo "run_all.sh: hyphy is not here, so the selection tests will be skipped"
+    echo "everything else still runs"
+fi
+
+# mafft and the blast databases write a lot of small files
+# they go to the scratch folder, not into the repository
+export KCSC_SCRATCH="${KCSC_SCRATCH:-${TMPDIR:-/tmp}/kcsc_scratch}"
+mkdir -p "$KCSC_SCRATCH"
+echo "scratch folder: $KCSC_SCRATCH"
+
+run_step () {
+    local num="$1"; shift
+    if [ -n "$ONLY" ] && [ "$ONLY" != "$num" ]; then return 0; fi
+    if [ -z "$ONLY" ] && [ "$num" \< "$FROM" ]; then return 0; fi
+    echo ""
+    echo "=============== step $num ==============="
+    "$PY" "$@"
+}
+
+################## the steps ##################
+# the tables, the assembly records and the structures
+run_step 01 scripts/01_fetch_data.py
+
+# the long one, about 25 minutes with four jobs
+# it searches every genome, builds the alignments, the tree and the selection tests
+run_step 02 scripts/02_orthologs_and_selection.py --stage queries
+run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS" $QUICK
+run_step 02 scripts/02_orthologs_and_selection.py --stage collect
+run_step 02 scripts/02_orthologs_and_selection.py --stage align --jobs "$JOBS"
+run_step 02 scripts/02_orthologs_and_selection.py --stage tree --threads "$THREADS"
+run_step 02 scripts/02_orthologs_and_selection.py --stage selection --threads "$THREADS"
+
+# the DNA contacts, the labels, the features, then the model is fitted once and frozen
+run_step 03 scripts/03_interface_and_frozen_model.py --stage all
+
+# the controls, this is the part that can refute the whole thing
+run_step 04 scripts/04_run_control_suite.py
+
+# the input bundles for the GPU runs, and the reader for whatever comes back
+run_step 05 scripts/05_prepare_af3_boltz_inputs.py
+run_step 06 scripts/06_score_complexes.py
+
+# the four figures
+run_step 07 scripts/07_generate_figures.py
+
+echo ""
+echo "=============== done ==============="
+echo "the benchmark table is in results/benchmark_summary.tsv"
+echo "what each control said is in results/control_verdicts.tsv"
+echo "times and peak memory per step are in logs/resources.tsv"

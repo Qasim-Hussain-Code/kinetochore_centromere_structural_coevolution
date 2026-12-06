@@ -321,3 +321,33 @@ test rejected every H3 and H4 orthologue, because the hit returns whichever iden
 blast reports first. A reciprocal hit is now accepted when it lands on any reference protein
 whose sequence is identical to the query. Without this the negative control protein of
 control 3 would not exist. H3 is recovered in 160 species and H4 in 159.
+
+### 2026-12-06, amendment 6: the ancestral state is taken from the genus, not the whole tree
+
+Section 6 says the ancestral value for a species is taken at its parent node under a
+Brownian motion model on log CDEII length. Three things were wrong with that as written, and
+all three were settled before any model was fitted.
+
+First, the state at a parent node is estimated partly from the species hanging off it,
+including the species being tested, so a species was being compared against a number it had
+helped produce. Every estimate now leaves the focal species out.
+
+Second, a parent node is often too local. J. spencerorum, the species the source paper
+reports as having completed a transition, sits next to J. jinghongensis, which is itself
+halfway through the same transition. An estimate taken from the sister branch alone would
+have labelled J. spencerorum as ancestral and hidden the transition the benchmark exists to
+study.
+
+Third, an estimate taken from the whole tree is too broad. CDEII length runs from about 30 bp
+in Yueomyces to about 193 bp in Henningerozyma blattae, so a species' expected value gets
+dragged by relatives tens of millions of years away.
+
+The estimate used for the label is therefore taken from the other species of the same genus,
+each weighted by one over its distance along the tree, on log length. A genus holding a single
+species falls back to the whole tree estimate, and a species absent from the tree falls back
+to its genus median. The whole tree estimate is still computed and written to
+`results/labels.tsv` as `ancestral_median_whole_tree`, so the two can be compared.
+
+This choice is about which relatives define an ancestral state, and it was made on that
+reasoning rather than on what it did to any metric. The label counts it produces are reported
+in the README whatever they are.

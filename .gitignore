@@ -37,3 +37,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
+
+# mafft writes its working folders here when TMPDIR is not set
+mafft.*/

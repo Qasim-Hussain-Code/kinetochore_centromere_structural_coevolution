@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+# draws the four figures, a few seconds
+#   figure 1  how the frozen model does on each clade, against the clade it was fitted on
+#   figure 2  the real interface against the permutation and random patch nulls
+#   figure 3  the structural model against the plain baseline, as a paired difference
+#   figure 4  the leakage audit, shared ancestry on one side and assembly quality on the other
+#
+# everything is read from the results tables, nothing is recomputed here
+# a figure whose table is missing is skipped and said so, it is never drawn from nothing
+#
+# usage:
+#   python scripts/07_generate_figures.py
+
+import argparse
+import os
+import time
+
+import numpy as np
+import pandas as pd
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from lib_kcsc import ensure_dir, log_resources, path
+
+DPI = 300
+# three hues that stay apart for a reader with colour blindness and in grey print
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
+INK, INK_SOFT, GRID = "#191919", "#666666", "#d9d9d9"
+
+
+def house_style():
+    plt.rcParams.update({
+        "figure.dpi": DPI, "savefig.dpi": DPI,
+        "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
+        "axes.edgecolor": INK_SOFT, "axes.labelcolor": INK, "text.color": INK,
+        "xtick.color": INK_SOFT, "ytick.color": INK_SOFT,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+        "grid.alpha": 0.7, "legend.frameon": False, "savefig.bbox": "tight",
+        "figure.facecolor": "white", "axes.facecolor": "white",
+    })
+
+
+def save(fig, name):
+    out = path("figures", name)
+    ensure_dir(path("figures"))
+    fig.savefig(out + ".png", dpi=DPI)
+    fig.savefig(out + ".pdf")
+    plt.close(fig)
+    print("  %s.png and %s.pdf" % (name, name))
+
+
+def read(table):
+    f = path("results", table)
+    if not os.path.exists(f):
+        return None
+    try:
+        return pd.read_csv(f, sep="\t")
+    except pd.errors.EmptyDataError:
+        return None
+
+
+################## figure 1, transfer by clade ##################
+def figure_one(summary):
+    rows = summary[summary["analysis"].str.startswith("control1")].copy()
+    if rows.empty:
+        print("  figure 1 skipped, control 1 has not been run")
+        return
+    pretty = {
+        "control1 discovery": "Jamesozyma\n(fitted here)",
+        "control1 held_out_budding_yeast": "Other budding yeasts\n(never seen)",
+        "control1 cross_clade": "Distant fungi\n(never seen)",
+        "control1 all transfer species": "All unseen species",
+    }
+    rows["label"] = rows["analysis"].map(pretty).fillna(rows["analysis"])
+    rows = rows.iloc[::-1].reset_index(drop=True)
+
+    fig, ax = plt.subplots(figsize=(6.4, 0.72 * len(rows) + 1.5))
+    for i, r in rows.iterrows():
+        fitted = "fitted here" in str(r["label"])
+        colour = ORANGE if fitted else BLUE
+        lo = r["auroc_lo"] if r["auroc_lo"] == r["auroc_lo"] else r["auroc"]
+        hi = r["auroc_hi"] if r["auroc_hi"] == r["auroc_hi"] else r["auroc"]
+        ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round",
+                zorder=2)
+        ax.plot([r["auroc"]], [i], "o", color=colour, markersize=9,
+                markeredgecolor="white", markeredgewidth=1.6, zorder=3)
+        ax.annotate("%.2f [%.2f, %.2f]" % (r["auroc"], lo, hi),
+                    (max(hi, r["auroc"]), i), xytext=(9, 0),
+                    textcoords="offset points", va="center", fontsize=8, color=INK)
+        ax.annotate("n=%d, %d positive" % (r["n_species"], r["n_positive"]),
+                    (0.012, i), xytext=(0, -13), textcoords="offset points",
+                    va="center", fontsize=7, color=INK_SOFT)
+
+    ax.axvline(0.5, color=INK_SOFT, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
+    ax.annotate("chance", (0.5, len(rows) - 0.42), xytext=(4, 0),
+                textcoords="offset points", fontsize=7.5, color=INK_SOFT)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(rows["label"], fontsize=8.5)
+    ax.set_xlim(0, 1.06)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xlabel("AUROC for predicting a centromere transition (95 per cent interval)")
+    ax.set_title("The frozen signature on the clade it was fitted on and on clades it never saw",
+                 loc="left", pad=12)
+    ax.grid(axis="y", visible=False)
+    ax.set_ylim(-0.6, len(rows) - 0.3)
+    handles = [plt.Line2D([], [], color=ORANGE, marker="o", linestyle="-", linewidth=2,
+                          markersize=8, label="fitted on this clade"),
+               plt.Line2D([], [], color=BLUE, marker="o", linestyle="-", linewidth=2,
+                          markersize=8, label="held out from fitting")]
+    ax.legend(handles=handles, loc="lower right", fontsize=8)
+    save(fig, "figure1_clade_transfer")
+
+
+################## figure 2, against the nulls ##################
+def figure_two(perm_draws, patch_draws, perm, patches):
+    if perm_draws is None and patch_draws is None:
+        print("  figure 2 skipped, the null draws have not been written")
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5))
+
+    ax = axes[0]
+    observed = float(perm["observed_auroc"].iloc[0]) if perm is not None and len(perm) else np.nan
+    if perm_draws is not None:
+        for name, colour in (("naive tip shuffle", AQUA), ("shuffle inside each genus", BLUE)):
+            v = perm_draws.loc[perm_draws["null_type"] == name, "auroc"].dropna()
+            if not len(v):
+                continue
+            ax.hist(v, bins=28, color=colour, alpha=0.55, edgecolor="white",
+                    linewidth=0.5, label="%s (n=%d)" % (name, len(v)))
+    if observed == observed:
+        ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
+        ax.annotate("real labels\n%.2f" % observed, (observed, ax.get_ylim()[1] * 0.93),
+                    xytext=(6, 0), textcoords="offset points", fontsize=8,
+                    color=ORANGE, va="top", fontweight="bold")
+    ax.set_xlabel("AUROC on the unseen species")
+    ax.set_ylabel("permutations")
+    ax.set_title("a  Labels shuffled 1000 times", loc="left")
+    ax.legend(fontsize=7.5, loc="upper left")
+
+    ax = axes[1]
+    if patch_draws is not None and len(patch_draws):
+        v = patch_draws["auroc"].dropna()
+        ax.hist(v, bins=28, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5,
+                label="random surface patches (n=%d)" % len(v))
+        if patches is not None and len(patches):
+            p95 = float(patches["null_p95"].iloc[0])
+            obs = float(patches["observed_auroc"].iloc[0])
+            h3 = float(patches["h3_auroc"].iloc[0])
+            ax.axvline(p95, color=INK_SOFT, linewidth=1.2, linestyle=(0, (4, 3)),
+                       label="95th percentile %.2f" % p95)
+            ax.axvline(obs, color=ORANGE, linewidth=2.2, zorder=5)
+            ax.annotate("real DNA interface\n%.2f" % obs, (obs, ax.get_ylim()[1] * 0.93),
+                        xytext=(6, 0), textcoords="offset points", fontsize=8,
+                        color=ORANGE, va="top", fontweight="bold")
+            if h3 == h3:
+                ax.axvline(h3, color=BLUE, linewidth=2.2, zorder=5)
+                ax.annotate("canonical H3\n%.2f" % h3, (h3, ax.get_ylim()[1] * 0.55),
+                            xytext=(-6, 0), textcoords="offset points", fontsize=8,
+                            color=BLUE, va="top", ha="right", fontweight="bold")
+    ax.set_xlabel("AUROC on the unseen species")
+    ax.set_ylabel("random patches")
+    ax.set_title("b  Same size patches away from the DNA", loc="left")
+    ax.legend(fontsize=7.5, loc="upper left")
+
+    fig.suptitle("The DNA contacting interface measured against its own null distributions",
+                 x=0.005, ha="left", fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    save(fig, "figure2_interface_against_nulls")
+
+
+################## figure 3, against the plain baseline ##################
+def figure_three(baseline, summary):
+    if baseline is None or not len(baseline):
+        print("  figure 3 skipped, control 4 has not been run")
+        return
+    b = baseline.iloc[0]
+    items = [
+        ("AUROC", b["delta_auroc"], b["delta_auroc_lo"], b["delta_auroc_hi"]),
+        ("MCC", b["delta_mcc"], b["delta_mcc_lo"], b["delta_mcc_hi"]),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.4),
+                             gridspec_kw={"width_ratios": [1.15, 1.0]})
+
+    ax = axes[0]
+    rows = summary[summary["analysis"].isin(
+        ["control1 all transfer species", "control4 baseline on transfer species"])].copy()
+    names = {"control1 all transfer species": "Structural\ninterface model",
+             "control4 baseline on transfer species": "Plain baseline\n(divergence only)"}
+    rows["label"] = rows["analysis"].map(names)
+    rows = rows.dropna(subset=["label"]).reset_index(drop=True)
+    for i, r in rows.iterrows():
+        colour = ORANGE if "Structural" in r["label"] else BLUE
+        ax.plot([r["auroc_lo"], r["auroc_hi"]], [i, i], color=colour, linewidth=2,
+                solid_capstyle="round")
+        ax.plot([r["auroc"]], [i], "o", color=colour, markersize=9,
+                markeredgecolor="white", markeredgewidth=1.6)
+        ax.annotate("%.2f" % r["auroc"], (r["auroc"], i), xytext=(0, 11),
+                    textcoords="offset points", ha="center", fontsize=8.5, color=INK)
+    ax.axvline(0.5, color=INK_SOFT, linewidth=1, linestyle=(0, (4, 3)))
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(rows["label"], fontsize=8.5)
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlabel("AUROC on the unseen species")
+    ax.set_title("a  The two models side by side", loc="left")
+    ax.grid(axis="y", visible=False)
+
+    ax = axes[1]
+    for i, (name, val, lo, hi) in enumerate(items):
+        helps = lo > 0
+        colour = ORANGE if helps else INK_SOFT
+        ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round")
+        ax.plot([val], [i], "o", color=colour, markersize=9, markeredgecolor="white",
+                markeredgewidth=1.6)
+        ax.annotate("%+.2f [%+.2f, %+.2f]" % (val, lo, hi), (val, i), xytext=(0, 11),
+                    textcoords="offset points", ha="center", fontsize=8, color=INK)
+    ax.axvline(0, color=INK, linewidth=1.1)
+    ax.annotate("no gain", (0, len(items) - 0.5), xytext=(5, 0),
+                textcoords="offset points", fontsize=7.5, color=INK_SOFT)
+    ax.set_yticks(range(len(items)))
+    ax.set_yticklabels([n for n, _v, _l, _h in items], fontsize=9)
+    ax.set_ylim(-0.6, len(items) - 0.35)
+    ax.set_xlabel("structural model minus plain baseline (paired, 95 per cent interval)")
+    ax.set_title("b  What the structure adds", loc="left")
+    ax.grid(axis="y", visible=False)
+    span = max(abs(min(l for _n, _v, l, _h in items)), abs(max(h for _n, _v, _l, h in items)), 0.1)
+    ax.set_xlim(-span * 1.45, span * 1.45)
+
+    fig.suptitle("Do 3D interface features beat plain evolutionary divergence",
+                 x=0.005, ha="left", fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    save(fig, "figure3_structure_against_baseline")
+
+
+################## figure 4, the leakage audit ##################
+def figure_four(leak_summary, leak_features):
+    if leak_summary is None or not len(leak_summary):
+        print("  figure 4 skipped, control 5 has not been run")
+        return
+    s = leak_summary.iloc[0]
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.6),
+                             gridspec_kw={"width_ratios": [1.0, 1.25]})
+
+    ax = axes[0]
+    bars = [
+        ("Random species split\n(shared ancestry ignored)", s["naive_random_split_auroc"], ORANGE),
+        ("Strict clade split\n(what we report)", s["clade_split_auroc"], BLUE),
+        ("Assembly quality only\n(no biology at all)", s["assembly_only_auroc"], AQUA),
+    ]
+    ys = np.arange(len(bars))
+    for i, (name, val, colour) in enumerate(bars):
+        if val != val:
+            continue
+        ax.barh(i, val, height=0.52, color=colour, edgecolor="white", linewidth=1.4)
+        ax.annotate("%.2f" % val, (val, i), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=8.5, color=INK)
+    ax.axvline(0.5, color=INK_SOFT, linewidth=1, linestyle=(0, (4, 3)))
+    ax.annotate("chance", (0.5, len(bars) - 0.42), xytext=(4, 0),
+                textcoords="offset points", fontsize=7.5, color=INK_SOFT)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([n for n, _v, _c in bars], fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.08)
+    ax.set_xlabel("AUROC")
+    ax.set_title("a  How much the split itself buys you", loc="left")
+    ax.grid(axis="y", visible=False)
+
+    ax = axes[1]
+    if leak_features is not None and len(leak_features):
+        f = leak_features.copy()
+        f["abs_label"] = f["spearman_with_label"].abs()
+        f["abs_assembly"] = f["spearman_with_assembly"].abs()
+        f = f.sort_values("abs_label", ascending=True).reset_index(drop=True)
+        for i, r in f.iterrows():
+            ax.plot([r["abs_assembly"], r["abs_label"]], [i, i], color=GRID, linewidth=2,
+                    zorder=1, solid_capstyle="round")
+            ax.plot([r["abs_assembly"]], [i], "o", color=AQUA, markersize=8,
+                    markeredgecolor="white", markeredgewidth=1.4, zorder=3)
+            ax.plot([r["abs_label"]], [i], "o", color=BLUE, markersize=8,
+                    markeredgecolor="white", markeredgewidth=1.4, zorder=3)
+            if r["fail_flagged"]:
+                ax.annotate("flagged", (max(r["abs_assembly"], r["abs_label"]), i),
+                            xytext=(9, 0), textcoords="offset points", va="center",
+                            fontsize=7.5, color=ORANGE, fontweight="bold")
+        ax.set_yticks(range(len(f)))
+        ax.set_yticklabels([n.replace("_", " ") for n in f["feature"]], fontsize=8)
+        ax.set_ylim(-0.6, len(f) - 0.4)
+        ax.set_xlabel("absolute Spearman correlation")
+        handles = [plt.Line2D([], [], color=BLUE, marker="o", linestyle="", markersize=8,
+                              label="with the centromere label"),
+                   plt.Line2D([], [], color=AQUA, marker="o", linestyle="", markersize=8,
+                              label="with its worst assembly metric")]
+        ax.legend(handles=handles, loc="lower right", fontsize=7.5)
+    ax.set_title("b  Does a feature track the assembly instead of the biology", loc="left")
+    ax.grid(axis="y", visible=False)
+
+    fig.suptitle("Leakage audit, shared ancestry and assembly quality",
+                 x=0.005, ha="left", fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    save(fig, "figure4_leakage_audit")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="draw the four figures from the results tables")
+    ap.parse_args()
+    started = time.time()
+    house_style()
+    print("")
+    print("################## drawing the figures ##################")
+
+    summary = read("benchmark_summary.tsv")
+    if summary is None:
+        raise SystemExit("results/benchmark_summary.tsv is not there, run step 04 first")
+
+    figure_one(summary)
+    figure_two(read("null_permutation_draws.tsv"), read("null_patch_draws.tsv"),
+               read("control_permutation.tsv"), read("control_random_modules.tsv"))
+    figure_three(read("control_baseline.tsv"), summary)
+    figure_four(read("control_leakage_summary.tsv"), read("control_leakage.tsv"))
+
+    print("")
+    print("  all of them are in figures/ at %d dpi" % DPI)
+    log_resources("07_generate_figures", started)
+
+
+if __name__ == "__main__":
+    main()

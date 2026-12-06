@@ -270,4 +270,54 @@ dated amendment below, stating what was learned and leaving the original result 
 
 ## 13. Amendment log
 
-No amendments.
+Each entry is dated, states what changed and why, and leaves sections 1 to 12 as they were
+written. None of these amendments was made in response to a model result. All of them were
+forced by what the public data turned out to contain, and all were made before the control
+suite was run.
+
+### 2026-12-06, amendment 1: Mif2 carries no usable structural interface
+
+Section 5 lists Mif2 with template 6QLD. In 6QLD, Mif2 is modelled as a single 22 residue
+peptide, chain C, which is the CENP-C signature motif bound to the Cse4 nucleosome. Of its
+549 residues, 22 are resolved, and none of them has a heavy atom within 5.0 A of DNA.
+
+Mif2 therefore contributes zero positions to the frozen interface. It is kept in the
+orthologue recovery and in the alignments, and it is reported with an interface size of zero
+rather than dropped silently. No substitute template exists: 7ON1 contains a 549 residue
+CENP-C from another budding yeast, which cannot define S. cerevisiae residue numbering, so it
+was not used.
+
+The consequence is that the frozen signature rests on four proteins, Cse4, Cbf1, Ndc10 and
+Cep3, not five.
+
+### 2026-12-06, amendment 2: 8OW1 contains no Ndc10
+
+Section 5 lists 8OW1 as a template for both Ndc10 and Cep3. 8OW1 contains Cep3 but no chain
+matching Ndc10 at the identity required for assignment. Ndc10 is defined from 6GYS alone,
+which is the CBF3 complex on CEN3 DNA. Cep3 keeps both templates.
+
+### 2026-12-06, amendment 3: chain assignment made strict
+
+Chain to gene assignment is by sequence identity to the reference protein, as section 5
+states. A first pass accepted any chain above 35 per cent identity and assigned up to 35
+chains of one structure to a single protein, which is wrong. Assignment now requires at least
+90 per cent identity over the aligned region and at least 70 per cent coverage of the chain,
+with a minimum chain length of 15 residues so that the short Mif2 peptide is still seen.
+Every accepted chain in the final run matches its protein at 100 per cent identity.
+
+### 2026-12-06, amendment 4: how the ancestral residue of a feature is defined
+
+Section 8 refers to the subclade ancestral consensus without defining it. It is defined here,
+before any model was fitted, as the commonest residue at that alignment column among the
+other species of the same genus, using the family wide consensus where a genus holds fewer
+than three species. Labels are deliberately not used in this step, so that no label
+information from a test species can reach a feature. The ancestral state used for the label
+in section 6 is separate and still comes from the species tree.
+
+### 2026-12-06, amendment 5: identical histone paralogues
+
+HHT1 and HHT2 encode the same protein, and so do HHF1 and HHF2. A strict reciprocal best hit
+test rejected every H3 and H4 orthologue, because the hit returns whichever identical copy
+blast reports first. A reciprocal hit is now accepted when it lands on any reference protein
+whose sequence is identical to the query. Without this the negative control protein of
+control 3 would not exist. H3 is recovered in 160 species and H4 in 159.

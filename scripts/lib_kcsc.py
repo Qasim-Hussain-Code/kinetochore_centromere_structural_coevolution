@@ -350,10 +350,20 @@ def read_tree_newick(filename):
                 if text[pos[0]] == ")":
                     pos[0] += 1
                     break
-        start = pos[0]
-        while pos[0] < len(text) and text[pos[0]] not in ",):":
+        # a name in single quotes, which is what iqtree does when a species name holds
+        # a dot or a hyphen, is read as one piece and the quotes are taken off
+        if pos[0] < len(text) and text[pos[0]] == "'":
             pos[0] += 1
-        node["name"] = text[start : pos[0]].strip()
+            start = pos[0]
+            while pos[0] < len(text) and text[pos[0]] != "'":
+                pos[0] += 1
+            node["name"] = text[start : pos[0]].strip()
+            pos[0] += 1
+        else:
+            start = pos[0]
+            while pos[0] < len(text) and text[pos[0]] not in ",):":
+                pos[0] += 1
+            node["name"] = text[start : pos[0]].strip()
         if pos[0] < len(text) and text[pos[0]] == ":":
             pos[0] += 1
             start = pos[0]
@@ -469,6 +479,22 @@ def brownian_ancestral(tree, values):
                 ov = 1.0 / prec + max(ch["length"], 1e-9)
             else:
                 ox, ov = None, None
+            # what the tree says this child should be, without using the child itself
+            # this is the number to compare a species against, because the state at the
+            # parent node is partly built from the species we are asking about
+            ch["expected_without_self"] = ox
+
+            # the same thing again but from its closest relatives only, that is the other
+            # branches hanging off the same parent, ignoring the rest of the tree
+            # CDEII length barely moves inside a genus and swings widely between genera,
+            # so the near neighbours are what a species should be judged against
+            sibs = [(c["x"], c["v"] + max(c["length"], 1e-9))
+                    for c in node["children"] if c is not ch and c["x"] is not None]
+            if sibs:
+                prec = sum(1.0 / max(v, 1e-9) for _x, v in sibs)
+                ch["expected_from_siblings"] = sum(x / max(v, 1e-9) for x, v in sibs) / prec
+            else:
+                ch["expected_from_siblings"] = ox
             down(ch, ox, ov)
 
     up(tree)
@@ -476,16 +502,17 @@ def brownian_ancestral(tree, values):
     return tree
 
 
-def collect_parent_states(tree, out=None, parent=None):
-    # the reconstructed state at the parent node of every tip
+def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblings"):
+    # for every tip, the state the tree expects it to have, with the tip itself left out
+    # key picks which of the two estimates to read, the close relatives or the whole tree
     if out is None:
         out = {}
     if not tree["children"]:
         if parent is not None:
-            out[tree["name"]] = parent.get("anc")
+            out[tree["name"]] = tree.get(key)
         return out
     for ch in tree["children"]:
-        collect_parent_states(ch, out, tree)
+        collect_parent_states(ch, out, tree, key)
     return out
 
 
@@ -525,7 +552,8 @@ TARGETS = {
     "CSE4": "YKL049C",
     "MIF2": "YKL089W",
     "CBF1": "YJR060W",
-    "NDC10": "YBR275C",
+    # Ndc10 is annotated as CBF2 in the reference, its other names are Cbf2, Cep2 and Ctf14
+    "NDC10": "YGR140W",
     "CEP3": "YMR168C",
 }
 

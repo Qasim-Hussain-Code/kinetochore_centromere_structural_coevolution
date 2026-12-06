@@ -105,6 +105,19 @@ def build_queries():
     if missing:
         raise SystemExit("these genes are not in the reference: %s" % ", ".join(missing))
 
+    # a locus tag that points at the wrong gene is easy to miss and ruins everything
+    # downstream, so each of the five targets has its published length written down here
+    # and the run stops if the reference does not agree
+    EXPECTED_LENGTH = {"CSE4": 229, "MIF2": 549, "CBF1": 351, "NDC10": 956, "CEP3": 608,
+                       "HHT1": 136, "HHT2": 136, "HHF1": 103}
+    for name, want in EXPECTED_LENGTH.items():
+        got = len(prot_out.get(name, ""))
+        if got != want:
+            raise SystemExit(
+                "%s came out %d residues long but should be %d, so %s is the wrong locus tag"
+                % (name, got, want, wanted[name]))
+    print("  the five target proteins are the expected lengths")
+
     ensure_dir(path("data", "interim"))
     write_fasta(prot_out, path("data", "interim", "queries.faa"))
     write_fasta(cds_out, path("data", "interim", "queries_cds.fna"))
@@ -411,44 +424,56 @@ def codon_align(prot_aln, cds):
     return out
 
 
-def stage_align():
+def align_one_gene(faa):
+    # mafft makes a working folder of its own and puts it wherever TMPDIR points
+    # without this it litters the repository with mafft.XXXXXXXX folders
+    os.environ["TMPDIR"] = scratch_dir()
+    gene = os.path.basename(faa)[:-4]
+    prot = read_fasta(faa)
+    if len(prot) < 4:
+        return {"gene": gene, "sequences": len(prot), "aligned_codons": 0,
+                "trimmed_codons": 0, "status": "too few sequences"}
+    aln_faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
+    txt = run(["mafft", "--auto", "--quiet", "--anysymbol", faa])
+    with open(aln_faa, "w") as fh:
+        fh.write(txt)
+
+    cds = read_fasta(faa.replace(".faa", ".fna"))
+    codon = codon_align(read_fasta(aln_faa), cds)
+    aln_fna = path("data", "interim", "alignments", "%s.aln.fna" % gene)
+    write_fasta(codon, aln_fna)
+
+    # trimAl on the codon alignment, which is what keeps it readable by hyphy
+    trimmed = path("data", "interim", "alignments", "%s.trim.fna" % gene)
+    run(["trimal", "-in", aln_fna, "-out", trimmed, "-gappyout", "-fasta"])
+    t = read_fasta(trimmed)
+    width = len(next(iter(t.values()))) if t else 0
+    # trimAl can cut in the middle of a codon, so we round down to whole codons
+    if width % 3 and t:
+        t = {k: v[: width - (width % 3)] for k, v in t.items()}
+        write_fasta(t, trimmed)
+        width = len(next(iter(t.values())))
+    return {"gene": gene, "sequences": len(prot),
+            "aligned_codons": len(next(iter(codon.values()))) // 3 if codon else 0,
+            "trimmed_codons": width // 3, "status": "done"}
+
+
+def stage_align(jobs=4):
     print("")
     print("################## aligning each gene ##################")
     need("mafft", "trimal")
     ensure_dir(path("data", "interim", "alignments"))
+    files = sorted(glob.glob(path("data", "interim", "orthologs", "*.faa")))
+    print("  %d genes to align, %d at a time" % (len(files), jobs))
     rows = []
-    for faa in sorted(glob.glob(path("data", "interim", "orthologs", "*.faa"))):
-        gene = os.path.basename(faa)[:-4]
-        prot = read_fasta(faa)
-        if len(prot) < 4:
-            print("  %-8s only %d sequences, skipped" % (gene, len(prot)))
-            continue
-        aln_faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
-        txt = run(["mafft", "--auto", "--quiet", "--anysymbol", faa])
-        with open(aln_faa, "w") as fh:
-            fh.write(txt)
-
-        cds = read_fasta(faa.replace(".faa", ".fna"))
-        codon = codon_align(read_fasta(aln_faa), cds)
-        aln_fna = path("data", "interim", "alignments", "%s.aln.fna" % gene)
-        write_fasta(codon, aln_fna)
-
-        # trimAl in codon blocks, this is what keeps the alignment readable by hyphy
-        trimmed = path("data", "interim", "alignments", "%s.trim.fna" % gene)
-        run(["trimal", "-in", aln_fna, "-out", trimmed, "-gappyout", "-fasta"])
-        t = read_fasta(trimmed)
-        width = len(next(iter(t.values()))) if t else 0
-        # trimAl can cut inside a codon, so we round the alignment down to whole codons
-        if width % 3 and t:
-            t = {k: v[: width - (width % 3)] for k, v in t.items()}
-            write_fasta(t, trimmed)
-            width = len(next(iter(t.values())))
-        rows.append({"gene": gene, "sequences": len(prot),
-                     "aligned_codons": len(next(iter(codon.values()))) // 3 if codon else 0,
-                     "trimmed_codons": width // 3})
-        print("  %-8s %3d sequences, %4d codons aligned, %4d kept after trimming"
-              % (gene, len(prot), rows[-1]["aligned_codons"], rows[-1]["trimmed_codons"]))
-    pd.DataFrame(rows).to_csv(path("results", "alignment_summary.tsv"), sep="\t", index=False)
+    with mp.Pool(jobs) as pool:
+        for r in pool.imap_unordered(align_one_gene, files):
+            rows.append(r)
+            print("  %-8s %3d sequences, %4d codons aligned, %4d kept after trimming  %s"
+                  % (r["gene"], r["sequences"], r["aligned_codons"], r["trimmed_codons"],
+                     "" if r["status"] == "done" else r["status"]))
+    pd.DataFrame(sorted(rows, key=lambda x: x["gene"])).to_csv(
+        path("results", "alignment_summary.tsv"), sep="	", index=False)
 
 
 ################## the species tree ##################
@@ -587,7 +612,7 @@ def main():
     if args.stage in ("all", "collect"):
         stage_collect()
     if args.stage in ("all", "align"):
-        stage_align()
+        stage_align(args.jobs)
     if args.stage in ("all", "tree"):
         stage_tree(args.threads)
     if args.stage in ("all", "selection"):

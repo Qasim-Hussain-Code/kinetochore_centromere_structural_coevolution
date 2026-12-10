@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-# draws the four figures, a few seconds
+# draws the five figures, a few seconds
 #   figure 1  how the frozen model does on each clade, against the clade it was fitted on
 #   figure 2  the real interface against the permutation and random patch nulls
 #   figure 3  the structural model against the plain baseline, as a paired difference
 #   figure 4  the leakage audit, shared ancestry on one side and assembly quality on the other
+#   figure 5  every species on the tree, its centromeres and the label it was given
 #
 # everything is read from the results tables, nothing is recomputed here
+# figure 5 also reads the centromere table step 01 writes, for the single centromeres
 # a figure whose table is missing is skipped and said so, it is never drawn from nothing
 #
 # usage:
@@ -29,6 +31,13 @@ DPI = 300
 # three hues that stay apart for a reader with colour blindness and in grey print
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK_SOFT, GRID = "#191919", "#666666", "#d9d9d9"
+FEATURE_NAMES = {
+    "radical_frac": "radical fraction",
+    "net_charge_shift": "net charge shift",
+    "conserved_site_shift": "conserved site shift",
+    "indel_burden": "indel burden",
+    "interface_dnds_ratio": "interface dN/dS ratio",
+}
 
 
 def house_style():
@@ -80,6 +89,14 @@ def figure_one(summary):
         "control1 all transfer species": "All unseen species",
     }
     rows["label"] = rows["analysis"].map(pretty).fillna(rows["analysis"])
+    # the distant fungi carry no centromere label, so "all unseen species" is the same
+    # 123 species as the budding yeast row, and drawing it twice says nothing
+    held = rows[rows["analysis"] == "control1 held_out_budding_yeast"]
+    if len(held):
+        same = ((rows["analysis"] == "control1 all transfer species")
+                & (rows["n_species"] == held["n_species"].iloc[0])
+                & (rows["n_positive"] == held["n_positive"].iloc[0]))
+        rows = rows[~same & (rows["n_species"] > 0)]
     rows = rows.iloc[::-1].reset_index(drop=True)
 
     fig, ax = plt.subplots(figsize=(6.4, 0.72 * len(rows) + 1.5))
@@ -135,9 +152,12 @@ def figure_two(perm_draws, patch_draws, perm, patches):
                 continue
             ax.hist(v, bins=28, color=colour, alpha=0.55, edgecolor="white",
                     linewidth=0.5, label="%s (n=%d)" % (name, len(v)))
+    # headroom above the bars for the legend, so it never sits on the data
+    top = ax.get_ylim()[1]
+    ax.set_ylim(0, top * 1.4)
     if observed == observed:
         ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
-        ax.annotate("real labels\n%.2f" % observed, (observed, ax.get_ylim()[1] * 0.93),
+        ax.annotate("real labels\n%.2f" % observed, (observed, top * 1.0),
                     xytext=(6, 0), textcoords="offset points", fontsize=8,
                     color=ORANGE, va="top", fontweight="bold")
     ax.set_xlabel("AUROC on the unseen species")
@@ -150,19 +170,22 @@ def figure_two(perm_draws, patch_draws, perm, patches):
         v = patch_draws["auroc"].dropna()
         ax.hist(v, bins=28, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5,
                 label="random surface patches (n=%d)" % len(v))
+        top = ax.get_ylim()[1]
+        ax.set_ylim(0, top * 1.4)
         if patches is not None and len(patches):
             p95 = float(patches["null_p95"].iloc[0])
             obs = float(patches["observed_auroc"].iloc[0])
             h3 = float(patches["h3_auroc"].iloc[0])
-            ax.axvline(p95, color=INK_SOFT, linewidth=1.2, linestyle=(0, (4, 3)),
-                       label="95th percentile %.2f" % p95)
-            ax.axvline(obs, color=ORANGE, linewidth=2.2, zorder=5)
-            ax.annotate("real DNA interface\n%.2f" % obs, (obs, ax.get_ylim()[1] * 0.93),
-                        xytext=(6, 0), textcoords="offset points", fontsize=8,
-                        color=ORANGE, va="top", fontweight="bold")
+            # the lines stop short of the legend instead of running through it
+            ax.plot([p95, p95], [0, top * 1.06], color=INK_SOFT, linewidth=1.2,
+                    linestyle=(0, (4, 3)), label="95th percentile %.2f" % p95)
+            ax.plot([obs, obs], [0, top * 1.06], color=ORANGE, linewidth=2.2, zorder=5)
+            ax.annotate("real DNA interface %.2f" % obs, (obs, top * 1.06),
+                        xytext=(0, 2), textcoords="offset points", fontsize=8,
+                        color=ORANGE, ha="center", va="bottom", fontweight="bold")
             if h3 == h3:
-                ax.axvline(h3, color=BLUE, linewidth=2.2, zorder=5)
-                ax.annotate("canonical H3\n%.2f" % h3, (h3, ax.get_ylim()[1] * 0.55),
+                ax.plot([h3, h3], [0, top * 1.06], color=BLUE, linewidth=2.2, zorder=5)
+                ax.annotate("canonical H3\n%.2f" % h3, (h3, top * 0.55),
                             xytext=(-6, 0), textcoords="offset points", fontsize=8,
                             color=BLUE, va="top", ha="right", fontweight="bold")
     ax.set_xlabel("AUROC on the unseen species")
@@ -220,8 +243,9 @@ def figure_three(baseline, summary):
         ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round")
         ax.plot([val], [i], "o", color=colour, markersize=9, markeredgecolor="white",
                 markeredgewidth=1.6)
-        ax.annotate("%+.2f [%+.2f, %+.2f]" % (val, lo, hi), (val, i), xytext=(0, 11),
-                    textcoords="offset points", ha="center", fontsize=8, color=INK)
+        # to the right of the interval, where it cannot cross the zero line
+        ax.annotate("%+.2f [%+.2f, %+.2f]" % (val, lo, hi), (hi, i), xytext=(7, 0),
+                    textcoords="offset points", va="center", fontsize=8, color=INK)
     ax.axvline(0, color=INK, linewidth=1.1)
     ax.annotate("no gain", (0, len(items) - 0.5), xytext=(5, 0),
                 textcoords="offset points", fontsize=7.5, color=INK_SOFT)
@@ -232,7 +256,7 @@ def figure_three(baseline, summary):
     ax.set_title("b  What the structure adds", loc="left")
     ax.grid(axis="y", visible=False)
     span = max(abs(min(l for _n, _v, l, _h in items)), abs(max(h for _n, _v, _l, h in items)), 0.1)
-    ax.set_xlim(-span * 1.45, span * 1.45)
+    ax.set_xlim(-span * 1.3, span * 2.4)
 
     fig.suptitle("Do 3D interface features beat plain evolutionary divergence",
                  x=0.005, ha="left", fontsize=10.5)
@@ -291,7 +315,8 @@ def figure_four(leak_summary, leak_features):
                             xytext=(9, 0), textcoords="offset points", va="center",
                             fontsize=7.5, color=ORANGE, fontweight="bold")
         ax.set_yticks(range(len(f)))
-        ax.set_yticklabels([n.replace("_", " ") for n in f["feature"]], fontsize=8)
+        ax.set_yticklabels([FEATURE_NAMES.get(n, n.replace("_", " ")) for n in f["feature"]],
+                           fontsize=8)
         ax.set_ylim(-0.6, len(f) - 0.4)
         ax.set_xlabel("absolute Spearman correlation")
         handles = [plt.Line2D([], [], color=BLUE, marker="o", linestyle="", markersize=8,
@@ -308,8 +333,107 @@ def figure_four(leak_summary, leak_features):
     save(fig, "figure4_leakage_audit")
 
 
+################## figure 5, the labels on the tree ##################
+def tree_positions(tree):
+    # x is the distance from the root, each tip gets a row and an inner node sits
+    # half way between its outermost children
+    depths = tree.depths()
+    y = {t: i for i, t in enumerate(tree.get_terminals())}
+
+    def place(clade):
+        if clade not in y:
+            rows = [place(c) for c in clade.clades]
+            y[clade] = (min(rows) + max(rows)) / 2
+        return y[clade]
+
+    place(tree.root)
+    return depths, y
+
+
+def figure_five(labels):
+    cen_file = path("data", "interim", "centromeres.tsv")
+    tree_file = path("results", "species_tree.treefile")
+    if labels is None or not os.path.exists(cen_file) or not os.path.exists(tree_file):
+        print("  figure 5 skipped, it needs results/labels.tsv, the species tree and the")
+        print("  centromere table that step 01 writes to data/interim")
+        return
+    from Bio import Phylo
+
+    cens = pd.read_csv(cen_file, sep="\t")
+    tree = Phylo.read(tree_file, "newick")
+    # the Mucorales genomes are the most distant ones searched, so the tree is rooted on them
+    tree.root_with_outgroup([t for t in tree.get_terminals()
+                             if t.name.startswith(("Mucor", "Parasitella"))])
+    keep = set(labels["species"].str.replace(" ", "_"))
+    for t in list(tree.get_terminals()):
+        if t.name not in keep:
+            tree.prune(t)
+    # pruning the outgroup leaves the old root as a long bare stem, which squeezes the tree
+    while len(tree.root.clades) == 1:
+        tree.root = tree.root.clades[0]
+    tree.root.branch_length = 0
+    tree.ladderize(reverse=True)
+
+    depths, y = tree_positions(tree)
+    tips = tree.get_terminals()
+    lab = labels.set_index(labels["species"].str.replace(" ", "_"))
+
+    fig, (axt, axd) = plt.subplots(1, 2, figsize=(7.4, 0.118 * len(tips) + 1.3), sharey=True,
+                                   gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.01})
+    for clade in tree.find_clades(order="preorder"):
+        for child in clade.clades:
+            axt.plot([depths[clade]] * 2, [y[clade], y[child]], color=INK_SOFT, linewidth=0.5)
+            axt.plot([depths[clade], depths[child]], [y[child]] * 2, color=INK_SOFT,
+                     linewidth=0.5)
+    deepest = max(depths[t] for t in tips)
+    for t in tips:
+        axt.text(deepest * 1.03, y[t], t.name.replace("_", " "), fontsize=4.6, va="center",
+                 style="italic",
+                 fontweight="bold" if lab.loc[t.name, "genus"] == "Jamesozyma" else "normal")
+    axt.set_xlim(0, deepest * 1.7)
+    axt.axis("off")
+
+    colour = {"ancestral": INK_SOFT, "bimodal": BLUE, "transitioned": ORANGE}
+    last_genus, shade = None, False
+    for t in tips:
+        r = lab.loc[t.name]
+        if r["genus"] != last_genus:
+            shade, last_genus = not shade, r["genus"]
+        if shade:
+            axd.axhspan(y[t] - 0.5, y[t] + 0.5, color="#f2f2f2", linewidth=0, zorder=0)
+        v = cens.loc[cens["Species"] == r["species"], "CDEII_Length"].dropna().values
+        axd.plot(v, [y[t]] * len(v), "|", color="#9a9a9a", markersize=3.2,
+                 markeredgewidth=0.6, zorder=2)
+        axd.plot([r["ancestral_median"]] * 2, [y[t] - 0.42, y[t] + 0.42], color=INK,
+                 linewidth=0.9, zorder=3)
+        axd.plot([r["cdeii_median"]], [y[t]], "o", color=colour[r["label_class"]],
+                 markersize=3.4, markeredgecolor="white", markeredgewidth=0.4, zorder=4)
+    axd.set_xlim(20, 205)
+    axd.set_ylim(len(tips) - 0.3, -0.7)
+    axd.set_xlabel("CDEII length (bp)")
+    axd.grid(axis="y", visible=False)
+    axd.tick_params(axis="y", left=False, labelleft=False)
+    axd.spines["left"].set_visible(False)
+
+    handles = [plt.Line2D([], [], color=colour[k], marker="o", linestyle="", markersize=5,
+                          label="%s, species median (%d)"
+                          % (k, int((labels["label_class"] == k).sum())))
+               for k in ("ancestral", "bimodal", "transitioned")]
+    handles += [plt.Line2D([], [], color="#9a9a9a", marker="|", linestyle="", markersize=6,
+                           label="one centromere"),
+                plt.Line2D([], [], color=INK, marker="|", linestyle="", markersize=7,
+                           markeredgewidth=1.2, label="ancestral length the label is measured from"),
+                plt.Line2D([], [], linestyle="", label="bold: the discovery genus")]
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.985), ncol=2,
+               fontsize=6.5, frameon=False)
+    fig.suptitle("CDEII length of every annotated centromere, on the species tree",
+                 x=0.01, y=0.998, ha="left", fontsize=10.5)
+    fig.subplots_adjust(top=0.955)
+    save(fig, "figure5_labels_on_tree")
+
+
 def main():
-    ap = argparse.ArgumentParser(description="draw the four figures from the results tables")
+    ap = argparse.ArgumentParser(description="draw the five figures from the results tables")
     ap.parse_args()
     started = time.time()
     house_style()
@@ -325,6 +449,7 @@ def main():
                read("control_permutation.tsv"), read("control_random_modules.tsv"))
     figure_three(read("control_baseline.tsv"), summary)
     figure_four(read("control_leakage_summary.tsv"), read("control_leakage.tsv"))
+    figure_five(read("labels.tsv"))
 
     print("")
     print("  all of them are in figures/ at %d dpi" % DPI)

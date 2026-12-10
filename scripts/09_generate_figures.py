@@ -147,7 +147,9 @@ def figure_one(summary, secondary):
                           markersize=8, label="held out, main labels"),
                plt.Line2D([], [], color=INK_SOFT, marker="o", linestyle="-", linewidth=2,
                           markersize=8, label="held out, same scores, other labels")]
-    ax.legend(handles=handles, loc="lower left", fontsize=7.5)
+    # under the axis, where it cannot sit on a row
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3,
+              fontsize=7.5)
     save(fig, "figure1_clade_transfer")
 
 
@@ -175,7 +177,7 @@ def figure_two(perm_draws, patch_draws, perm, patches):
     ax.set_ylim(0, top * 1.4)
     if observed == observed:
         ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
-        ax.annotate("real labels\n%.2f" % observed, (observed, top * 1.0),
+        ax.annotate("real labels\n%.2f" % observed, (observed, top * 1.3),
                     xytext=(6, 0), textcoords="offset points", fontsize=8,
                     color=ORANGE, va="top", fontweight="bold")
     ax.set_xlabel("AUROC on the unseen species")

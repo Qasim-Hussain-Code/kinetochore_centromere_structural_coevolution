@@ -293,13 +293,13 @@ def analysis_c(data, rows):
            scored, "transition_state", rows, base)
 
 
-################## D, the same scores against the other two ancestral states ##################
+################## D, the same scores against labels worked out other ways ##################
 def analysis_d(rows):
     # a species is labelled against an ancestral CDEII length, and step 03 works that
     # length out three ways. Jamesozyma has the same two positives under all three, so the
     # frozen model stays the one model and only the labels of the held out species move
     print("")
-    print("################## D, the frozen scores against the other two ancestral states ##################")
+    print("################## D, the frozen scores against labels worked out other ways ##################")
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
     labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
     alt = ["transition_state_whole_tree", "transition_state_genus_median"]

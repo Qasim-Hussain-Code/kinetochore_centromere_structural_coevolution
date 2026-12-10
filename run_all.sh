@@ -110,14 +110,19 @@ run_step 04 scripts/04_run_control_suite.py
 run_step 05 scripts/05_prepare_af3_boltz_inputs.py
 run_step 06 scripts/06_score_complexes.py
 
-# the four figures
-run_step 07 scripts/07_generate_figures.py
+# our tree, labels and selection tests set against the ones Helsen et al. published
+run_step 07 scripts/07_compare_with_paper.py
 
-# the second endpoint, the assembly sensitivity check and the wider discovery clade
+# the second endpoint, the assembly sensitivity check, the wider discovery clade and the
+# labels from the other ancestral states
 run_step 08 scripts/08_secondary_analyses.py
+
+# the five figures, last because they draw on all of the above
+run_step 09 scripts/09_generate_figures.py
 
 echo ""
 echo "=============== done ==============="
 echo "the benchmark table is in results/benchmark_summary.tsv"
 echo "what each control said is in results/control_verdicts.tsv"
+echo "how it all compares with the published tree and selection tests is in results/comparison_with_paper.tsv"
 echo "times and peak memory per step are in logs/resources.tsv"

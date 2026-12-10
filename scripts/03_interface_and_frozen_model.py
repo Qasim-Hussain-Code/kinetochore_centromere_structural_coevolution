@@ -14,11 +14,9 @@
 #   python scripts/03_interface_and_frozen_model.py --stage interface
 
 import argparse
-import glob
 import gzip
 import hashlib
 import json
-import math
 import os
 import time
 
@@ -31,9 +29,7 @@ from lib_kcsc import (
     MAX_ASA,
     RADICAL_CUTOFF,
     TARGETS,
-    brownian_ancestral,
-    clade_root_state,
-    collect_parent_states,
+    ancestral_lengths,
     ensure_dir,
     entropy_of,
     grantham,
@@ -42,7 +38,6 @@ from lib_kcsc import (
     nei_gojobori,
     path,
     read_fasta,
-    patristic_to,
     read_tree_newick,
 )
 
@@ -347,31 +342,20 @@ def stage_labels():
     # log scale, which is how a brownian walk on a size behaves
     tree_file = path("results", "species_tree.treefile")
     if os.path.exists(tree_file):
-        tree = read_tree_newick(tree_file)
-        logs = {r.species.replace(" ", "_"): math.log(r.cdeii_median) for r in d.itertuples()}
-        brownian_ancestral(tree, logs)
-        whole_tree = collect_parent_states(tree, None, None, "expected_without_self")
-
         # one ancestral length per genus, taken at the node where that genus last shared
-        # an ancestor. every species in the genus is then compared with that same number.
-        genus_root = {}
-        for genus, grp in d.groupby("genus"):
-            tips = {sp.replace(" ", "_"): logs[sp.replace(" ", "_")]
-                    for sp in grp["species"] if sp.replace(" ", "_") in logs}
-            if len(tips) >= 2:
-                est = clade_root_state(tree, tips)
-                if est is not None:
-                    genus_root[genus] = math.exp(est)
+        # an ancestor, and every species in the genus is compared with that same number
+        # step 07 calls the same function on the tree Helsen et al. published
+        tree = read_tree_newick(tree_file)
+        key = [s.replace(" ", "_") for s in d["species"]]
+        whole_tree, genus_root = ancestral_lengths(tree, dict(zip(key, d["cdeii_median"])))
 
         # a genus with one species has no ancestral state of its own, so the whole tree
         # has to answer for it, and those species are marked so a reader can see which
         # ones could not be checked against a relative in the same genus
-        whole = [math.exp(whole_tree[s.replace(" ", "_")])
-                 if whole_tree.get(s.replace(" ", "_")) is not None else np.nan
-                 for s in d["species"]]
+        whole = [whole_tree.get(k, np.nan) for k in key]
         d["ancestral_median_whole_tree"] = whole
-        d["ancestral_from_genus_root"] = [genus_root.get(g, np.nan) for g in d["genus"]]
-        d["only_species_in_genus"] = [g not in genus_root for g in d["genus"]]
+        d["ancestral_from_genus_root"] = [genus_root.get(k, np.nan) for k in key]
+        d["only_species_in_genus"] = d["ancestral_from_genus_root"].isna()
         outside = [r.ancestral_from_genus_root if r.ancestral_from_genus_root ==
                    r.ancestral_from_genus_root else w
                    for r, w in zip(d.itertuples(), whole)]
@@ -402,10 +386,14 @@ def stage_labels():
     # how much the label depends on which ancestral state is used
     # the three estimates answer slightly different questions and they disagree, so the
     # counts are written out rather than left for a reader to wonder about
+    # each species' label under the other two is kept as well, so step 08 can score the
+    # same frozen model against them
     sens = []
-    for name, col in (("genus root, used for the label", "ancestral_median"),
-                      ("whole tree, species left out", "ancestral_median_whole_tree"),
-                      ("plain genus median", None)):
+    for name, col, keep_as in (
+            ("genus root, used for the label", "ancestral_median", None),
+            ("whole tree, species left out", "ancestral_median_whole_tree",
+             "transition_state_whole_tree"),
+            ("plain genus median", None, "transition_state_genus_median")):
         if col is None:
             anc = d.groupby("genus")["cdeii_median"].transform("median")
         elif col in d.columns:
@@ -414,6 +402,8 @@ def stage_labels():
             continue
         shifted = (d["cdeii_median"] - anc).abs() >= LENGTH_JUMP
         positive = bimodal | shifted
+        if keep_as:
+            d[keep_as] = positive.astype(int)
         sens.append({"ancestral_state": name,
                      "species_shifted": int(shifted.sum()),
                      "species_bimodal": int(bimodal.sum()),
@@ -446,6 +436,7 @@ def stage_features(iface, labels):
     # Mif2 has no contacting residue at all, so its position list comes back empty
     iface_pos = {r.gene: [int(x) for x in str(r.positions).split(",") if x.strip().isdigit()]
                  for r in iface.itertuples()}
+    label_name = {sp.replace(" ", "_"): sp for sp in labels["species"]}
 
     per_species = {}
     for gene in sorted(set(list(TARGETS) + ["HHT1", "HHT2"])):
@@ -556,7 +547,9 @@ def stage_features(iface, labels):
                 except (ValueError, ZeroDivisionError):
                     ratio = np.nan
 
-            name = s.replace("_", " ")
+            # the name goes back through the label table, because turning every underscore
+            # into a space breaks names that carry one of their own, like Arxiozyma sp. VP_05
+            name = label_name.get(s, s.replace("_", " "))
             rec = per_species.setdefault(name, {"species": name})
             rec["%s_radical_frac" % gene] = radical / n_used
             rec["%s_net_charge_shift" % gene] = charge
@@ -585,6 +578,10 @@ def stage_features(iface, labels):
     merged = labels.merge(feat, on="species", how="inner")
     merged.to_csv(path("data", "interim", "features.tsv"), sep="\t", index=False)
     print("  %d species have both a label and a full set of features" % len(merged))
+    lost = sorted(set(labels["species"]) - set(merged["species"]))
+    if lost:
+        print("  %d labelled species have no orthologues to build features from: %s"
+              % (len(lost), ", ".join(lost)))
     return merged
 
 
@@ -641,8 +638,10 @@ def stage_fit(data):
     scores = model.predict_proba(Z)[:, 1]
 
     # the threshold is the one that works best on the discovery clade, by Youden's J
+    # the candidates are the scores themselves, unrounded. rounded to four places, the
+    # lowest positive score went up past itself and the best cut was never tried
     best_t, best_j = 0.5, -1.0
-    for t in np.unique(np.round(scores, 4)):
+    for t in np.unique(scores):
         pred = (scores >= t).astype(int)
         tp = int(((pred == 1) & (y == 1)).sum())
         fn = int(((pred == 0) & (y == 1)).sum())
@@ -715,10 +714,10 @@ def stage_score(frozen, data):
         print("")
         print("  there is no cross clade test to run, and this is a limit of the published data")
         print("  rather than of the pipeline. CDEII length is only annotated for the 133")
-        print("  Saccharomycetaceae of the centromere atlas. the outgroup species and the")
-        print("  Hanseniaspora and Mucor genomes do have the kinetochore orthologues, and they")
-        print("  are in the alignments, but no centromere label exists for them, so there is")
-        print("  nothing to score them against")
+        print("  Saccharomycetaceae of the centromere atlas, so the outgroup species and the")
+        print("  Hanseniaspora and Mucor genomes have nothing to be scored against. many of")
+        print("  them have few of the five proteins anyway, data/interim/ortholog_table.tsv")
+        print("  lists what was found in each genome")
     return d
 
 

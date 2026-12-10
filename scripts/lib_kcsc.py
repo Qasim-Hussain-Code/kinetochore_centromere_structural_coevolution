@@ -432,7 +432,40 @@ def bootstrap_ci(y, score, pred, n=BOOTSTRAPS, seed=RANDOM_SEED):
     return ci
 
 
+def genus_bootstrap_ci(y, score, genus, n=BOOTSTRAPS, seed=RANDOM_SEED):
+    # species of one genus are not independent, so here whole genera are drawn with
+    # replacement and the AUROC is taken over every species they bring along
+    # draws that end up with one class only are skipped
+    rng = np.random.default_rng(seed)
+    y = np.asarray(y)
+    score = np.asarray(score, dtype=float)
+    genus = np.asarray(genus)
+    members = [np.where(genus == g)[0] for g in np.unique(genus)]
+    vals = []
+    for _ in range(n):
+        pick = rng.integers(0, len(members), len(members))
+        take = np.concatenate([members[i] for i in pick])
+        a = auroc(y[take], score[take])
+        if a == a:
+            vals.append(a)
+    if not vals:
+        return (np.nan, np.nan)
+    return float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
+
+
 ################## trees ##################
+def rotated_tip_order(node, rng):
+    # the tips in the order they come out once every inner node has had its branches put
+    # in a random order, for a split in two that is a coin toss over which side comes first
+    if not node["children"]:
+        return [node["name"]]
+    kids = list(node["children"])
+    rng.shuffle(kids)
+    out = []
+    for ch in kids:
+        out.extend(rotated_tip_order(ch, rng))
+    return out
+
 def read_tree_newick(filename):
     # a small newick reader, enough for the tree iqtree writes
     text = open(filename).read().strip().rstrip(";")
@@ -652,6 +685,61 @@ def clade_root_state(tree, values):
 
     up(node)
     return node["_x"]
+
+
+def ancestral_lengths(tree, medians):
+    # the two ancestral CDEII lengths a species is compared with, worked out on one tree
+    # medians maps a tip name to that species' median CDEII length
+    # back come two maps on the same names, in bp: the whole tree estimate with the species
+    # itself left out, and the state at the root of its genus, which a genus of one lacks
+    # length is handled on a log scale, which is how a brownian walk on a size behaves
+    logs = {k: math.log(v) for k, v in medians.items()}
+    brownian_ancestral(tree, logs)
+    whole = {k: math.exp(v) for k, v in
+             collect_parent_states(tree, None, None, "expected_without_self").items()
+             if v is not None and k in logs}
+    by_genus = {}
+    for k, v in logs.items():
+        by_genus.setdefault(k.split("_")[0], {})[k] = v
+    genus_root = {}
+    for tips in by_genus.values():
+        if len(tips) >= 2:
+            est = clade_root_state(tree, tips)
+            if est is not None:
+                genus_root.update({k: math.exp(est) for k in tips})
+    return whole, genus_root
+
+
+def root_newick(tree_in, tree_out, is_outgroup):
+    # roots a tree on the common ancestor of the tips is_outgroup picks out
+    # iqtree hangs its trees from the first species in the file, which is not a root
+    import dendropy
+    tree = dendropy.Tree.get(path=tree_in, schema="newick", preserve_underscores=True)
+    everyone = frozenset(t.label for t in tree.taxon_namespace)
+
+    # the bootstrap supports sit on nodes, and moving the root turns some nodes around,
+    # so each support is remembered by the split of species it belongs to and put back after
+    support = {}
+    for node in tree.internal_nodes():
+        if node.label:
+            below = frozenset(leaf.taxon.label for leaf in node.leaf_iter())
+            support[below] = support[everyone - below] = node.label
+
+    out = [t for t in tree.taxon_namespace if is_outgroup(t.label)]
+    ingroup = [t for t in tree.taxon_namespace if not is_outgroup(t.label)]
+    # hang the tree from an ingroup tip first, so the outgroup cannot straddle the start
+    tree.reroot_at_edge(tree.find_node_with_taxon_label(ingroup[0].label).edge,
+                        update_bipartitions=True)
+    mrca = tree.mrca(taxa=out)
+    one_clade = len(mrca.leaf_nodes()) == len(out)
+    half = (mrca.edge.length or 0.0) / 2
+    tree.reroot_at_edge(mrca.edge, length1=half, length2=half, update_bipartitions=True)
+
+    for node in tree.internal_nodes():
+        below = frozenset(leaf.taxon.label for leaf in node.leaf_iter())
+        node.label = support.get(below)
+    tree.write(path=tree_out, schema="newick", suppress_rooting=True, unquoted_underscores=True)
+    return one_clade
 
 
 def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblings"):

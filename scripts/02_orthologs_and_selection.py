@@ -37,6 +37,7 @@ from lib_kcsc import (
     path,
     read_fasta,
     revcomp,
+    root_newick,
     run,
     scratch_dir,
     translate,
@@ -60,9 +61,32 @@ MARKERS = {
     "KAR2": "YJL034W", "CDC48": "YDL126C",
 }
 
+# S. cerevisiae kept both copies of some genes after its genome doubled, and a species that
+# never doubled has a single gene about as close to one copy as to the other. the reciprocal
+# check sends such a gene to whichever copy blastp scores higher, so for the genes below both
+# copies count as the same gene. without this TDH3 was thrown out in 108 genomes and H2A and
+# H2B in about 45 each. HHT1/HHT2 and HHF1/HHF2 code for identical proteins and are caught by
+# the identity rule in build_queries
+PARALOGUES = {
+    "HTA1": ["YBL003C"],                        # HTA2
+    "HTB1": ["YBL002W"],                        # HTB2
+    "ENO2": ["YGR254W"],                        # ENO1
+    "TDH3": ["YJL052W", "YJR009C"],             # TDH1, TDH2
+    "SSA1": ["YLL024C", "YBL075C", "YER103W"],  # SSA2, SSA3, SSA4
+    "TUB1": ["YML124C"],                        # TUB3
+    "CDC19": ["YOR347C"],                       # PYK2
+    "PMA1": ["YPL036W"],                        # PMA2
+}
+
 MIN_ORF_NT = 210
 WINDOW = 5000
 EVALUE = 1e-10
+# several loci are kept per query, so that a better scoring paralogue cannot hide the real
+# gene. hits closer than LOCUS_GAP to one already kept are pieces of the same gene
+LOCI_PER_QUERY = 4
+LOCUS_GAP = 2000
+# the Mucorales genomes are the furthest from the yeasts, the tree is rooted on them
+OUTGROUP = ("Mucor", "Parasitella")
 DISCOVERY_GENUS = "Jamesozyma"
 # the same seed the other steps use
 TREE_SEED = 20261206
@@ -81,7 +105,7 @@ def build_queries():
     for head, seq in prot.items():
         by_protein_id[head.split()[0]] = seq
 
-    tag_to_protein, tag_to_cds = {}, {}
+    tag_to_protein, tag_to_cds, tag_to_pid = {}, {}, {}
     for head, seq in cds.items():
         tag = pid = None
         for field in head.split("["):
@@ -94,6 +118,7 @@ def build_queries():
             if tag not in tag_to_cds or len(seq) > len(tag_to_cds[tag]):
                 tag_to_protein[tag] = by_protein_id[pid]
                 tag_to_cds[tag] = seq
+                tag_to_pid[tag] = pid
 
     wanted = dict(all_proteins())
     wanted.update(MARKERS)
@@ -139,11 +164,17 @@ def build_queries():
     accept = {}
     for name, tag in wanted.items():
         target = tag_to_protein[tag]
-        same = sorted({h.split()[0] for h, s in prot.items() if s.rstrip("*") == target})
-        accept[name] = same
+        same = {h.split()[0] for h, s in prot.items() if s.rstrip("*") == target}
         if len(same) > 1:
             print("  %s has %d identical copies in the reference, all of them count as %s"
                   % (name, len(same), name))
+        for other in PARALOGUES.get(name, []):
+            if other not in tag_to_pid:
+                raise SystemExit("the paralogue %s of %s is not in the reference" % (other, name))
+            same.add(tag_to_pid[other])
+        if name in PARALOGUES:
+            print("  %s and %s count as one gene" % (name, ", ".join(PARALOGUES[name])))
+        accept[name] = sorted(same)
     with open(path("data", "interim", "query_protein_ids.json"), "w") as fh:
         json.dump(accept, fh, indent=1)
     return prot_out
@@ -179,13 +210,18 @@ def orfs_in(seq, min_nt=MIN_ORF_NT):
     return found
 
 
-def best_orf_for_hit(window_seq, hit_mid, strand):
+def best_orf_for_hit(window_seq, hit_mid, strand, first_base):
     # of the reading frames that cover the position tblastn pointed at, take the longest
+    # first_base is where the first codon of the hit starts, reading along its strand,
+    # and the frame has to agree with it, or a long frame on the wrong phase wins
     best = None
     for start, end, orf_strand, nt in orfs_in(window_seq):
         if orf_strand != strand:
             continue
         if not (start <= hit_mid <= end):
+            continue
+        phase = (first_base - start) if strand == 1 else (end - 1 - first_base)
+        if phase % 3:
             continue
         if best is None or (end - start) > (best[1] - best[0]):
             best = (start, end, orf_strand, nt)
@@ -259,49 +295,60 @@ def search_one_genome(job):
             "-out", tsv,
         ])
 
-        # the best hit per query protein, by bitscore
-        best = {}
+        # the best few loci per query protein, by bitscore
+        # one is not enough. for Cse4 the top locus is often an H3 gene, the reciprocal check
+        # rightly throws it out, and the real Cse4 further down was then never looked at
+        hsps = []
         with open(tsv) as fh:
             for line in fh:
                 f = line.rstrip("\n").split("\t")
                 if len(f) < 8:
                     continue
-                q, s, bits = f[0], f[1], float(f[5])
-                sstart, send = int(f[6]), int(f[7])
-                if q not in best or bits > best[q][0]:
-                    best[q] = (bits, s, sstart, send)
+                hsps.append((f[0], float(f[5]), f[1], int(f[6]), int(f[7])))
+        hsps.sort(key=lambda h: -h[1])
+        loci = {}
+        for q, bits, contig, sstart, send in hsps:
+            kept = loci.setdefault(q, [])
+            lo, hi = min(sstart, send), max(sstart, send)
+            if len(kept) >= LOCI_PER_QUERY:
+                continue
+            if any(c == contig and lo < khi + LOCUS_GAP and hi > klo - LOCUS_GAP
+                   for _b, c, klo, khi, _s, _e in kept):
+                continue
+            kept.append((bits, contig, lo, hi, sstart, send))
 
         contigs = read_fasta(fna)
         by_id = {h.split()[0]: seq for h, seq in contigs.items()}
 
         rows = []
-        for q, (bits, contig, sstart, send) in best.items():
-            seq = by_id.get(contig)
-            if seq is None:
-                continue
-            strand = 1 if sstart <= send else -1
-            lo, hi = (sstart, send) if strand == 1 else (send, sstart)
-            w_start = max(0, lo - 1 - WINDOW)
-            w_end = min(len(seq), hi + WINDOW)
-            window = seq[w_start:w_end].upper()
-            hit_mid = ((lo + hi) // 2) - 1 - w_start
-            orf = best_orf_for_hit(window, hit_mid, strand)
-            if orf is None:
-                rows.append({"query": q, "status": "no reading frame around the hit",
-                             "contig": contig, "bitscore": bits, "protein": "", "cds": ""})
-                continue
-            nt = orf[3]
-            aa = translate(nt)
-            rows.append({"query": q, "status": "found", "contig": contig,
-                         "bitscore": bits, "protein": aa, "cds": nt})
+        for q, kept in loci.items():
+            for rank, (bits, contig, lo, hi, sstart, send) in enumerate(kept, 1):
+                seq = by_id.get(contig)
+                if seq is None:
+                    continue
+                strand = 1 if sstart <= send else -1
+                w_start = max(0, lo - 1 - WINDOW)
+                w_end = min(len(seq), hi + WINDOW)
+                window = seq[w_start:w_end].upper()
+                hit_mid = ((lo + hi) // 2) - 1 - w_start
+                orf = best_orf_for_hit(window, hit_mid, strand, sstart - 1 - w_start)
+                if orf is None:
+                    rows.append({"query": q, "locus": rank,
+                                 "status": "no reading frame around the hit",
+                                 "contig": contig, "bitscore": bits, "protein": "", "cds": ""})
+                    continue
+                nt = orf[3]
+                rows.append({"query": q, "locus": rank, "status": "found", "contig": contig,
+                             "bitscore": bits, "protein": translate(nt), "cds": nt})
 
         d = pd.DataFrame(rows)
         if len(d):
             d.insert(0, "species", species)
             d.insert(1, "accession", accession)
         d.to_csv(out_file, sep="\t", index=False)
-        return species, accession, "%d of %d queries found" % (
-            int((d["status"] == "found").sum()) if len(d) else 0, len(best)), time.time() - started
+        found = d.loc[d["status"] == "found", "query"].nunique() if len(d) else 0
+        return species, accession, "%d of %d queries found" % (found, len(loci)), \
+            time.time() - started
     except Exception as err:
         return species, accession, "failed: %s" % str(err)[:120], time.time() - started
     finally:
@@ -504,32 +551,57 @@ def stage_tree(threads):
     print("  %d of %d markers are present in at least 90 per cent of the %d species"
           % (len(use), len(kept), len(all_species)))
 
-    # concatenate, filling a missing gene with gaps
-    cat, partitions, offset = {s: [] for s in all_species}, [], 0
+    # the trimmed codon alignments are translated and concatenated, a missing gene is all gaps
+    # the tree is built on protein. on nucleotides the third codon positions, whose GC
+    # content runs from 0.19 to 0.69 across these genomes, pulled J. rosinii away from the
+    # rest of Jamesozyma and next to Maudiozyma, against 22 of the 24 marker proteins
+    cat, cat_nt, offset = {s: [] for s in all_species}, {s: [] for s in all_species}, 0
     for g in use:
-        aln = species_sets[g]
-        width = len(next(iter(aln.values())))
+        nt = species_sets[g]
+        width = len(next(iter(nt.values())))
         for s in all_species:
-            cat[s].append(aln.get(s, "-" * width))
-        partitions.append((g, offset + 1, offset + width))
-        offset += width
+            cat_nt[s].append(nt.get(s, "-" * width))
+            cat[s].append(to_protein(nt.get(s, "-" * width)))
+        offset += width // 3
     cat = {s: "".join(v) for s, v in cat.items()}
-    sup = path("data", "interim", "alignments", "markers_concat.fna")
+    sup = path("data", "interim", "alignments", "markers_concat.faa")
     write_fasta(cat, sup)
-    print("  supermatrix is %d species by %d nucleotides" % (len(cat), offset))
+    # the codon version is what step 04 measures genome wide dN/dS on
+    write_fasta({s: "".join(v) for s, v in cat_nt.items()},
+                path("data", "interim", "alignments", "markers_concat.fna"))
+    print("  supermatrix is %d species by %d amino acids" % (len(cat), offset))
 
     out_prefix = path("data", "interim", "species_tree")
+    # LG+G4 is the model Helsen et al. used for their tree from 1,270 markers
     # iqtree takes its random seed from the clock unless it is given one
     # with a fixed seed the same version and thread count give the same tree every time,
     # only the last digits of the branch lengths can move, as the threads add up in a new order
     run([
-        "iqtree2", "-s", sup, "-m", "GTR+G4", "-B", "1000",
+        "iqtree2", "-s", sup, "-m", "LG+G4", "-B", "1000",
         "-T", str(threads), "--seed", str(TREE_SEED),
         "--prefix", out_prefix, "-redo", "--quiet",
     ])
-    tree = out_prefix + ".treefile"
-    shutil.copy(tree, path("results", "species_tree.treefile"))
-    print("  tree written to results/species_tree.treefile")
+    # iqtree hangs the tree from its first species, which here sits inside Arxiozyma
+    # the ancestral states in step 03 need a real root, so the tree is rooted on the
+    # Mucorales, the genomes furthest from the yeasts
+    one_clade = root_newick(out_prefix + ".treefile", path("results", "species_tree.treefile"),
+                            lambda name: name.startswith(OUTGROUP))
+    if not one_clade:
+        print("  the Mucorales do not form one clade, the tree is rooted on their common ancestor")
+    print("  tree written to results/species_tree.treefile, rooted on the Mucorales")
+
+
+def to_protein(codons):
+    # a whole gap codon is a gap, anything else that is not a plain amino acid becomes X
+    out = []
+    for i in range(0, len(codons) - 2, 3):
+        c = codons[i : i + 3]
+        if c == "---":
+            out.append("-")
+        else:
+            aa = CODON_TABLE.get(c.upper(), "X")
+            out.append("X" if aa == "*" else aa)
+    return "".join(out)
 
 
 ################## selection in the discovery clade ##################

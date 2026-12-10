@@ -5,15 +5,25 @@
 # what this script does is build the exact input bundles, so the predictions can be run
 # somewhere else and brought back for step 06 to read
 #
-# for every species we pair its own Cse4 nucleosome with three pieces of DNA
+# for every species we pair its own Cse4 nucleosome and its own Cbf1 dimer with three
+# pieces of DNA
 #   the ancestral centromere, meaning the shorter CDEII class
 #   the longer centromere, the one the lineage moved to
 #   the same longer sequence scrambled, keeping its length and its AT content
 # the scrambled one is the negative control, it should not form a proper complex
+# Cbf1 is in because it binds CDEI and is the protein Helsen et al. found under selection
+#
+# two limits to keep in mind when the predictions come back
+# the centromere sequences in the atlas run from CDEI to CDEIII and are 80 to 100 bp long
+# in Jamesozyma, well short of the 147 bp a nucleosome wraps
+# and the elongated DNA is longer than the ancestral one, which by itself can raise a score
 #
 # H2A and H2B are searched for in every genome like the other proteins
-# where a genome has no copy we use the S. cerevisiae one, and each file records which
-# chains were substituted
+# where a genome has no copy we use the S. cerevisiae one, and the bundle table records
+# which chains were substituted
+#
+# AlphaFold 3 refuses any top level key it does not know, so the json files hold only the
+# fields it reads, and the notes on each bundle are in results/prediction_bundles.tsv
 #
 # the species are the discovery genus plus every species whose label is not ancestral,
 # so step 03 has to have written results/labels.tsv first
@@ -36,12 +46,13 @@ RANDOM_SEED = 20261206
 DISCOVERY_GENUS = "Jamesozyma"
 MODEL_SEEDS = [1]
 
-# the eight chains of a nucleosome, two copies of each histone
+# the eight chains of a nucleosome, two copies of each histone, then the Cbf1 dimer
 CHAIN_IDS = {
     "CSE4": ["A", "E"],
     "HHF1": ["B", "F"],
     "HTA1": ["C", "G"],
     "HTB1": ["D", "H"],
+    "CBF1": ["K", "L"],
 }
 DNA_CHAIN_IDS = ["I", "J"]
 
@@ -122,17 +133,8 @@ def build_bundle(species, variant, dna_seq, proteins, substituted):
         "dialect": "alphafold3",
         "version": 1,
     }
-    # a few notes of our own, so the bundle can be read on its own in a year
-    # there is no build date, so a run on the same data writes the same file
-    af3["userMetadata"] = {
-        "species": species,
-        "variant": variant,
-        "dna_length": len(dna_seq),
-        "dna_at_fraction": round((dna_seq.upper().count("A") + dna_seq.upper().count("T"))
-                                 / max(1, len(dna_seq)), 4),
-        "substituted_chains": substituted,
-    }
-    return name, af3
+    at = (dna_seq.upper().count("A") + dna_seq.upper().count("T")) / max(1, len(dna_seq))
+    return name, af3, round(at, 4)
 
 
 def write_boltz(name, af3, out_dir):
@@ -217,20 +219,19 @@ def main():
         for variant, (dna, cdeii_len, origin) in variants.items():
             if not isinstance(dna, str) or len(dna) < 40:
                 continue
-            name, af3 = build_bundle(species, variant, dna, proteins, substituted)
-            af3["userMetadata"]["dna_from"] = origin
-            af3["userMetadata"]["cdeii_length"] = cdeii_len
+            name, af3, at = build_bundle(species, variant, dna, proteins, substituted)
             with open(os.path.join(af3_dir, name + ".json"), "w") as fh:
                 json.dump(af3, fh, indent=1)
             write_boltz(name, af3, boltz_dir)
             rows.append({
                 "species": species, "variant": variant, "bundle": name,
                 "dna_length": len(dna), "cdeii_length": cdeii_len, "dna_from": origin,
-                "dna_at_fraction": af3["userMetadata"]["dna_at_fraction"],
+                "dna_at_fraction": at,
                 "substituted_chains": ",".join(substituted),
                 "protein_chains": len([e for e in af3["sequences"] if "protein" in e]) * 2,
             })
-        print("  %-34s three bundles with its own Cse4" % species)
+        print("  %-34s three bundles with its own Cse4%s"
+              % (species, ", Cbf1 borrowed from S. cerevisiae" if "CBF1" in substituted else ""))
 
     d = pd.DataFrame(rows)
     d.to_csv(path("results", "prediction_bundles.tsv"), sep="\t", index=False)
@@ -243,6 +244,7 @@ def main():
     print("")
     print("  these need a GPU, so run them elsewhere and put the results in")
     print("  data/predictions/<bundle name>/ for step 06 to read")
+    print("  the yaml files carry no alignments, so run boltz with --use_msa_server")
     log_resources("05_prepare_af3_boltz_inputs", started, "%d bundles" % len(d))
 
 

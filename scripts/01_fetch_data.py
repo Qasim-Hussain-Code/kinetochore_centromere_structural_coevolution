@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # collects everything the benchmark starts from, which takes about 10 minutes on a home connection
-# three kinds of input come down here
+# four kinds of input come down here
 #   the centromere tables published with Helsen et al. 2026
 #   the assembly records of every species from NCBI, including the quality numbers
 #   the cryo-EM and crystal structures from the PDB that place a protein against DNA
+#   the species tree and aBSREL results Helsen et al. put on figshare, for comparison only
 # every file is checksummed and written into data/manifest.tsv as it arrives
 # the genome assemblies themselves are not fetched here, step 02 pulls them one at a time
 #
@@ -29,7 +30,9 @@ from lib_kcsc import (
 ################## the published tables ##################
 # the supplementary files of Helsen et al., Nature 651:1012-1019 (2026)
 # doi 10.1038/s41586-025-09779-1
-# MOESM3 is Supplementary Data 2, every annotated centromere across 138 species
+# MOESM3 is Supplementary Data 2, 1,562 centromeres in 137 species
+# 45 of those rows carry no CDEII length (the three Naumovozyma species and Grigorovia
+# jiainica), so 1,517 centromeres in 133 species can be labelled
 # MOESM6 is Supplementary Data 5, the species names with their GenBank assembly accessions
 # the colon and the slash in the doi are escaped in the link, so we fill the number in with format
 ESM_BASE = (
@@ -57,7 +60,7 @@ SGD_CDS = (
 # 6QLD  CCAN with a Cse4 nucleosome and 125 bp of DNA, has Mif2 and Cse4
 # 8OW0  Cbf1 and the CCAN on centromeric CEN3 DNA
 # 8OVW  the same complex, a second copy
-# 8OW1  the whole inner kinetochore on a Cse4 nucleosome, has the CBF3 subunits
+# 8OW1  the whole inner kinetochore on a Cse4 nucleosome, has Cep3 but no Ndc10 chain
 # 6GYS  CBF3 on CEN3 DNA, the only structure that puts both Ndc10 and Cep3 against DNA
 # 6UPH  centromeric nucleosome at 2.7 A, the sharpest view of Cse4 on DNA
 # 7K78  Cse4 nucleosome with 136 bp of DNA
@@ -65,6 +68,20 @@ SGD_CDS = (
 STRUCTURES = ["6QLD", "8OW0", "8OVW", "8OW1", "6GYS", "6UPH", "7K78", "7K7G"]
 
 NCBI_DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/%s/dataset_report"
+
+################## what Helsen et al. deposited on figshare ##################
+# their species tree from 1,270 protein markers and their aBSREL results for the genus
+# Jamesozyma, collection doi 10.6084/m9.figshare.c.7630151
+# step 07 sets our tree and our selection tests against these, nothing else reads them
+# CBF3A is Ndc10, CBF3B is Cep3, CENPA is Cse4 and CENPC is Mif2 in their file names
+FIGSHARE = {
+    "paper_species_tree.contree": "https://ndownloader.figshare.com/files/51725921",
+    "paper_absrel_CBF1.json": "https://ndownloader.figshare.com/files/58587577",
+    "paper_absrel_NDC10.json": "https://ndownloader.figshare.com/files/58587583",
+    "paper_absrel_CEP3.json": "https://ndownloader.figshare.com/files/58587586",
+    "paper_absrel_CSE4.json": "https://ndownloader.figshare.com/files/58587592",
+    "paper_absrel_MIF2.json": "https://ndownloader.figshare.com/files/58587595",
+}
 
 
 def fetch_supplementary(force):
@@ -84,15 +101,33 @@ def fetch_supplementary(force):
     return out
 
 
+def fetch_figshare(force):
+    print("")
+    print("################## the paper's own tree and selection results ##################")
+    ensure_dir(path("data", "raw", "figshare"))
+    for name, url in FIGSHARE.items():
+        dest = path("data", "raw", "figshare", name)
+        if os.path.exists(dest) and not force:
+            print("  %s is already here" % name)
+        else:
+            print("  getting %s" % name)
+            download(url, dest)
+        manifest_add("figshare", name, url, dest)
+
+
 def read_atlas(xlsx):
     # the sheet has one blank column on the left and its real header on the second row
     d = pd.read_excel(xlsx, header=1).iloc[:, 1:]
     d = d.dropna(subset=["Species"]).copy()
     d["CDEII_Length"] = pd.to_numeric(d["CDEII_Length"], errors="coerce")
     d["CDEII_AT"] = pd.to_numeric(d["CDEII_AT"], errors="coerce")
+    no_length = d[d["CDEII_Length"].isna()]
+    if len(no_length):
+        print("  %d centromeres have no CDEII length and are left out, from %s"
+              % (len(no_length), ", ".join(sorted(no_length["Species"].unique()))))
     d = d.dropna(subset=["CDEII_Length"])
     d["genus"] = d["Species"].str.split().str[0]
-    return d
+    return d, len(no_length) + len(d)
 
 
 def read_species(xlsx):
@@ -149,9 +184,10 @@ def fetch_assembly_reports(accessions, force):
     d = pd.DataFrame(rows)
     d.to_csv(dest, sep="\t", index=False)
     print("  wrote %d assembly records" % len(d))
-    missing = len(accessions) - d["accession"].nunique()
-    if missing > 0:
-        print("  %d accessions came back with no record and are left out" % missing)
+    missing = sorted(set(accessions) - set(d["accession"]))
+    if missing:
+        print("  %d accessions came back with no record and are left out: %s"
+              % (len(missing), ", ".join(missing)))
     return dest
 
 
@@ -200,12 +236,24 @@ def main():
 
     supp = fetch_supplementary(args.force)
 
-    atlas = read_atlas(supp["centromere_atlas"])
-    species = read_species(supp["species_assemblies"])
     print("")
-    print("  the atlas has %d centromeres in %d species and %d genera"
+    atlas, rows_in_table = read_atlas(supp["centromere_atlas"])
+    species = read_species(supp["species_assemblies"])
+    print("  the atlas has %d centromeres with a CDEII length, in %d species and %d genera"
           % (len(atlas), atlas["Species"].nunique(), atlas["genus"].nunique()))
     print("  the species table lists %d assemblies" % species["accession"].nunique())
+
+    # the two tables do not always use the same name for the same genome
+    # Supplementary Data 5 calls GCA_041380205.1 Vanderwaltozyma yanomamii, the atlas calls it
+    # Vanderwaltozyma sp. UFMG-CM-Y7006, so the genome takes the atlas name through its accession
+    atlas_name = (atlas.dropna(subset=["Genbank_Assembly"])
+                  .drop_duplicates("Genbank_Assembly")
+                  .set_index("Genbank_Assembly")["Species"])
+    for i, r in species.iterrows():
+        other = atlas_name.get(r["accession"])
+        if isinstance(other, str) and other != r["species"]:
+            print("  %s is called %s in the atlas, the atlas name is used" % (r["species"], other))
+            species.loc[i, "species"] = other
 
     # keep a tidy copy of both, every later step reads these and not the spreadsheets
     atlas_out = path("data", "interim", "centromeres.tsv")
@@ -230,14 +278,18 @@ def main():
     fetch_assembly_reports(accessions, args.force)
     fetch_reference_proteome(args.force)
     fetch_structures(args.force)
+    fetch_figshare(args.force)
 
     # a small table of what the inputs add up to, so the counts quoted anywhere else
     # can be checked against a file
     rep = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
     summary = pd.DataFrame([{
+        "centromere_rows_in_table": rows_in_table,
         "centromeres_in_atlas": len(atlas),
         "species_in_atlas": int(atlas["Species"].nunique()),
         "genera_in_atlas": int(atlas["genus"].nunique()),
+        "genomes_listed": int(species["accession"].nunique()),
+        "genomes_not_on_ncbi": len(not_ncbi),
         "genomes_with_records": len(rep),
         "genomes_annotated": int(rep["has_annotation"].sum()),
         "total_assembly_bases": int(rep["genome_size"].sum()),

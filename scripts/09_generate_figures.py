@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # draws the five figures, a few seconds
-#   figure 1  how the frozen model does on each clade, against the clade it was fitted on
+#   figure 1  how the frozen model does on the species it never saw, against the genus it
+#             was fitted on, and how that moves when the labels are worked out another way
 #   figure 2  the real interface against the permutation and random patch nulls
 #   figure 3  the structural model against the plain baseline, as a paired difference
 #   figure 4  the leakage audit, shared ancestry on one side and assembly quality on the other
@@ -11,7 +12,7 @@
 # a figure whose table is missing is skipped and said so, it is never drawn from nothing
 #
 # usage:
-#   python scripts/07_generate_figures.py
+#   python scripts/09_generate_figures.py
 
 import argparse
 import os
@@ -77,7 +78,7 @@ def read(table):
 
 
 ################## figure 1, transfer by clade ##################
-def figure_one(summary):
+def figure_one(summary, secondary):
     rows = summary[summary["analysis"].str.startswith("control1")].copy()
     if rows.empty:
         print("  figure 1 skipped, control 1 has not been run")
@@ -85,24 +86,36 @@ def figure_one(summary):
     pretty = {
         "control1 discovery": "Jamesozyma\n(fitted here)",
         "control1 held_out_budding_yeast": "Other budding yeasts\n(never seen)",
+        "control1 held_out_budding_yeast, genera resampled": "same, whole genera\nresampled",
         "control1 cross_clade": "Distant fungi\n(never seen)",
-        "control1 all transfer species": "All unseen species",
     }
-    rows["label"] = rows["analysis"].map(pretty).fillna(rows["analysis"])
     # the distant fungi carry no centromere label, so "all unseen species" is the same
     # 123 species as the budding yeast row, and drawing it twice says nothing
-    held = rows[rows["analysis"] == "control1 held_out_budding_yeast"]
-    if len(held):
-        same = ((rows["analysis"] == "control1 all transfer species")
-                & (rows["n_species"] == held["n_species"].iloc[0])
-                & (rows["n_positive"] == held["n_positive"].iloc[0]))
-        rows = rows[~same & (rows["n_species"] > 0)]
-    rows = rows.iloc[::-1].reset_index(drop=True)
+    rows = rows[rows["analysis"].isin(pretty) & (rows["n_species"] > 0)].copy()
+    rows["label"] = rows["analysis"].map(pretty)
+    rows["kind"] = np.where(rows["analysis"] == "control1 discovery", "fitted", "held")
 
-    fig, ax = plt.subplots(figsize=(6.4, 0.72 * len(rows) + 1.5))
+    # the same frozen scores against the labels the other ancestral states give
+    if secondary is not None and "analysis" in secondary:
+        other = {
+            "D whole tree": "labels from the\nwhole tree estimate",
+            "D genus median": "labels from the\ngenus median",
+            "D their tree": "labels from the\npublished tree",
+        }
+        d = secondary[secondary["analysis"].isin(other)].copy()
+        if len(d):
+            d["label"] = d["analysis"].map(other)
+            d["kind"] = "relabelled"
+            d["n_species"] = d["held_out_species"]
+            d["n_positive"] = d["held_out_positive"]
+            rows = pd.concat([rows, d[["analysis", "label", "kind", "n_species", "n_positive",
+                                       "auroc", "auroc_lo", "auroc_hi"]]], ignore_index=True)
+    rows = rows.iloc[::-1].reset_index(drop=True)
+    colour_of = {"fitted": ORANGE, "held": BLUE, "relabelled": INK_SOFT}
+
+    fig, ax = plt.subplots(figsize=(6.4, 0.62 * len(rows) + 1.5))
     for i, r in rows.iterrows():
-        fitted = "fitted here" in str(r["label"])
-        colour = ORANGE if fitted else BLUE
+        colour = colour_of[r["kind"]]
         lo = r["auroc_lo"] if r["auroc_lo"] == r["auroc_lo"] else r["auroc"]
         hi = r["auroc_hi"] if r["auroc_hi"] == r["auroc_hi"] else r["auroc"]
         ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round",
@@ -124,15 +137,17 @@ def figure_one(summary):
     ax.set_xlim(0, 1.06)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_xlabel("AUROC for predicting a centromere transition (95 per cent interval)")
-    ax.set_title("The frozen signature on the clade it was fitted on and on clades it never saw",
+    ax.set_title("The frozen signature on the genus it was fitted on and on species it never saw",
                  loc="left", pad=12)
     ax.grid(axis="y", visible=False)
     ax.set_ylim(-0.6, len(rows) - 0.3)
     handles = [plt.Line2D([], [], color=ORANGE, marker="o", linestyle="-", linewidth=2,
-                          markersize=8, label="fitted on this clade"),
+                          markersize=8, label="fitted on this genus"),
                plt.Line2D([], [], color=BLUE, marker="o", linestyle="-", linewidth=2,
-                          markersize=8, label="held out from fitting")]
-    ax.legend(handles=handles, loc="lower right", fontsize=8)
+                          markersize=8, label="held out, main labels"),
+               plt.Line2D([], [], color=INK_SOFT, marker="o", linestyle="-", linewidth=2,
+                          markersize=8, label="held out, same scores, other labels")]
+    ax.legend(handles=handles, loc="lower left", fontsize=7.5)
     save(fig, "figure1_clade_transfer")
 
 
@@ -146,11 +161,14 @@ def figure_two(perm_draws, patch_draws, perm, patches):
     ax = axes[0]
     observed = float(perm["observed_auroc"].iloc[0]) if perm is not None and len(perm) else np.nan
     if perm_draws is not None:
-        for name, colour in (("naive tip shuffle", AQUA), ("shuffle inside each genus", BLUE)):
+        # the same bin edges for every null, so the bars can be compared by eye
+        edges = np.histogram_bin_edges(perm_draws["auroc"].dropna(), bins=36)
+        for name, colour in (("naive tip shuffle", AQUA), ("sister clade swap", BLUE),
+                             ("shuffle inside each genus", INK_SOFT)):
             v = perm_draws.loc[perm_draws["null_type"] == name, "auroc"].dropna()
             if not len(v):
                 continue
-            ax.hist(v, bins=28, color=colour, alpha=0.55, edgecolor="white",
+            ax.hist(v, bins=edges, color=colour, alpha=0.55, edgecolor="white",
                     linewidth=0.5, label="%s (n=%d)" % (name, len(v)))
     # headroom above the bars for the legend, so it never sits on the data
     top = ax.get_ylim()[1]
@@ -444,7 +462,7 @@ def main():
     if summary is None:
         raise SystemExit("results/benchmark_summary.tsv is not there, run step 04 first")
 
-    figure_one(summary)
+    figure_one(summary, read("secondary_analyses.tsv"))
     figure_two(read("null_permutation_draws.tsv"), read("null_patch_draws.tsv"),
                read("control_permutation.tsv"), read("control_random_modules.tsv"))
     figure_three(read("control_baseline.tsv"), summary)
@@ -453,7 +471,7 @@ def main():
 
     print("")
     print("  all of them are in figures/ at %d dpi" % DPI)
-    log_resources("07_generate_figures", started)
+    log_resources("09_generate_figures", started)
 
 
 if __name__ == "__main__":

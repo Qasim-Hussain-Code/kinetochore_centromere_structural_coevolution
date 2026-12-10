@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# three further analyses, about a minute
+# four further analyses, about a minute
 #
 # none of these replaces the main result in results/benchmark_summary.tsv, and none of
 # them was run until that result was already written down. each is labelled for what it is
@@ -12,6 +12,10 @@
 #   C  exploratory. the discovery clade is widened, because seven species with two
 #      positives is too thin to fit on. the clade is picked by a rule fixed below and not
 #      by trying clades until one works
+#   D  sensitivity. the frozen scores, unchanged, measured against the labels the other two
+#      ancestral states give, and against the main label worked out on the published tree.
+#      in Lachancea the main one sits between the 94 and 163 bp groups and makes all 13
+#      species positive, the other two do not
 #
 # the same discipline holds throughout: fit on the discovery clade, freeze, never refit,
 # score the species that were held out
@@ -289,6 +293,44 @@ def analysis_c(data, rows):
            scored, "transition_state", rows, base)
 
 
+################## D, the same scores against the other two ancestral states ##################
+def analysis_d(rows):
+    # a species is labelled against an ancestral CDEII length, and step 03 works that
+    # length out three ways. Jamesozyma has the same two positives under all three, so the
+    # frozen model stays the one model and only the labels of the held out species move
+    print("")
+    print("################## D, the frozen scores against the other two ancestral states ##################")
+    scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
+    labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
+    alt = ["transition_state_whole_tree", "transition_state_genus_median"]
+    if not set(alt) <= set(labels.columns):
+        print("  results/labels.tsv has no alternative labels yet, run step 03 again")
+        return
+    d = scores[["species", "genus", "frozen_score", "frozen_call", "split"]].merge(
+        labels[["species", "transition_state"] + alt], on="species", how="left")
+    d = d.rename(columns={"frozen_score": "score", "frozen_call": "call"})
+    d["in_discovery"] = d["split"] == "discovery"
+    sets = [("transition_state", "D genus root",
+             "the main label, ancestral length at each genus root"),
+            ("transition_state_whole_tree", "D whole tree",
+             "ancestral length from the whole tree, the species left out"),
+            ("transition_state_genus_median", "D genus median",
+             "ancestral length taken as the genus median")]
+    # and the main rule again on the tree Helsen et al. published, which step 07 writes
+    paper_file = path("results", "labels_on_paper_tree.tsv")
+    if os.path.exists(paper_file):
+        p = pd.read_csv(paper_file, sep="\t")[["species", "transition_state_paper_tree"]]
+        d = d.merge(p, on="species", how="left")
+        sets.append(("transition_state_paper_tree", "D their tree",
+                     "the main label, with the genus roots taken on the published tree"))
+    for col, tag, question in sets:
+        y = d[col]
+        print("  %-15s %d positive in Jamesozyma, %d among the held out, %d of them Lachancea"
+              % (tag[2:], int(y[d["in_discovery"]].sum()), int(y[~d["in_discovery"]].sum()),
+                 int(y[~d["in_discovery"] & (d["genus"] == "Lachancea")].sum())))
+        report(tag, "sensitivity", question, d, col, rows)
+
+
 ################## how much of this is one genus ##################
 def lachancea_check(rows):
     # half the positives of the main endpoint are Lachancea, and every species of that
@@ -320,8 +362,8 @@ def lachancea_check(rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="the three further analyses")
-    ap.add_argument("--only", choices=["A", "B", "C"], default=None)
+    ap = argparse.ArgumentParser(description="the four further analyses")
+    ap.add_argument("--only", choices=["A", "B", "C", "D"], default=None)
     args = ap.parse_args()
     started = time.time()
 
@@ -340,6 +382,8 @@ def main():
         analysis_b(data, rows)
     if args.only in (None, "C"):
         analysis_c(data, rows)
+    if args.only in (None, "D"):
+        analysis_d(rows)
     if args.only is None:
         lachancea_check(rows)
 

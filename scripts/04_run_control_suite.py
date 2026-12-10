@@ -18,7 +18,6 @@
 
 import argparse
 import json
-import math
 import os
 import time
 
@@ -34,6 +33,7 @@ from lib_kcsc import (
     TARGETS,
     commonest,
     ensure_dir,
+    genus_bootstrap_ci,
     grantham,
     log_resources,
     nei_gojobori,
@@ -43,6 +43,8 @@ from lib_kcsc import (
     pr_auc,
     read_fasta,
     read_tree_newick,
+    rotated_tip_order,
+    tip_names,
 )
 
 DISCOVERY_GENUS = "Jamesozyma"
@@ -83,6 +85,18 @@ def split_of(species, discovery):
     return "held_out_budding_yeast"
 
 
+def youden(y, scores):
+    # the cut on the scores that gives the highest sensitivity plus specificity, unrounded
+    best_t, best_j = 0.5, -1.0
+    for t in np.unique(scores):
+        pred = scores >= t
+        sens = (pred & (y == 1)).sum() / max(1, (y == 1).sum())
+        spec = (~pred & (y == 0)).sum() / max(1, (y == 0).sum())
+        if sens + spec - 1 > best_j:
+            best_j, best_t = sens + spec - 1, float(t)
+    return best_t
+
+
 def control_one(scores, frozen, rows):
     print("")
     print("################## control 1, transfer to clades it never saw ##################")
@@ -98,6 +112,31 @@ def control_one(scores, frozen, rows):
             continue
         out[name] = describe("control1 " + name, g["transition_state"].values,
                              g["frozen_score"].values, g["frozen_call"].values, rows)
+
+    # two things the bootstrap above does not show, both reported next to it
+    # the frozen threshold was picked from scores rounded to four places, which skipped the
+    # best cut, so the calls are also made at the threshold the unrounded scores give
+    # and the species of one genus share their history, so the interval is also drawn
+    # by resampling whole genera
+    disc = d[d["split"] == "discovery"]
+    held = d[d["split"] == "held_out_budding_yeast"]
+    if len(held) and held["transition_state"].nunique() > 1:
+        t = youden(disc["transition_state"].values, disc["frozen_score"].values)
+        y = held["transition_state"].values
+        m_fixed = mcc(y, (held["frozen_score"].values >= t).astype(int))
+        lo, hi = genus_bootstrap_ci(y, held["frozen_score"].values, held["genus"].values)
+        print("  threshold from unrounded scores %.4f against %.4f frozen, held out MCC %+.3f"
+              % (t, frozen["threshold"], m_fixed))
+        print("  resampling whole genera instead of species, AUROC interval %.3f to %.3f"
+              % (lo, hi))
+        rows.append({"analysis": "control1 held_out_budding_yeast, genera resampled",
+                     "n_species": len(y), "n_positive": int(y.sum()),
+                     "auroc": auroc(y, held["frozen_score"].values), "auroc_lo": lo,
+                     "auroc_hi": hi, "pr_auc": np.nan, "pr_auc_lo": np.nan, "pr_auc_hi": np.nan,
+                     "mcc": m_fixed, "mcc_lo": np.nan, "mcc_hi": np.nan,
+                     "note": "%d genera drawn with replacement, MCC at the unrounded Youden "
+                             "threshold %.4f, the frozen file holds %.4f"
+                             % (held["genus"].nunique(), t, frozen["threshold"])})
     transfer = d[d["split"] != "discovery"]
     if transfer["transition_state"].nunique() > 1:
         out["transfer"] = describe("control1 all transfer species",
@@ -114,51 +153,87 @@ def control_two(d, n_perm, rows):
     transfer = d[d["split"] != "discovery"].reset_index(drop=True)
     y = transfer["transition_state"].values
     s = transfer["frozen_score"].values
-    observed = auroc(y, s)
+    calls = transfer["frozen_call"].values
     rng = np.random.default_rng(RANDOM_SEED)
 
-    naive = []
-    for _ in range(n_perm):
-        naive.append(auroc(rng.permutation(y), s))
+    def measure(yy):
+        return auroc(yy, s), pr_auc(yy, s), mcc(yy, calls)
 
-    # the second null keeps every genus with the same number of positives as it really has
-    # and only moves the label between the species inside that genus
-    # this is the stricter test, because the features are measured against the genus consensus
+    observed = measure(y)
+    nulls = {}
+
+    nulls["naive tip shuffle"] = [measure(rng.permutation(y)) for _ in range(n_perm)]
+
+    # the null the plan asks for, labels moved only between sister clades
+    # the tree is spun at random, every inner node putting its two sides in a random order,
+    # and the labels go back onto the tips in their old order. a run of positive sister
+    # species stays a run, it only lands on another clade, so the clustering of the real
+    # labels on the tree is kept
+    tree = read_tree_newick(path("results", "species_tree.treefile"))
+    tip = [sp.replace(" ", "_") for sp in transfer["species"]]
+    on_tree = set(tip_names(tree)) & set(tip)
+    order = [t for t in tip_names(tree) if t in on_tree]
+    label_of = dict(zip(tip, y))
+    in_order = [label_of[t] for t in order]
+    where = {t: i for i, t in enumerate(tip)}
+    sister = []
+    for _ in range(n_perm):
+        yy = y.copy()
+        spun = [t for t in rotated_tip_order(tree, rng) if t in on_tree]
+        for t, lab in zip(spun, in_order):
+            yy[where[t]] = lab
+        sister.append(measure(yy))
+    nulls["sister clade swap"] = sister
+    if len(on_tree) < len(tip):
+        print("  %d held out species are not on the tree and keep their own label in that null"
+              % (len(tip) - len(on_tree)))
+
+    # a third null, labels moved only inside each genus
+    # only a few held out genera hold both a positive and a negative species, so this null
+    # barely moves the labels and its p value sits near one half whatever the scores are
     genus = transfer["genus"].values
-    within = []
     groups = {g: np.where(genus == g)[0] for g in np.unique(genus)}
+    within = []
     for _ in range(n_perm):
         yy = y.copy()
         for g, idx in groups.items():
             if len(idx) > 1:
                 yy[idx] = rng.permutation(y[idx])
-        within.append(auroc(yy, s))
+        within.append(measure(yy))
+    nulls["shuffle inside each genus"] = within
+    mixed = sum(1 for idx in groups.values() if len(set(y[idx])) > 1)
+    print("  %d of %d held out genera hold both a positive and a negative species"
+          % (mixed, len(groups)))
 
     # the individual draws are kept so that the figures can show the whole null, not a summary
     keep = []
-    for name, null in (("naive tip shuffle", naive), ("shuffle inside each genus", within)):
-        for v in null:
-            if v == v:
-                keep.append({"null_type": name, "auroc": v})
+    for name, null in nulls.items():
+        for a, p, m in null:
+            if a == a:
+                keep.append({"null_type": name, "auroc": a, "pr_auc": p, "mcc": m})
     pd.DataFrame(keep).to_csv(path("results", "null_permutation_draws.tsv"),
                               sep="\t", index=False)
 
     res = []
-    for name, null in (("naive tip shuffle", naive), ("shuffle inside each genus", within)):
-        null = np.asarray([v for v in null if v == v])
-        p = (1.0 + float((null >= observed).sum())) / (1.0 + len(null))
-        res.append({"null": name, "permutations": len(null), "observed_auroc": observed,
-                    "null_mean": float(null.mean()), "null_p95": float(np.percentile(null, 95)),
-                    "empirical_p": p})
-        print("  %-28s observed %.3f, null mean %.3f, 95th %.3f, p = %.4f"
-              % (name, observed, null.mean(), np.percentile(null, 95), p))
+    for name, null in nulls.items():
+        null = np.asarray([v for v in null if v[0] == v[0]])
+        ps = [(1.0 + float((null[:, k] >= observed[k]).sum())) / (1.0 + len(null))
+              for k in range(3)]
+        res.append({"null": name, "permutations": len(null), "observed_auroc": observed[0],
+                    "null_mean": float(null[:, 0].mean()),
+                    "null_p95": float(np.percentile(null[:, 0], 95)),
+                    "empirical_p": ps[0], "observed_pr_auc": observed[1], "pr_auc_p": ps[1],
+                    "observed_mcc": observed[2], "mcc_p": ps[2]})
+        print("  %-28s observed %.3f, null mean %.3f, 95th %.3f, p = %.4f (PR-AUC p %.4f, MCC p %.4f)"
+              % (name, observed[0], null[:, 0].mean(), np.percentile(null[:, 0], 95), ps[0],
+                 ps[1], ps[2]))
         rows.append({"analysis": "control2 %s" % name, "n_species": len(y),
-                     "n_positive": int(y.sum()), "auroc": observed,
+                     "n_positive": int(y.sum()), "auroc": observed[0],
                      "auroc_lo": np.nan, "auroc_hi": np.nan, "pr_auc": np.nan,
                      "pr_auc_lo": np.nan, "pr_auc_hi": np.nan, "mcc": np.nan,
                      "mcc_lo": np.nan, "mcc_hi": np.nan,
                      "note": "null mean %.3f, empirical p %.4f over %d permutations"
-                             % (null.mean(), p, len(null))})
+                             % (null[:, 0].mean(), ps[0], len(null))})
     pd.DataFrame(res).to_csv(path("results", "control_permutation.tsv"), sep="\t", index=False)
     return res
 
@@ -241,7 +316,9 @@ def control_three(d, n_patches, rows):
     print("################## control 3, random surface patches and H3 ##################")
     sres = pd.read_csv(path("data", "interim", "structure_residues.tsv"), sep="\t")
     transfer = d[d["split"] != "discovery"].reset_index(drop=True)
-    species_order = transfer["species"].tolist()
+    # alignment_matrix turns every underscore in a name into a space, so the species names
+    # go through the same change before they are looked up, or Arxiozyma sp. VP_05 is lost
+    species_order = [s.replace("_", " ") for s in transfer["species"]]
     y = transfer["transition_state"].values
 
     genes_info = {}
@@ -372,6 +449,8 @@ def control_three(d, n_patches, rows):
         "random_patch_mean_rsa": float(np.mean(drawn_rsa)) if drawn_rsa else np.nan,
         "beats_random_patches": bool(observed > p95) if p95 == p95 else False,
         "h3_below_interface": bool(h3_auroc < observed) if h3_auroc == h3_auroc else None,
+        # the plan's rule: H3 must not clear the same 95th percentile the interface has to
+        "h3_within_patch_null": bool(h3_auroc <= p95) if h3_auroc == h3_auroc else None,
     }]).to_csv(path("results", "control_random_modules.tsv"), sep="\t", index=False)
     rows.append({"analysis": "control3 real interface", "n_species": len(y),
                  "n_positive": int(y.sum()), "auroc": observed, "auroc_lo": np.nan,
@@ -385,6 +464,9 @@ def control_three(d, n_patches, rows):
 def build_baseline_features(d):
     print("  building the plain features, divergence and composition only")
     feat = d[["species", "genus", "transition_state", "split"]].copy()
+    # file names have underscores for spaces, and a few species names carry an underscore
+    # of their own, so names are turned back through this table and not by a plain replace
+    back = {s.replace(" ", "_"): s for s in feat["species"]}
 
     # how far each species sits from S. cerevisiae along the tree
     tree_file = path("results", "species_tree.treefile")
@@ -403,7 +485,7 @@ def build_baseline_features(d):
         if ref:
             for name, seq in aln.items():
                 pn, ps = nei_gojobori(seq, ref)
-                gw[name.replace("_", " ")] = (pn / ps) if (ps and ps > 0 and pn == pn) else np.nan
+                gw[back.get(name, name)] = (pn / ps) if (ps and ps > 0 and pn == pn) else np.nan
     feat["genome_wide_dnds"] = [gw.get(s, np.nan) for s in feat["species"]]
 
     # the mean length of the five kinetochore proteins in that species
@@ -413,7 +495,7 @@ def build_baseline_features(d):
         if not os.path.exists(f):
             continue
         for name, seq in read_fasta(f).items():
-            lengths.setdefault(name.replace("_", " "), []).append(len(seq))
+            lengths.setdefault(back.get(name, name), []).append(len(seq))
     feat["protein_length"] = [float(np.mean(lengths[s])) if s in lengths else np.nan
                               for s in feat["species"]]
 
@@ -460,14 +542,18 @@ def control_four(d, frozen, rows):
         "intercept": float(model.intercept_[0]),
         "note": "fitted on the same discovery clade as the structural model",
     }
-    with open(path("models", "baseline_signature.json"), "w") as fh:
-        json.dump(base, fh, indent=1)
 
     Xa = feat[BASELINE_FEATURES].astype(float).fillna(pd.Series(base["fill_values"]))
     Za = (Xa - pd.Series(base["scaler_mean"])) / pd.Series(base["scaler_sd"])
     lin = base["intercept"] + sum(Za[f] * base["coefficients"][f] for f in BASELINE_FEATURES)
     feat["baseline_score"] = 1.0 / (1.0 + np.exp(-lin))
-    feat["baseline_call"] = (feat["baseline_score"] >= 0.5).astype(int)
+    # the same kind of threshold the structural model has, Youden's J on the discovery clade
+    is_disc = (feat["genus"] == DISCOVERY_GENUS).values
+    base["threshold"] = youden(feat.loc[is_disc, "transition_state"].values,
+                               feat.loc[is_disc, "baseline_score"].values)
+    with open(path("models", "baseline_signature.json"), "w") as fh:
+        json.dump(base, fh, indent=1)
+    feat["baseline_call"] = (feat["baseline_score"] >= base["threshold"]).astype(int)
 
     merged = d.merge(feat[["species", "baseline_score", "baseline_call"]], on="species")
     transfer = merged[merged["split"] != "discovery"].reset_index(drop=True)
@@ -495,7 +581,8 @@ def control_four(d, frozen, rows):
     d_mcc = mcc(y, transfer["frozen_call"].values) - mcc(y, transfer["baseline_call"].values)
     ci_a = (float(np.percentile(da, 2.5)), float(np.percentile(da, 97.5)))
     ci_m = (float(np.percentile(dm, 2.5)), float(np.percentile(dm, 97.5)))
-    adds_value = ci_a[0] > 0
+    # the plan asks for both intervals to clear zero in favour of the structural model
+    adds_value = ci_a[0] > 0 and ci_m[0] > 0
     print("  delta AUROC %+.3f [%+.3f, %+.3f]" % (d_auroc, ci_a[0], ci_a[1]))
     print("  delta MCC   %+.3f [%+.3f, %+.3f]" % (d_mcc, ci_m[0], ci_m[1]))
     print("  the structural features add measurable value: %s" % ("yes" if adds_value else "no"))
@@ -510,7 +597,8 @@ def control_four(d, frozen, rows):
                  "auroc_hi": ci_a[1], "pr_auc": np.nan, "pr_auc_lo": np.nan,
                  "pr_auc_hi": np.nan, "mcc": d_mcc, "mcc_lo": ci_m[0], "mcc_hi": ci_m[1],
                  "note": "paired difference, structural minus plain baseline"})
-    return {"delta_auroc": d_auroc, "ci": ci_a, "adds_value": adds_value, "features": feat}
+    return {"delta_auroc": d_auroc, "ci": ci_a, "ci_mcc": ci_m, "adds_value": adds_value,
+            "features": feat}
 
 
 ################## control 5, the leakage audit ##################
@@ -633,19 +721,22 @@ def verdict(c1, c2, c3, c4, c5):
         lo, hi = a[2]
         tests.append(("transfer AUROC interval clears chance", lo > 0.5,
                       "AUROC %.3f, interval %.3f to %.3f" % (a[0], lo, hi)))
-    strict = [r for r in c2 if r["null"] == "shuffle inside each genus"]
+    # the plan's phylogeny aware null is the sister clade one
+    strict = [r for r in c2 if r["null"] == "sister clade swap"]
     if strict:
-        tests.append(("beats the permutation null", strict[0]["empirical_p"] < 0.05,
+        tests.append(("beats the sister clade permutation null", strict[0]["empirical_p"] < 0.05,
                       "p = %.4f" % strict[0]["empirical_p"]))
     if c3:
         tests.append(("beats 1000 random surface patches", bool(c3["observed"] > c3["p95"]),
                       "AUROC %.3f against 95th percentile %.3f" % (c3["observed"], c3["p95"])))
         if c3["h3"] == c3["h3"]:
-            tests.append(("canonical H3 does worse than the real interface",
-                          bool(c3["h3"] < c3["observed"]), "H3 AUROC %.3f" % c3["h3"]))
+            tests.append(("canonical H3 stays inside the random patch null",
+                          bool(c3["h3"] <= c3["p95"]),
+                          "H3 AUROC %.3f against 95th percentile %.3f" % (c3["h3"], c3["p95"])))
     if c4:
         tests.append(("adds value over the plain baseline", bool(c4["adds_value"]),
-                      "delta AUROC %+.3f, lower bound %+.3f" % (c4["delta_auroc"], c4["ci"][0])))
+                      "delta AUROC %+.3f, lower bound %+.3f, delta MCC lower bound %+.3f"
+                      % (c4["delta_auroc"], c4["ci"][0], c4["ci_mcc"][0])))
     if c5:
         tests.append(("no feature tracks assembly quality more than the label",
                       c5["flagged"] == 0, "%d features flagged" % c5["flagged"]))

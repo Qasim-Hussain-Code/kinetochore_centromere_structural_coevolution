@@ -4,7 +4,7 @@
 # it looks in data/predictions for one folder per bundle and understands both
 # the AlphaFold 3 output layout and the Boltz-1 one
 # what it pulls out is ipTM, pTM, the ranking score and the interface PAE,
-# which is the mean predicted aligned error between the histone chains and the DNA chains
+# which is the mean predicted aligned error between the protein chains and the DNA chains
 # that last number is the one that matters, it says how sure the model is about
 # where the DNA sits against the protein
 #
@@ -79,7 +79,25 @@ def read_af3(folder):
     return out
 
 
-def read_boltz(folder):
+def chains_from_yaml(yaml_file):
+    # boltz puts its tokens in the order the chains are listed in the input, one token per
+    # residue or base, so the chain of every token can be read back from the bundle itself
+    chains, ids = [], None
+    if not os.path.exists(yaml_file):
+        return chains
+    for line in open(yaml_file):
+        s = line.strip()
+        if s.startswith("id:"):
+            ids = [x.strip() for x in s[3:].strip().strip("[]").split(",")]
+        elif s.startswith("sequence:") and ids:
+            n = len(s.split(":", 1)[1].strip())
+            for cid in ids:
+                chains.extend([cid] * n)
+            ids = None
+    return chains
+
+
+def read_boltz(folder, chains):
     out = {}
     hits = sorted(glob.glob(os.path.join(folder, "confidence*.json")))
     if hits:
@@ -91,12 +109,12 @@ def read_boltz(folder):
         out["complex_plddt"] = c.get("complex_plddt")
     npz = sorted(glob.glob(os.path.join(folder, "pae*.npz")))
     if npz:
-        try:
-            z = np.load(npz[0])
-            key = list(z.keys())[0]
-            out["mean_pae"] = float(np.nanmean(z[key]))
-        except Exception:
-            pass
+        z = np.load(npz[0])
+        pae = z[list(z.keys())[0]]
+        prot = sorted({c0 for c0 in chains if c0 not in DNA_CHAIN_IDS})
+        # if the token count does not match the bundle, mean_interface_pae gives nan
+        out["interface_pae"] = mean_interface_pae(pae, chains, prot, DNA_CHAIN_IDS)
+        out["tokens"] = len(chains)
     return out
 
 
@@ -129,7 +147,8 @@ def main():
         got = read_af3(folder)
         source = "alphafold3"
         if not got:
-            got = read_boltz(folder)
+            got = read_boltz(folder, chains_from_yaml(
+                path("results", "boltz_inputs", r.bundle + ".yaml")))
             source = "boltz1"
         if not got:
             continue
@@ -149,7 +168,8 @@ def main():
 
     # the comparison the bundles were built for
     if "interface_pae" in d.columns or "iptm" in d.columns:
-        col = "interface_pae" if d.get("interface_pae") is not None else "iptm"
+        has_pae = "interface_pae" in d.columns and d["interface_pae"].notna().any()
+        col = "interface_pae" if has_pae else "iptm"
         print("")
         print("  mean %s by variant" % col)
         for variant, g in d.groupby("variant"):

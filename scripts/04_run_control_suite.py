@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# runs the four controls the benchmark stands or falls on, about ten minutes
+# runs the controls the benchmark stands or falls on, about 20 s on our laptop
 #
 # the frozen model is only interesting if it survives all of these
 #   1  does it work at all on clades it was never fitted on

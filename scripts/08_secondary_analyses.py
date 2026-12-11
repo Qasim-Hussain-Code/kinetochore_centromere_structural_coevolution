@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# four further analyses, about a minute
+# four further analyses, about 10 s on our laptop
 #
 # none of these replaces the main result in results/benchmark_summary.tsv, and none of
 # them was run until that result was already written down. each is labelled for what it is

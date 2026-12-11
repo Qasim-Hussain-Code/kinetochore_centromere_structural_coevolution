@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # works out which residues of each kinetochore protein touch centromeric DNA,
 # turns that into a few numbers per species, fits them on one genus and then freezes them
-# runs in about five minutes
+# runs in about 20 s on our laptop
 #
 # the order of work matters here and is the whole point of the benchmark
 #   the DNA contacts come from experimental structures, not from predictions

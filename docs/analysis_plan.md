@@ -590,7 +590,8 @@ reciprocal check failed it whenever blastp ranked the other copy first. TDH3 was
 108 genomes, H2A in 48, H2B in 45, ENO2 in 16 and SSA1 in 9. Both copies now count as one gene
 for HTA1, HTB1, ENO2, TDH3, SSA1, TUB1, CDC19 and PMA1. Amendment 12 said that 54 of 90 bundles
 borrow S. cerevisiae H2A or H2B because none was found in the genome. That was wrong: the genes
-were found and then rejected.
+were found and then rejected. In the run below, 6 of the 93 bundles borrow an S. cerevisiae
+chain, H2A in three and Cbf1 in three.
 
 Fourth, the open reading frame taken around a tblastn hit was the longest one on the right
 strand that covered the hit, in any frame. It now has to share the frame of the hit. Because of

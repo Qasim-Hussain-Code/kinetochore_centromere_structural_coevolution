@@ -547,3 +547,289 @@ same topology and support values, the reconstructed ancestral lengths moved by l
 figures and the bundles were identical. aBSREL tested the same 51 branches with the same
 significance calls, the Cbf1 branch of J. spencerorum again at p = 0.0025, and the Mif2 tip
 of J. hellenica moved from 0.0501 to 0.0508.
+
+### 2026-12-10, amendment 13: a second review, the fixes it led to, and the paper's own data
+
+After amendment 12 the repository was reviewed again from the start, in three parts: the
+sequences, the tree, the structures and the prediction bundles; the labels, the model and the
+statistics; and every statement made here about Helsen et al. (2026), checked against the full
+text of the paper and against the species tree and the aBSREL results its authors put on
+figshare (doi:10.6084/m9.figshare.c.7630151). The review found bugs that change results, places
+where the code had drifted from sections 8 and 10, and statements about the paper that were
+wrong.
+
+All of what follows was done with the results of amendment 12 known. Each fix makes the code do
+what its own comments or this plan say, and nothing was changed for what it did to a metric.
+The first fix alone, run on the data of amendment 12, turned the pass of control 1 into a fail.
+The frozen model was not refitted. The results of amendment 12 stay in the git history and in
+the table at the end of this entry. The new run finished on 2026-12-11.
+
+#### Bugs, and what each one did
+
+First, labelled species whose names hold an underscore were dropped. Step 03 turned the tree
+name `Arxiozyma_sp._VP_05` into "Arxiozyma sp. VP 05", which matches no label, and the merge
+with the labels lost the species without a word. It is an ancestral species with a frozen score
+of 0.29. Put back into the data of amendment 12, it takes the transfer AUROC to 0.650 with an
+interval from 0.498 to 0.789, which includes chance. Names are now matched through the label
+table, and step 03 lists every labelled species it cannot score. A second species was lost
+another way. Vanderwaltozyma sp. UFMG-CM-Y7006 is called V. yanomamii in Supplementary Data 5,
+under the same accession, GCA_041380205.1, so it never reached the tree. Genomes are now
+matched by accession. Maudiozyma bulderi, GCA_933962305.1, has no NCBI record at all and is
+listed as unrecoverable, as section 6 asks.
+
+Second, the search looked at one tblastn locus per query. For Cse4 the best scoring locus is
+often an H3 gene, the reciprocal check rightly threw it out, and the real Cse4 further down was
+never examined. This lost Cse4 in Pichia kudriavzevii, Wickerhamomyces anomalus and
+Kazachstania viticola, which is labelled. In 18 Mucorales genomes the same thing happened, and
+there the absence is real, since they carry no CENP-A. Up to four separate loci per query are
+now kept, and of those that pass the reciprocal check the one with the highest bitscore is used.
+
+Third, genes that S. cerevisiae kept in two copies after its genome doubled were thrown out in
+species that never doubled. Such a species has one gene about as close to either copy, and the
+reciprocal check failed it whenever blastp ranked the other copy first. TDH3 was rejected in
+108 genomes, H2A in 48, H2B in 45, ENO2 in 16 and SSA1 in 9. Both copies now count as one gene
+for HTA1, HTB1, ENO2, TDH3, SSA1, TUB1, CDC19 and PMA1. Amendment 12 said that 54 of 90 bundles
+borrow S. cerevisiae H2A or H2B because none was found in the genome. That was wrong: the genes
+were found and then rejected.
+
+Fourth, the open reading frame taken around a tblastn hit was the longest one on the right
+strand that covered the hit, in any frame. It now has to share the frame of the hit. Because of
+the reciprocal check this could only ever cause a missed orthologue, never a wrong one.
+
+Fifth, the species tree was one GTR+G4 model over all three codon positions. Third position GC
+runs from 0.19 to 0.69 across these genomes, and it pulled J. rosinii out of Jamesozyma and next
+to Maudiozyma humilis at 100 per cent support, although 22 of the 24 marker proteins then in use
+place it closer to a Jamesozyma species. The discovery genus was therefore not one clade. The tree is now
+built from the translated markers with LG+G4, the model Helsen et al. used for their tree of
+1,270 markers. Because of the third fix, 28 of the 30 markers now pass the 90 per cent rule,
+against 24 before. Against the tree of amendment 12, 35 of its 159 splits are new.
+
+Sixth, IQ-TREE hangs its tree from the first species in the file, which sat inside Arxiozyma,
+and the genus root states of amendment 9 were worked out on that arbitrary root. For a genus
+that is not one clade, the node taken as its root held 137 other species, the outgroups among
+them. The tree is now rooted on the Mucorales. On the tree of amendment 12, rooting it this way
+moved the genus root states by at most 0.76 bp and changed no label.
+
+Seventh, the Youden threshold of section 8 was chosen from scores rounded to four places. The
+lowest positive score, 0.707593, rounded up past itself, so the cut that separates the discovery
+clade perfectly, J = 1.0, was never tried, and 0.4242, J = 0.8, was chosen. The frozen file
+keeps 0.4242, because section 8 forbids rewriting it, and every MCC in the main tables uses it.
+The threshold the unrounded scores give, 0.7076, and the held out MCC at it, 0.271, are
+reported next to them.
+
+Eighth, AlphaFold 3 would have refused every bundle, because each carried a top level key,
+`userMetadata`, that AlphaFold 3 does not accept. The notes it held are in
+`results/prediction_bundles.tsv` already, so the key is gone. The Boltz files carry no MSA and
+need `--use_msa_server`, which step 05 now says. Step 06 read the mean PAE over the whole Boltz
+matrix as if it were an interface PAE, and now averages over the protein and DNA pairs only.
+The bundles now hold the Cbf1 dimer next to the Cse4 nucleosome.
+
+Ninth, two comments were wrong. Step 03 said the Mucorales genomes carry the kinetochore
+orthologues. They have no accepted Cse4, Mif2, Ndc10 or Cep3, only short Cbf1 hits that are
+most likely other bHLH proteins. Step 01 said 8OW1 holds Ndc10, which amendment 2 already
+corrected.
+
+Tenth, the search stage logged a genome it could not download or unpack and carried on without
+it. A first attempt at the run below lost Saccharomyces uvarum and two of the Mucorales this
+way, most likely because the disk filled while their downloads were unpacked. A failed genome
+is now tried once more, on its own, and the stage stops if it fails again.
+
+#### Code brought back to the plan
+
+Control 2. Section 10 asks for labels swapped between sister clades of the species tree, with
+nulls for AUROC, PR-AUC and MCC. The code shuffled labels inside each genus and measured AUROC
+alone. Only 3 of the 23 held out genera hold both a positive and a negative species, so that
+shuffle hardly moves a label and its null mean sits near the real AUROC whatever the scores
+are. The sister clade null is now built as section 10 describes: every inner node of the
+rooted tree puts its two sides in a random order, and the labels go back onto the tips in their
+old order, so a run of positive sister species stays a run and only lands on another clade. It
+is the pass criterion, read on AUROC as the code always did. The shuffle inside genera and the
+naive shuffle are still reported.
+
+Control 3. Section 10 says H3 must not exceed the 95th percentile of the random patch null. The
+code asked instead whether H3 scored below the real interface. It now uses the rule of the plan.
+Neither rule can tell much. The H3 radical fraction is zero in every one of the 123 held out
+species that have an H3 orthologue, so its AUROC sits near 0.5 by construction.
+
+Control 4. Section 10 asks that both the delta AUROC and the delta MCC intervals exclude zero.
+The code checked delta AUROC alone. The baseline also called species at 0.5, while the
+structural model used its Youden threshold. The baseline now takes its own Youden threshold on
+the discovery clade, frozen in `models/baseline_signature.json`, and the pass needs both
+intervals.
+
+Section 9 resamples species, but species of one genus share their history and are not
+independent. An interval that resamples whole genera is now reported next to it. It is not a
+pass criterion.
+
+#### Departures from the plan that stay
+
+These were found in the same review and left as they are, because changing a feature or a rule
+now, with every result known, is what section 12 forbids.
+
+- `conserved_site_shift` of amendment 7 uses the entropy of the whole family alignment, not of
+  the subclade alignment that section 8 names.
+- `indel_burden` counts the interface positions that have any gap within five alignment columns,
+  not gap openings within five residues.
+- The bimodal rule adds up all minor classes. Only L. cidri depends on it, and it is positive
+  either way.
+- Control 3 tests radical fraction alone, against a null pooled across the four proteins, not the
+  five feature signature protein by protein.
+- Control 5 flags features but does not take them out of the headline, which uses all five.
+- Chains are assigned by sequence identity, as amendment 3 says, not through UniProt as section 5
+  says. Every accepted chain matches its protein at 100 per cent identity.
+- Analysis B fits its assembly regression on all species, the held out ones among them. No label
+  enters that fit.
+- One Cep3 residue of 6GYS, chain J, author number 315, maps to 338, because the modelled
+  residues are aligned rather than SEQRES. It is not a DNA contact, so the interface does not
+  change. The other 6,200 or so mapped residues have an offset of zero.
+- HHT1 and HHT2 encode the same protein, so the two H3 files hold the same sequences and the H3
+  control is one gene counted twice.
+
+#### Statements in this plan that were wrong
+
+- Section 1 says the paper establishes that coevolution happened. The paper says "Our findings
+  suggest that coevolution between the kinetochore and the evolving centromere sequences could
+  be an important driver behind centromere transitions".
+- Section 2 says the authors attribute the 10 bp jumps to the helical periodicity of DNA. They
+  put it as a hypothesis: "As nucleosomal DNA twists at about 10.2 bp per turn, we hypothesize
+  that an approximately 10-bp jump in CDEII length ensures that the CDEI motif remains in the
+  orientation necessary for Cbf1 to properly bind the motif".
+- Section 2 says the second endpoint uses all 1,562 annotated centromeres. Supplementary Data 2
+  holds 1,562 rows for 137 species, and 45 of them carry no CDEII length: the three Naumovozyma
+  species, N. baii, N. castellii and N. dairenensis, with 30 rows, and Grigorovia jiainica, with
+  15. Both endpoints use the other 1,517 centromeres in 133 species. The text of the paper gives
+  138 species.
+- Section 4 lists Supplementary Data 6. It was never used or downloaded. Supplementary Data 5
+  lists 166 assemblies, two of which are not NCBI accessions, and of the other 164 one has no
+  NCBI record, which leaves the 163 genomes searched here.
+- Amendment 6 was replaced by amendment 9 and should have said so.
+- Amendment 8 says the 8 bimodal species are the ones the paper treats as caught mid transition.
+  In Fig. 2b of the paper, read from the figure, L. cidri, L. fermentati and L. lanzarotensis are
+  each drawn with a single centromere type. The species whose mixed centromeres the text
+  describes are J. jinghongensis and the whole of Vanderwaltozyma.
+- Amendment 9 says eight Lachancea species near 94 bp are positive. All 13 were, because the
+  genus root state falls between the group at 83 to 94 bp and the group at 163 to 164 bp. That
+  is the failure amendment 9 gave as its reason to reject the genus median.
+- Amendment 11 says the overlap with the paper's significant branches cannot be checked. It can,
+  from the paper's aBSREL files, and it is below.
+
+#### Against the paper's own data
+
+Step 07 sets the tree, the labels and the selection tests of this repository against the files
+Helsen et al. deposited.
+
+The trees now agree closely. On the 131 labelled species both trees hold, 120 of the 128 splits
+of the tree here are also in theirs, a Robinson-Foulds distance of 16. The tree of amendment 12
+shared 100 of its 127 splits with theirs, a distance of 54. Eremothecium, Kazachstania and
+Vanderwaltozyma fall apart in both trees, and every other genus is one clade in both.
+O. castellii now sits next to Cylindricascospora bacillispora and J. rosinii next to J. piceae,
+as in their tree.
+
+Worked out on their tree, the labels of section 2 give 26 positives, against 25 here, and one
+species changes, J. spencerorum. Its CDEII median is 60 bp. The Jamesozyma root state is 52.06 bp
+on the tree here and 51.41 bp on theirs, so the species sits 7.94 bp from it here, 0.06 bp short
+of the 8 bp a shift needs, and 8.59 bp from it on theirs. The species the paper names as having
+completed a transition, and the reason Jamesozyma is the discovery clade, is therefore labelled
+ancestral here. The rule was not changed for it. The held out labels are the same on both trees,
+so the transfer AUROC is too.
+
+The labels here also part from the paper's own calls in four places, none of them changed,
+because a relabelling made now would be the post hoc change section 12 rules out.
+
+- Lachancea. All 13 species are positive, because the genus root state, 137.2 bp, lies between
+  the two groups. Fig. 2b, read from the figure, draws L. kluyveri, L. cidri and L. fermentati as
+  one centromere type and places a transition node at the base of the other ten.
+- Vanderwaltozyma. The paper says "All species in this genus possess a mixture of centromeres
+  with a CDEII of either about 75 bp or about 85 bp". Here only V. yarrowii is bimodal. In
+  V. polyspora and V. tropicalis the two classes sit 7 bp apart and in V. verrucispora 6 bp,
+  under the 8 bp a split needs, and the minor class of V. sp. UFMG-CM-Y7006 holds 2 of 16
+  centromeres, under the 15 per cent of section 2.
+- Yueomyces. All three species are positive, at 30, 30 and 70 bp against a root state of
+  44.2 bp. Fig. 4a of the paper, read from the figure, marks the genus "NA".
+- O. castellii. Positive here, as the only species of its genus, against a whole tree state of
+  100.5 bp. Fig. 2a, read from the figure, draws it as a centromere type of its own and marks a
+  transition node where it splits from C. bacillispora, so here the two agree.
+
+The selection tests, matched branch by branch on the species each branch separates, agree on
+every branch the paper reports for these five proteins. Their runs have three significant
+branches among Cbf1, Ndc10, Cep3, Cse4 and Mif2, and all three are significant here: Cbf1 of
+J. spencerorum at a corrected p of 0.0040, against 1.4e-6 in theirs, the Cbf1 branch above
+J. jinghongensis and J. spencerorum at 0.030, against 0.031, and Ndc10 of J. hellenica at 0.0011,
+against 0.0088. Three more are significant here and not in theirs: the Cbf1 branch above
+J. gamospora and J. hellenica at 0.0094, against 0.12, Ndc10 of J. gamospora at 0.00057, against
+0.12, and the Ndc10 branch above J. gamospora and J. hellenica at 0.016, against 0.18. Cep3,
+Cse4 and Mif2 show nothing in either. The two runs differ in trimming, trimAl gappyout here with
+338 Cbf1 codons against Gblocks there with 214, and in the tree. The paper tested 21 proteins,
+this repository five.
+
+#### What this benchmark does not test
+
+The paper places the Cbf1 signal away from DNA: "Most of the signal comes from a small segment of
+the N-terminal tail of the protein, close to the bHLH leucine zipper domain that binds CDEI". It
+reports that in J. spencerorum "the mutations resulted in a new acidic patch close to the zipper
+domain". The 5.0 A interface of section 7 holds Cbf1 residues 219 to 256 of the S. cerevisiae
+protein, the part of the bHLH domain that touches DNA, so `net_charge_shift` cannot see that
+patch. The features of section 8 measure change at the DNA contact surface, and a failure to
+transfer says nothing about the tail.
+
+#### The results now
+
+The tables in `results/` come from one run of a fresh clone at commit 67be972 with
+`--jobs 6 --threads 8`. It took 1 h 35 min on our laptop, 1 h 8 min of it the species tree. The
+discovery features it built are identical to the ones the frozen model was fitted on, so every
+discovery score is the one the model gave when it was fitted. 132 of the 133 labelled species
+are scored. The one left out is M. bulderi, which has no genome.
+
+| | amendment 12 | this run |
+| --- | --- | --- |
+| species tree | GTR+G4 on codons, hung from the first species | LG+G4 on protein, rooted on the Mucorales |
+| labelled species scored | 130 | 132 |
+| positives among the held out species | 23 of 123 | 24 of 125 |
+| positives in the discovery clade | 2 of 7 | 1 of 7 |
+| transfer AUROC | 0.651 (0.510 to 0.791) | 0.634 (0.497 to 0.769) |
+| the same, whole genera resampled | not computed | 0.219 to 0.784 |
+| sister clade permutation, p on AUROC | not run | 0.134 |
+| shuffle inside each genus, p | 0.4545 | 0.381 |
+| real interface, AUROC against the 95th percentile of 1,000 patches | 0.576 against 0.727 | 0.590 against 0.738 |
+| canonical H3, AUROC | 0.495 | 0.490 |
+| delta AUROC against the plain baseline | -0.007 (-0.130 to 0.123) | -0.009 (-0.142 to 0.135) |
+| delta MCC against the plain baseline | +0.077 (-0.149 to 0.309) | +0.074 (-0.178 to 0.320) |
+| features tracking assembly quality more than the label | 4 of 5 | 4 of 5 |
+| checks passed | 2 of 6 | 1 of 6 |
+| Cbf1 of J. spencerorum, corrected p | 0.0025 | 0.0040 |
+
+Control 1 now fails. The interval of amendment 12 cleared chance by 0.010 and this one misses it
+by 0.003, so the pass then and the fail now describe the same thing: an AUROC near 0.63 whose
+interval reaches down to 0.5. With whole genera resampled the interval runs from 0.219 to 0.784.
+
+The sister clade null gives p = 0.134 on AUROC, so control 2 fails. On PR-AUC the same null
+gives p = 0.019 and on MCC p = 0.095. Read on PR-AUC, the check would pass. The naive tip
+shuffle gives p = 0.022. The only check that passes is the H3 control, which cannot fail.
+
+Lachancea supplies 13 of the 24 held out positives, and without it the AUROC is 0.484, on 112
+species with 11 positives. Against labels worked out the two other ways, the same scores give
+0.378 (0.250 to 0.521) with whole tree ancestral states and 0.531 (0.319 to 0.744) with genus
+medians. The secondary analyses of amendment 10 give 0.491 (0.370 to 0.619) for A, 0.547
+(0.417 to 0.677) for B and 0.638 (0.500 to 0.762) for C, whose gain over the plain baseline is
+0.155 with a lower bound of -0.047. No interval among them clears chance, and none of them
+beats the within genus null.
+
+#### Cautions that stand
+
+- The label of J. spencerorum turns on 0.06 bp, and J. jinghongensis, 6.94 bp from the root, is
+  positive only as bimodal. The model was fitted when both were positive, and it is not
+  refitted. With one positive left in the discovery clade, its AUROC of 0.83 there means
+  nothing.
+- Four of the five coefficients are negative, radical fraction at -0.64, which runs against the
+  idea that more radical change at the interface goes with a transition. 36 of the 125 held out
+  species, 28.8 per cent, have at least one feature more than 3 SD from the discovery clade's
+  scaling, up to 10.4 SD, so for more than a quarter of them the model extrapolates.
+- The leakage rule of control 5 compares two small correlations with no uncertainty on either,
+  and the assembly only model, at 0.659, is scored in sample.
+- The Cbf1 proteins of J. spencerorum and J. jinghongensis are 253 and 247 residues long, against
+  324 to 374 in the other five species, so part of the selection signal depends on where the
+  aligner puts a long gap in a low complexity tail. The agreement with the paper on three
+  branches says the orthologues are right. It is not an independent test.
+- The bundles put a Cse4 nucleosome and a Cbf1 dimer on 80 to 100 bp of centromere, short of the
+  147 bp a nucleosome wraps, with no CBF3 or CCAN, and the elongated DNA is longer than the
+  ancestral, which by itself can raise a score.

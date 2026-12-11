@@ -84,10 +84,10 @@ def figure_one(summary, secondary):
         print("  figure 1 skipped, control 1 has not been run")
         return
     pretty = {
-        "control1 discovery": "Jamesozyma\n(fitted here)",
-        "control1 held_out_budding_yeast": "Other budding yeasts\n(never seen)",
+        "control1 discovery": "$\\it{Jamesozyma}$\n(fitted here)",
+        "control1 held_out_budding_yeast": "other budding yeasts\n(never seen)",
         "control1 held_out_budding_yeast, genera resampled": "same, whole genera\nresampled",
-        "control1 cross_clade": "Distant fungi\n(never seen)",
+        "control1 cross_clade": "distant fungi\n(never seen)",
     }
     # the distant fungi carry no centromere label, so "all unseen species" is the same
     # 123 species as the budding yeast row, and drawing it twice says nothing
@@ -158,34 +158,50 @@ def figure_two(perm_draws, patch_draws, perm, patches):
     if perm_draws is None and patch_draws is None:
         print("  figure 2 skipped, the null draws have not been written")
         return
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5))
+    fig = plt.figure(figsize=(9.2, 4.0))
+    grid = fig.add_gridspec(3, 2, hspace=0.12, wspace=0.28)
 
-    ax = axes[0]
+    # one small panel per null, stacked on the same x axis
+    # drawn on top of each other the three were hard to tell apart
     observed = float(perm["observed_auroc"].iloc[0]) if perm is not None and len(perm) else np.nan
+    p_of = dict(zip(perm["null"], perm["empirical_p"])) if perm is not None else {}
+    nulls = [("sister clade swap", "sister clade swap, the test"),
+             ("naive tip shuffle", "naive tip shuffle"),
+             ("shuffle inside each genus", "shuffle inside each genus")]
+    edges = None
     if perm_draws is not None:
         # the same bin edges for every null, so the bars can be compared by eye
         edges = np.histogram_bin_edges(perm_draws["auroc"].dropna(), bins=36)
-        for name, colour in (("naive tip shuffle", AQUA), ("sister clade swap", BLUE),
-                             ("shuffle inside each genus", INK_SOFT)):
-            v = perm_draws.loc[perm_draws["null_type"] == name, "auroc"].dropna()
-            if not len(v):
-                continue
-            ax.hist(v, bins=edges, color=colour, alpha=0.55, edgecolor="white",
-                    linewidth=0.5, label="%s (n=%d)" % (name, len(v)))
-    # headroom above the bars for the legend, so it never sits on the data
-    top = ax.get_ylim()[1]
-    ax.set_ylim(0, top * 1.4)
-    if observed == observed:
-        ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
-        ax.annotate("real labels\n%.2f" % observed, (observed, top * 1.3),
-                    xytext=(6, 0), textcoords="offset points", fontsize=8,
-                    color=ORANGE, va="top", fontweight="bold")
+    first = None
+    for row, (name, shown) in enumerate(nulls):
+        ax = fig.add_subplot(grid[row, 0], sharex=first)
+        first = first or ax
+        v = perm_draws.loc[perm_draws["null_type"] == name, "auroc"].dropna() \
+            if perm_draws is not None else []
+        if len(v):
+            ax.hist(v, bins=edges, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5)
+        top = ax.get_ylim()[1]
+        ax.set_ylim(0, top * 1.35)
+        if observed == observed:
+            ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
+        p = p_of.get(name, np.nan)
+        # two short lines in the top left corner, clear of the real AUROC near 0.63
+        ax.text(0.01, 0.95, "%s\np = %.3f, n=%d" % (shown, p, len(v)), transform=ax.transAxes,
+                fontsize=7.5, va="top", color=INK, linespacing=1.3)
+        ax.tick_params(axis="y", labelsize=7)
+        if row < 2:
+            ax.tick_params(axis="x", labelbottom=False)
+        if row == 0:
+            ax.set_title("a  Labels moved 1000 times, three ways", loc="left")
+            if observed == observed:
+                ax.annotate("real labels %.2f" % observed, (observed, top * 1.35),
+                            xytext=(5, -2), textcoords="offset points", fontsize=8,
+                            color=ORANGE, va="top", fontweight="bold")
+        if row == 1:
+            ax.set_ylabel("permutations")
     ax.set_xlabel("AUROC on the unseen species")
-    ax.set_ylabel("permutations")
-    ax.set_title("a  Labels shuffled 1000 times", loc="left")
-    ax.legend(fontsize=7.5, loc="upper left")
 
-    ax = axes[1]
+    ax = fig.add_subplot(grid[:, 1])
     if patch_draws is not None and len(patch_draws):
         v = patch_draws["auroc"].dropna()
         ax.hist(v, bins=28, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5,
@@ -215,7 +231,8 @@ def figure_two(perm_draws, patch_draws, perm, patches):
 
     fig.suptitle("The DNA contacting interface measured against its own null distributions",
                  x=0.005, ha="left", fontsize=10.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    # tight_layout cannot handle the stacked panels, so the margins are set by hand
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.12, top=0.86)
     save(fig, "figure2_interface_against_nulls")
 
 
@@ -235,12 +252,12 @@ def figure_three(baseline, summary):
     ax = axes[0]
     rows = summary[summary["analysis"].isin(
         ["control1 all transfer species", "control4 baseline on transfer species"])].copy()
-    names = {"control1 all transfer species": "Structural\ninterface model",
-             "control4 baseline on transfer species": "Plain baseline\n(divergence only)"}
+    names = {"control1 all transfer species": "structural\ninterface model",
+             "control4 baseline on transfer species": "plain baseline\n(divergence only)"}
     rows["label"] = rows["analysis"].map(names)
     rows = rows.dropna(subset=["label"]).reset_index(drop=True)
     for i, r in rows.iterrows():
-        colour = ORANGE if "Structural" in r["label"] else BLUE
+        colour = ORANGE if "structural" in r["label"] else BLUE
         ax.plot([r["auroc_lo"], r["auroc_hi"]], [i, i], color=colour, linewidth=2,
                 solid_capstyle="round")
         ax.plot([r["auroc"]], [i], "o", color=colour, markersize=9,
@@ -294,10 +311,12 @@ def figure_four(leak_summary, leak_features):
                              gridspec_kw={"width_ratios": [1.0, 1.25]})
 
     ax = axes[0]
+    # the three are not alike, the first is a mean over 200 random training sets, the
+    # second the frozen model, and the third is fitted and scored on the same species
     bars = [
-        ("Random species split\n(shared ancestry ignored)", s["naive_random_split_auroc"], ORANGE),
-        ("Strict clade split\n(what we report)", s["clade_split_auroc"], BLUE),
-        ("Assembly quality only\n(no biology at all)", s["assembly_only_auroc"], AQUA),
+        ("fitted on 7 random species\n(mean of 200 splits)", s["naive_random_split_auroc"], ORANGE),
+        ("fitted on $\\it{Jamesozyma}$\n(the frozen model)", s["clade_split_auroc"], BLUE),
+        ("assembly metrics only\n(fitted and scored on all)", s["assembly_only_auroc"], AQUA),
     ]
     ys = np.arange(len(bars))
     for i, (name, val, colour) in enumerate(bars):
@@ -314,7 +333,7 @@ def figure_four(leak_summary, leak_features):
     ax.invert_yaxis()
     ax.set_xlim(0, 1.08)
     ax.set_xlabel("AUROC")
-    ax.set_title("a  How much the split itself buys you", loc="left")
+    ax.set_title("a  The frozen model against two other fits", loc="left")
     ax.grid(axis="y", visible=False)
     # keep the grid lines behind the bars
     ax.set_axisbelow(True)
@@ -345,7 +364,9 @@ def figure_four(leak_summary, leak_features):
                               label="with the centromere label"),
                    plt.Line2D([], [], color=AQUA, marker="o", linestyle="", markersize=8,
                               label="with its worst assembly metric")]
-        ax.legend(handles=handles, loc="lower right", fontsize=7.5)
+        # under the axis, inside it the legend sat on the last "flagged"
+        ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
+                  fontsize=7.5)
     ax.set_title("b  Does a feature track the assembly instead of the biology", loc="left")
     ax.grid(axis="y", visible=False)
 

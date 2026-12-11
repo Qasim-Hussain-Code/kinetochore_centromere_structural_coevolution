@@ -834,3 +834,216 @@ beats the within genus null.
 - The bundles put a Cse4 nucleosome and a Cbf1 dimer on 80 to 100 bp of centromere, short of the
   147 bp a nucleosome wraps, with no CBF3 or CCAN, and the elongated DNA is longer than the
   ancestral, which by itself can raise a score.
+
+### 2026-12-12, amendment 14: a third review, species with a missing protein, and corrections
+
+After amendment 13 the repository was read again from the start: once as a referee from the
+field would read it, with the paper, its supplementary data and the structure papers at hand,
+and twice through the code, once for the sequences, the tree and the bundles and once for the
+labels, the model and the statistics. All of it was done with the results of amendment 13
+known. The frozen model was not refitted, and the discovery features built in the new run are
+identical to the ones it was fitted on. One change below moves the headline result, and it
+moves it down.
+
+#### Held out species that lack one of the proteins
+
+Eight labelled held out species have no orthologue of one of the four proteins that carry an
+interface: Cep3 in Lachancea cidri, Yueomyces silvicola, Y. sinensis and Y. sp. yHKB289, Cbf1
+in Torulaspora delbrueckii, T. maleeae, T. sp. 2017 38-3 and Y. sp. yHKB289, and Cse4 in
+Kazachstania viticola. Step 03 averaged each feature over the proteins that were found.
+Section 6 says an orthologue that cannot be recovered is reported and not imputed, and an
+average over the proteins that are left is an imputation. It was not a harmless one. Without
+Cep3, `indel_burden` falls far below anything in the discovery clade, its coefficient is
+-0.64, and the four species without Cep3 took the four highest scores among the held out
+species: Y. silvicola 0.983, Y. sinensis 0.959, L. cidri 0.929 and Y. sp. yHKB289 0.828, all
+four positive. Without Cbf1 the same feature goes the other way, and the three Torulaspora
+species, all negative, scored 0.004 to 0.006. These eight species are now marked
+`missing_protein` in `results/frozen_scores.tsv` and are not scored. Their scores stay in that
+table, and `results/benchmark_summary.tsv` keeps the old pooled result as a row of its own.
+
+The proteins exist. The protein sets Helsen et al. deposited on figshare hold every one of
+them except Cse4 of K. viticola, which they lack too, so these are misses of the search here.
+There are two kinds. Yueomyces Cep3 is 402 to 439 residues against 608 in S. cerevisiae, and
+too far from it for tblastn: their Y. sinensis Cep3 matches contig JAKTVU010000053.1 of the
+assembly searched here at 100 per cent identity over 439 residues, and none of the five best
+hits of the S. cerevisiae query lies on that contig, even at an e-value of 10. Their L. cidri
+Cep3 is not in the L. cidri assembly listed in Supplementary Data 5, GCA_030569995.1, at all,
+so it comes from another assembly. Cbf1 of the three Torulaspora species and of Y. sp. yHKB289
+was found by tblastn and then failed the reciprocal check, for a reason that lies in blastp.
+These Cbf1 sequences carry long acidic, low complexity stretches, and the composition based
+score adjustment blastp makes by default removes the S. cerevisiae Cbf1 hit altogether, so
+nothing passes the 1e-5 cut. With the adjustment turned off, S. cerevisiae Cbf1 is their best
+hit by far, at bitscores of 208 for T. delbrueckii and 186 for Y. sp. yHKB289. The search was
+not changed. Recovering these proteins would mean new alignments, which would change the
+features of the discovery clade the model was fitted on. A future version should run the
+reciprocal check without that adjustment and search divergent proteins such as Yueomyces Cep3
+with a profile built from the orthologues already found.
+
+Where both sides found a protein, the sequences are the same. Step 07 now compares the five
+protein sets species by species, in `results/orthologs_vs_paper.tsv`: the median identity is
+1.000 for all five proteins, and 127 to 130 of the 128 to 132 species found by both sides sit
+at 0.99 or more. Their Yueomyces sp. HY-2023a is the genome NCBI and the atlas call
+Y. silvicola, GCA_030179955.1, and its Cbf1 is the same 402 residues on both sides.
+
+#### Ten more bugs, and what each one did
+
+First, the function that roots the tree on the Mucorales hung it first from the first species
+in the file and in doing so set that species' branch to zero. That species is Arxiozyma
+bovina, whose branch is 0.0073 in the IQ-TREE output. With the branch back, the Arxiozyma root
+state moves from 50.75 to 50.19 bp, the whole tree estimates move by at most 0.51 bp, and no
+label changes. The topology and the support values are as they were, and the selection tests,
+which use only the Jamesozyma part of the tree, are not affected.
+
+Second, the AUROC and PR-AUC functions ranked a missing score above every real one. Only the
+H3 control had missing scores, for two Vanderwaltozyma negatives with no H3 orthologue, and its
+AUROC of 0.490 came from them. It is now 0.500 exactly, because the H3 radical fraction is zero
+in every other species.
+
+Third, the random patches of control 3 were drawn from residues more than 5.0 A from DNA in
+some chain of some template, so a residue that touches DNA in one copy and not in another
+entered the pool. 60 of the 103 interface residues did. Interface residues are now kept out of
+the pool, as section 10 says.
+
+Fourth, control 3 worked out the ancestral residue its own way, dropping gaps and asking for two
+relatives with a residue, where amendment 4 and feature 1 count gaps. It now uses the rule of
+feature 1, so the real interface in control 3 scores exactly the radical fraction the frozen
+model saw.
+
+Fifth, the plain baseline of control 4 was fitted again on every run, on the current labels,
+in which J. spencerorum is ancestral, while the structural model was fitted when it was
+positive. Section 10 asks for the same freezing discipline. The baseline is now fitted on the
+labels the structural model was fitted on, J. jinghongensis and J. spencerorum positive, and
+step 04 checks those labels by fitting the structural model on them again: its coefficients
+come back to the last digit. The unrounded Youden threshold of amendment 13 uses the same
+labels and is unchanged at 0.7076.
+
+Sixth, the comment above the label code in step 03 said each species is left out of its own
+ancestral estimate, which has not been true since amendment 9. The genus root is built from
+every species of the genus, the one being labelled among them. The comment now says so, and the
+same root with each species left out is written to `results/labels.tsv` and counted in
+`results/label_sensitivity.tsv`.
+
+Seventh, step 08 judged each secondary analysis against the shuffle inside genera, which
+amendment 13 found hardly moves a label. It now reports the sister clade null as well and
+judges on it, as control 2 does.
+
+Eighth, the reading frame was read straight through runs of N, so J. rosinii H2A came out as
+two halves of H2A with seven X between them, and went into three bundles. A protein with an X
+in it is now treated as missing and the S. cerevisiae chain is used, so 9 of the 93 bundles
+borrow a chain instead of 6.
+
+Ninth, step 06 looked for each prediction folder under the bundle name as written. AlphaFold 3
+names its output folder after the job in lower case, so folders are now matched without regard
+to case.
+
+Tenth, `run_all.sh` compared step numbers as text, so `--from 4` matched no step and ran
+nothing. Step numbers are now padded to two digits, and anything that is not a number stops
+the run with a message.
+
+#### More statements in this plan that were wrong
+
+- Section 5 says 8OW0 and 8OVW are complexes on centromeric CEN3 DNA. Dendooven et al. (2023)
+  built them, and 8OW1, on C0N3, "a near-native centromere sequence ... with stabilizing W601
+  DNA substituted for CDEII", and 6QLD on "non-native Widom 601 DNA (W601)". The DNA of 6UPH is
+  the 601 sequence too. Of the four Cse4 templates only 7K78 wraps a native centromere. The
+  contacts that define the interface at CDEI and CDEIII are on native sequence, and most of
+  those around the nucleosome are not.
+- Amendment 1 says 7ON1 holds a 549 residue CENP-C from another budding yeast. RCSB lists it as
+  S. cerevisiae Mif2, UniProt P35201. Only residues 284 to 304 are modelled, in two copies, and
+  none comes closer than 16.0 A to DNA, so the conclusion stands: no template gives Mif2 a DNA
+  interface.
+- Section 5 calls 7K7G a canonical H3 nucleosome. It is one, and it also holds a 48 residue
+  fragment of Cep3, UniProt P40969. Its title on RCSB is "nucleosome and Gal4 complex".
+- Amendment 13 says the paper describes mixed centromeres only for J. jinghongensis and the
+  whole of Vanderwaltozyma. The paper also says "Although some genera, such as Lachancea and
+  Vanderwaltozyma, show a consistent mix of CDEII lengths".
+- Amendment 13 gives the label of J. spencerorum as a matter of the tree. Its own 60 bp is
+  part of the genus root it is measured from. With it left out the root is 51.67 bp, the
+  species sits 8.33 bp away and is transitioned. On the paper's tree, with it included, the
+  root is 51.41 bp.
+- Amendment 13 counts 3 of the 166 listed assemblies as not on NCBI. Two are not NCBI
+  accessions, and the third, M. bulderi, is an accession with no NCBI record.
+- Amendments 12 and 13 report Eremothecium as not one clade in either tree. Ashbya aceri sits
+  inside it, and Ashbya is a synonym of Eremothecium, so the split is in the names only.
+- Amendment 11 counted the significant branches of the paper and amendment 13 matched three of
+  them. All eight P values printed in Fig. 4d of the paper are in the files the authors
+  deposited, and step 07 lists them in `results/paper_absrel_significant.tsv`: Cbf1 twice,
+  Ndc10, Nkp1, Scm3, Skp1, Chl4 (CENP-N) and Cnn1 (CENP-T). The Ndc10 branch of J. gamospora
+  here, at 0.00057, has the same value as their Scm3 branch by chance.
+
+#### Departures from the plan that stay, in addition to those of amendment 13
+
+- Each feature is the mean of the per protein values, not one value over the interface
+  residues of all proteins put together, as "concatenated" in section 8 could also be read.
+- The gene wide dN/dS of the baseline is an uncorrected pN/pS against S. cerevisiae over the
+  marker supermatrix, which saturates at these distances.
+- The random patches of control 3 are residues matched one by one on exposure, not connected
+  patches on the surface.
+- Control 2 has no null for interface enrichment, and control 5 does not test each assembly
+  metric against the label on its own.
+- The reading frame runs from the first ATG after an in frame stop to the next stop, with no
+  splicing. Among the targets this leaves Cep3 short in A. bovina, Zygosaccharomyces sapae and
+  Kazachstania kunashirensis, where the gene is split across contigs and one piece is kept.
+  Among the markers it truncates TUB1 and adds intron or upstream sequence to a few others.
+  Candida albicans is read with the standard code, although it reads CTG as serine. In species
+  that kept both copies after the genome duplication, a marker can be either copy.
+- No template has any alternate conformation, so the occupancy rule of section 7 never applies.
+- Each permutation p value comes from 1,000 draws and carries a Monte Carlo error of about
+  0.015. The sister clade p is 0.41 in control 2 and 0.36 for the same scores and labels in
+  step 08, which differ only in the random numbers drawn.
+
+#### What the labels can and cannot see
+
+- The label asks how far a species sits from the root of its own genus. Every shift between
+  genera, Saccharomyces near 85 bp against Kazachstania like genera near 50 bp, for example, is
+  invisible to it. The transitions the paper places deep in the tree are not tested here.
+- A Brownian root can fall between two regimes. In Lachancea it falls at 137.2 bp, between
+  groups at 83 to 94 bp and 163 to 164 bp, so L. kluyveri, whose 164 bp the paper treats as the
+  ancestral type, is labelled transitioned.
+- The five species alone in their genus are measured against the whole tree. Hagleromyces
+  aurorensis, at 133 bp next to genera near 133 bp, is transitioned against an estimate of
+  109.1 bp, and C. bacillispora and O. castellii, each the other's closest relative, are both
+  transitioned. Without these five species the AUROC is 0.633.
+- The features compare a species with the commonest residue of its own genus. A change shared
+  by most of a genus becomes the consensus and is not seen.
+
+#### The results after this amendment
+
+The tables in `results/` come from steps 03 to 09 run again on the data of the clean run of
+amendment 13, with the fixes above. The search, the alignments, the tree topology and the
+selection tests are those of that run.
+
+| | amendment 13 | now |
+| --- | --- | --- |
+| held out species scored | 125, 24 positive | 117, 20 positive |
+| transfer AUROC | 0.634 (0.497 to 0.769) | 0.548 (0.402 to 0.698) |
+| the same, whole genera resampled | 0.219 to 0.784 | 0.168 to 0.714 |
+| sister clade permutation, p on AUROC | 0.134 | 0.413 |
+| the same null, p on PR-AUC | 0.019 | 0.395 |
+| naive tip shuffle, p | 0.022 | 0.259 |
+| shuffle inside each genus, p | 0.381 | 0.506 |
+| real interface against the 95th percentile of 1,000 patches | 0.590 against 0.738 | 0.648 against 0.749 |
+| canonical H3, AUROC | 0.490 | 0.500 |
+| plain baseline, AUROC | 0.643 (0.526 to 0.749) | 0.628 (0.513 to 0.743) |
+| delta AUROC against the plain baseline | -0.009 (-0.142 to 0.135) | -0.080 (-0.211 to 0.047) |
+| delta MCC against the plain baseline | +0.074 (-0.178 to 0.320) | -0.057 (-0.289 to 0.194) |
+| features tracking assembly quality more than the label | 4 of 5 | 3 of 5 |
+| checks passed | 1 of 6 | 1 of 6 |
+| AUROC without Lachancea | 0.484 | 0.274 |
+
+Every one of the four refutation rules of section 12 holds: the transfer interval includes
+0.5, the sister clade p is above 0.05, the real interface stays under the 95th percentile of
+the patch null, and the delta AUROC interval includes zero. The plain baseline, which knows
+only how far each species sits from S. cerevisiae, the pN/pS of its markers, the mean length
+of its kinetochore proteins and its GC content, clears chance on its own, and the structural
+model does not.
+
+Lachancea gives 12 of the 20 held out positives, every one of its 12 scored species, and
+without it the AUROC is 0.274, so the frozen model ranks the other positives below the
+negatives. The radical fraction of the real interface alone, 0.648, does better than the
+model built on it, and still sits inside the patch null, whose mean is 0.626. Against labels
+from whole tree ancestral states or genus medians the same scores give 0.330 (0.209 to 0.469)
+and 0.407 (0.218 to 0.612). The secondary analyses of amendment 10 give 0.473 (0.348 to 0.598)
+for A, 0.408 (0.298 to 0.527) for B and 0.575 (0.420 to 0.736) for C, whose gain over the
+plain baseline is 0.105 with a lower bound of -0.086. None clears chance, and none beats the
+sister clade null.

@@ -1,14 +1,15 @@
 step	wall_seconds	peak_rss_mb	finished_utc	note
-01_fetch_data	12.1	90.1	2026-12-06T16:05:12Z	atlas 1517 centromeres
-02_orthologs_and_selection	0.3	90.8	2026-12-06T16:05:13Z	stage queries
-02_orthologs_and_selection	555.8	120.8	2026-12-06T16:14:29Z	stage search
-02_orthologs_and_selection	140.4	99.1	2026-12-06T16:16:50Z	stage collect
-02_orthologs_and_selection	345.1	88.3	2026-12-06T16:22:36Z	stage align
-02_orthologs_and_selection	1341.4	780.6	2026-12-06T16:44:58Z	stage tree
-02_orthologs_and_selection	328.6	84.3	2026-12-06T16:50:27Z	stage selection
-03_interface_and_frozen_model	19.0	266.7	2026-12-06T16:50:46Z	stage all
-04_run_control_suite	16.9	163.2	2026-12-06T16:51:04Z	1000 permutations, 1000 patches
-05_prepare_af3_boltz_inputs	0.0	77.0	2026-12-06T16:51:04Z	90 bundles
-06_score_complexes	0.0	73.5	2026-12-06T16:51:05Z	no predictions present
-07_generate_figures	1.4	193.7	2026-12-06T16:51:07Z	
-08_secondary_analyses	6.2	157.5	2026-12-06T16:51:13Z	
+01_fetch_data	35.4	89.7	2026-12-11T13:01:54Z	atlas 1517 centromeres
+02_orthologs_and_selection	0.7	90.6	2026-12-11T13:01:55Z	stage queries
+02_orthologs_and_selection	598.8	119.3	2026-12-11T13:11:55Z	stage search
+02_orthologs_and_selection	263.7	121.0	2026-12-11T13:16:19Z	stage collect
+02_orthologs_and_selection	347.8	91.9	2026-12-11T13:22:08Z	stage align
+02_orthologs_and_selection	4092.3	1197.2	2026-12-11T14:30:21Z	stage tree
+02_orthologs_and_selection	280.1	83.5	2026-12-11T14:35:02Z	stage selection
+03_interface_and_frozen_model	18.6	265.0	2026-12-11T14:35:22Z	stage all
+04_run_control_suite	18.0	163.6	2026-12-11T14:35:41Z	1000 permutations, 1000 patches
+05_prepare_af3_boltz_inputs	0.1	76.2	2026-12-11T14:35:42Z	93 bundles
+06_score_complexes	0.0	72.8	2026-12-11T14:35:42Z	no predictions present
+07_compare_with_paper	0.8	84.6	2026-12-11T14:35:43Z	
+08_secondary_analyses	9.9	157.1	2026-12-11T14:35:54Z	
+09_generate_figures	3.5	254.8	2026-12-11T14:35:58Z	

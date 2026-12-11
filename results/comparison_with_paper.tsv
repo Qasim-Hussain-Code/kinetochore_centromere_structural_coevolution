@@ -1,0 +1,20 @@
+measure	value	note
+labelled species in both trees	131.0	
+splits in our tree	128.0	
+splits in both trees	120.0	
+Robinson-Foulds distance	16.0	
+genera not one clade, ours tree	3.0	Eremothecium, Kazachstania, Vanderwaltozyma
+genera not one clade, paper tree	3.0	Eremothecium, Kazachstania, Vanderwaltozyma
+Oligophagozyma castellii sister, ours tree	1.0	Cylindricascospora_bacillispora
+Oligophagozyma castellii sister, paper tree	1.0	Cylindricascospora_bacillispora
+Jamesozyma rosinii sister, ours tree	1.0	Jamesozyma_piceae
+Jamesozyma rosinii sister, paper tree	1.0	Jamesozyma_piceae
+positive species, our tree	25.0	
+positive species, their tree	26.0	
+species whose label changes	1.0	Jamesozyma spencerorum
+discovery positives, their tree	2.0	
+held out positives, their tree	24.0	
+transfer AUROC, labels from their tree	0.6337	95 per cent interval 0.497 to 0.769
+significant aBSREL branches, ours	6.0	
+significant aBSREL branches, paper	3.0	
+significant in both	3.0	

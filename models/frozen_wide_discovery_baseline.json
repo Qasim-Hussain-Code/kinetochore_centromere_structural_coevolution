@@ -35,28 +35,28 @@
   "Zygosaccharomyces siamensis"
  ],
  "scaler_mean": {
-  "phylo_distance": 0.6531782621439999,
-  "genome_wide_dnds": 0.07812488188917956,
+  "phylo_distance": 0.38474012003200003,
+  "genome_wide_dnds": 0.08062378931022099,
   "protein_length": 488.96,
   "genomic_gc": 42.82
  },
  "scaler_sd": {
-  "phylo_distance": 0.06553581989321433,
-  "genome_wide_dnds": 0.007779456194444407,
+  "phylo_distance": 0.030373901321411437,
+  "genome_wide_dnds": 0.00829771683948117,
   "protein_length": 14.097262145537341,
   "genomic_gc": 2.4774180107523236
  },
  "fill_values": {
-  "phylo_distance": 0.6531782621439999,
-  "genome_wide_dnds": 0.07812488188917956,
+  "phylo_distance": 0.38474012003200003,
+  "genome_wide_dnds": 0.08062378931022099,
   "protein_length": 488.96,
   "genomic_gc": 42.82
  },
  "coefficients": {
-  "phylo_distance": -0.8104219189060076,
-  "genome_wide_dnds": 0.9433856856728741,
-  "protein_length": 0.24601444907669004,
-  "genomic_gc": 1.896640752448297
+  "phylo_distance": 0.13369367266715454,
+  "genome_wide_dnds": 0.9338574723272823,
+  "protein_length": 0.0783737045709399,
+  "genomic_gc": 1.661880754370887
  },
- "intercept": 0.08886603952969198
+ "intercept": 0.10766611310913173
 }

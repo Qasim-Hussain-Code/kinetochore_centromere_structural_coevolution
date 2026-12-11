@@ -41,6 +41,15 @@
    }
   },
   {
+   "protein": {
+    "id": [
+     "K",
+     "L"
+    ],
+    "sequence": "MIYKQTILHYTWKSRSLETRMTMTPTTTYPPTKKPKTSEEANIDEALRGTYSSAEAAVHAYDELLRHPDEEEEEVRITSQEMKKDDMDFDARRLGRRGRKPTIVSGTDEWKQQRKDSHKEVERRRRENINGAINALSELLPVKESSKAAILSRAAEYIQKLKETENANIEKWTLQKLLSEQNASQLATANEKLQEELGLAYKEIEYLKRQLKENGVVDVDQHNDNGLVKDVQGVVDNATDAHQEGKK"
+   }
+  },
+  {
    "dna": {
     "id": "I",
     "sequence": "GTCATGTGATAAGCTAAGAAAAATAAAATTATTATTAAGCATAATTAGATTTAGTATTGTGTGCGCTTACCGAACATAGAAAA"
@@ -54,16 +63,5 @@
   }
  ],
  "dialect": "alphafold3",
- "version": 1,
- "userMetadata": {
-  "species": "Jamesozyma jinghongensis",
-  "variant": "ancestral_cdeii",
-  "dna_length": 83,
-  "dna_at_fraction": 0.7349,
-  "substituted_chains": [
-   "HTA1"
-  ],
-  "dna_from": "Jamesozyma lodderae",
-  "cdeii_length": 49.0
- }
+ "version": 1
 }

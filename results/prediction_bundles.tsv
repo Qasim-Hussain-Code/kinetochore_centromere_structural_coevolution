@@ -1,91 +1,94 @@
 species	variant	bundle	dna_length	cdeii_length	dna_from	dna_at_fraction	substituted_chains	protein_chains
-Cylindricascospora bacillispora	ancestral_cdeii	Cylindricascospora_bacillispora__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Cylindricascospora bacillispora	elongated_cdeii	Cylindricascospora_bacillispora__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Cylindricascospora bacillispora	scrambled_cdeii	Cylindricascospora_bacillispora__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Hagleromyces aurorensis	ancestral_cdeii	Hagleromyces_aurorensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Hagleromyces aurorensis	elongated_cdeii	Hagleromyces_aurorensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Hagleromyces aurorensis	scrambled_cdeii	Hagleromyces_aurorensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Henningerozyma blattae	ancestral_cdeii	Henningerozyma_blattae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Henningerozyma blattae	elongated_cdeii	Henningerozyma_blattae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Henningerozyma blattae	scrambled_cdeii	Henningerozyma_blattae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Jamesozyma gamospora	ancestral_cdeii	Jamesozyma_gamospora__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Jamesozyma gamospora	elongated_cdeii	Jamesozyma_gamospora__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Jamesozyma gamospora	scrambled_cdeii	Jamesozyma_gamospora__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Jamesozyma hellenica	ancestral_cdeii	Jamesozyma_hellenica__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Jamesozyma hellenica	elongated_cdeii	Jamesozyma_hellenica__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Jamesozyma hellenica	scrambled_cdeii	Jamesozyma_hellenica__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Jamesozyma jinghongensis	ancestral_cdeii	Jamesozyma_jinghongensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Jamesozyma jinghongensis	elongated_cdeii	Jamesozyma_jinghongensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Jamesozyma jinghongensis	scrambled_cdeii	Jamesozyma_jinghongensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Jamesozyma lodderae	ancestral_cdeii	Jamesozyma_lodderae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Jamesozyma lodderae	elongated_cdeii	Jamesozyma_lodderae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Jamesozyma lodderae	scrambled_cdeii	Jamesozyma_lodderae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Jamesozyma piceae	ancestral_cdeii	Jamesozyma_piceae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Jamesozyma piceae	elongated_cdeii	Jamesozyma_piceae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Jamesozyma piceae	scrambled_cdeii	Jamesozyma_piceae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Jamesozyma rosinii	ancestral_cdeii	Jamesozyma_rosinii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Jamesozyma rosinii	elongated_cdeii	Jamesozyma_rosinii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Jamesozyma rosinii	scrambled_cdeii	Jamesozyma_rosinii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Jamesozyma spencerorum	ancestral_cdeii	Jamesozyma_spencerorum__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Jamesozyma spencerorum	elongated_cdeii	Jamesozyma_spencerorum__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Jamesozyma spencerorum	scrambled_cdeii	Jamesozyma_spencerorum__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Lachancea cidri	ancestral_cdeii	Lachancea_cidri__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea cidri	elongated_cdeii	Lachancea_cidri__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea cidri	scrambled_cdeii	Lachancea_cidri__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea dasiensis	ancestral_cdeii	Lachancea_dasiensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Lachancea dasiensis	elongated_cdeii	Lachancea_dasiensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Lachancea dasiensis	scrambled_cdeii	Lachancea_dasiensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Lachancea fantastica	ancestral_cdeii	Lachancea_fantastica__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea fantastica	elongated_cdeii	Lachancea_fantastica__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea fantastica	scrambled_cdeii	Lachancea_fantastica__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea fermentati	ancestral_cdeii	Lachancea_fermentati__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea fermentati	elongated_cdeii	Lachancea_fermentati__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea fermentati	scrambled_cdeii	Lachancea_fermentati__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea kluyveri	ancestral_cdeii	Lachancea_kluyveri__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea kluyveri	elongated_cdeii	Lachancea_kluyveri__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea kluyveri	scrambled_cdeii	Lachancea_kluyveri__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea lanzarotensis	ancestral_cdeii	Lachancea_lanzarotensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea lanzarotensis	elongated_cdeii	Lachancea_lanzarotensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea lanzarotensis	scrambled_cdeii	Lachancea_lanzarotensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea meyersii	ancestral_cdeii	Lachancea_meyersii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Lachancea meyersii	elongated_cdeii	Lachancea_meyersii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Lachancea meyersii	scrambled_cdeii	Lachancea_meyersii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Lachancea mirantina	ancestral_cdeii	Lachancea_mirantina__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Lachancea mirantina	elongated_cdeii	Lachancea_mirantina__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Lachancea mirantina	scrambled_cdeii	Lachancea_mirantina__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Lachancea nothofagi	ancestral_cdeii	Lachancea_nothofagi__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
-Lachancea nothofagi	elongated_cdeii	Lachancea_nothofagi__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
-Lachancea nothofagi	scrambled_cdeii	Lachancea_nothofagi__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
-Lachancea quebecensis	ancestral_cdeii	Lachancea_quebecensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Lachancea quebecensis	elongated_cdeii	Lachancea_quebecensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Lachancea quebecensis	scrambled_cdeii	Lachancea_quebecensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Lachancea sp. yHQL494	ancestral_cdeii	Lachancea_sp._yHQL494__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Lachancea sp. yHQL494	elongated_cdeii	Lachancea_sp._yHQL494__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Lachancea sp. yHQL494	scrambled_cdeii	Lachancea_sp._yHQL494__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Lachancea thermotolerans	ancestral_cdeii	Lachancea_thermotolerans__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Lachancea thermotolerans	elongated_cdeii	Lachancea_thermotolerans__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Lachancea thermotolerans	scrambled_cdeii	Lachancea_thermotolerans__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Lachancea waltii	ancestral_cdeii	Lachancea_waltii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1,HTB1	8
-Lachancea waltii	elongated_cdeii	Lachancea_waltii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1,HTB1	8
-Lachancea waltii	scrambled_cdeii	Lachancea_waltii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1,HTB1	8
-Tetrapisispora nanseiensis	ancestral_cdeii	Tetrapisispora_nanseiensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Tetrapisispora nanseiensis	elongated_cdeii	Tetrapisispora_nanseiensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Tetrapisispora nanseiensis	scrambled_cdeii	Tetrapisispora_nanseiensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Tetrapisispora pingtungensis	ancestral_cdeii	Tetrapisispora_pingtungensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Tetrapisispora pingtungensis	elongated_cdeii	Tetrapisispora_pingtungensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Tetrapisispora pingtungensis	scrambled_cdeii	Tetrapisispora_pingtungensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Torulaspora sp. yHMJ407	ancestral_cdeii	Torulaspora_sp._yHMJ407__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Torulaspora sp. yHMJ407	elongated_cdeii	Torulaspora_sp._yHMJ407__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Torulaspora sp. yHMJ407	scrambled_cdeii	Torulaspora_sp._yHMJ407__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Vanderwaltozyma yarrowii	ancestral_cdeii	Vanderwaltozyma_yarrowii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	8
-Vanderwaltozyma yarrowii	elongated_cdeii	Vanderwaltozyma_yarrowii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	8
-Vanderwaltozyma yarrowii	scrambled_cdeii	Vanderwaltozyma_yarrowii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	8
-Yueomyces silvicola	ancestral_cdeii	Yueomyces_silvicola__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Yueomyces silvicola	elongated_cdeii	Yueomyces_silvicola__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Yueomyces silvicola	scrambled_cdeii	Yueomyces_silvicola__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
-Yueomyces sinensis	ancestral_cdeii	Yueomyces_sinensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		8
-Yueomyces sinensis	elongated_cdeii	Yueomyces_sinensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		8
-Yueomyces sinensis	scrambled_cdeii	Yueomyces_sinensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		8
-Yueomyces sp. yHKB289	ancestral_cdeii	Yueomyces_sp._yHKB289__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTB1	8
-Yueomyces sp. yHKB289	elongated_cdeii	Yueomyces_sp._yHKB289__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTB1	8
-Yueomyces sp. yHKB289	scrambled_cdeii	Yueomyces_sp._yHKB289__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTB1	8
+Cylindricascospora bacillispora	ancestral_cdeii	Cylindricascospora_bacillispora__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Cylindricascospora bacillispora	elongated_cdeii	Cylindricascospora_bacillispora__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Cylindricascospora bacillispora	scrambled_cdeii	Cylindricascospora_bacillispora__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Hagleromyces aurorensis	ancestral_cdeii	Hagleromyces_aurorensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Hagleromyces aurorensis	elongated_cdeii	Hagleromyces_aurorensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Hagleromyces aurorensis	scrambled_cdeii	Hagleromyces_aurorensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Henningerozyma blattae	ancestral_cdeii	Henningerozyma_blattae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Henningerozyma blattae	elongated_cdeii	Henningerozyma_blattae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Henningerozyma blattae	scrambled_cdeii	Henningerozyma_blattae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma gamospora	ancestral_cdeii	Jamesozyma_gamospora__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma gamospora	elongated_cdeii	Jamesozyma_gamospora__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma gamospora	scrambled_cdeii	Jamesozyma_gamospora__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma hellenica	ancestral_cdeii	Jamesozyma_hellenica__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma hellenica	elongated_cdeii	Jamesozyma_hellenica__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma hellenica	scrambled_cdeii	Jamesozyma_hellenica__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma jinghongensis	ancestral_cdeii	Jamesozyma_jinghongensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	HTA1	10
+Jamesozyma jinghongensis	elongated_cdeii	Jamesozyma_jinghongensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	HTA1	10
+Jamesozyma jinghongensis	scrambled_cdeii	Jamesozyma_jinghongensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	HTA1	10
+Jamesozyma lodderae	ancestral_cdeii	Jamesozyma_lodderae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma lodderae	elongated_cdeii	Jamesozyma_lodderae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma lodderae	scrambled_cdeii	Jamesozyma_lodderae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma piceae	ancestral_cdeii	Jamesozyma_piceae__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma piceae	elongated_cdeii	Jamesozyma_piceae__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma piceae	scrambled_cdeii	Jamesozyma_piceae__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma rosinii	ancestral_cdeii	Jamesozyma_rosinii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma rosinii	elongated_cdeii	Jamesozyma_rosinii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma rosinii	scrambled_cdeii	Jamesozyma_rosinii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Jamesozyma spencerorum	ancestral_cdeii	Jamesozyma_spencerorum__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Jamesozyma spencerorum	elongated_cdeii	Jamesozyma_spencerorum__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Jamesozyma spencerorum	scrambled_cdeii	Jamesozyma_spencerorum__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea cidri	ancestral_cdeii	Lachancea_cidri__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea cidri	elongated_cdeii	Lachancea_cidri__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea cidri	scrambled_cdeii	Lachancea_cidri__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea dasiensis	ancestral_cdeii	Lachancea_dasiensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea dasiensis	elongated_cdeii	Lachancea_dasiensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea dasiensis	scrambled_cdeii	Lachancea_dasiensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea fantastica	ancestral_cdeii	Lachancea_fantastica__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea fantastica	elongated_cdeii	Lachancea_fantastica__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea fantastica	scrambled_cdeii	Lachancea_fantastica__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea fermentati	ancestral_cdeii	Lachancea_fermentati__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea fermentati	elongated_cdeii	Lachancea_fermentati__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea fermentati	scrambled_cdeii	Lachancea_fermentati__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea kluyveri	ancestral_cdeii	Lachancea_kluyveri__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea kluyveri	elongated_cdeii	Lachancea_kluyveri__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea kluyveri	scrambled_cdeii	Lachancea_kluyveri__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea lanzarotensis	ancestral_cdeii	Lachancea_lanzarotensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea lanzarotensis	elongated_cdeii	Lachancea_lanzarotensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea lanzarotensis	scrambled_cdeii	Lachancea_lanzarotensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea meyersii	ancestral_cdeii	Lachancea_meyersii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea meyersii	elongated_cdeii	Lachancea_meyersii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea meyersii	scrambled_cdeii	Lachancea_meyersii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea mirantina	ancestral_cdeii	Lachancea_mirantina__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea mirantina	elongated_cdeii	Lachancea_mirantina__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea mirantina	scrambled_cdeii	Lachancea_mirantina__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea nothofagi	ancestral_cdeii	Lachancea_nothofagi__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea nothofagi	elongated_cdeii	Lachancea_nothofagi__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea nothofagi	scrambled_cdeii	Lachancea_nothofagi__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea quebecensis	ancestral_cdeii	Lachancea_quebecensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea quebecensis	elongated_cdeii	Lachancea_quebecensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea quebecensis	scrambled_cdeii	Lachancea_quebecensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea sp. yHQL494	ancestral_cdeii	Lachancea_sp._yHQL494__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea sp. yHQL494	elongated_cdeii	Lachancea_sp._yHQL494__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea sp. yHQL494	scrambled_cdeii	Lachancea_sp._yHQL494__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea thermotolerans	ancestral_cdeii	Lachancea_thermotolerans__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea thermotolerans	elongated_cdeii	Lachancea_thermotolerans__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea thermotolerans	scrambled_cdeii	Lachancea_thermotolerans__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Lachancea waltii	ancestral_cdeii	Lachancea_waltii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Lachancea waltii	elongated_cdeii	Lachancea_waltii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Lachancea waltii	scrambled_cdeii	Lachancea_waltii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Oligophagozyma castellii	ancestral_cdeii	Oligophagozyma_castellii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Oligophagozyma castellii	elongated_cdeii	Oligophagozyma_castellii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Oligophagozyma castellii	scrambled_cdeii	Oligophagozyma_castellii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Tetrapisispora nanseiensis	ancestral_cdeii	Tetrapisispora_nanseiensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Tetrapisispora nanseiensis	elongated_cdeii	Tetrapisispora_nanseiensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Tetrapisispora nanseiensis	scrambled_cdeii	Tetrapisispora_nanseiensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Tetrapisispora pingtungensis	ancestral_cdeii	Tetrapisispora_pingtungensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Tetrapisispora pingtungensis	elongated_cdeii	Tetrapisispora_pingtungensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Tetrapisispora pingtungensis	scrambled_cdeii	Tetrapisispora_pingtungensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Torulaspora sp. yHMJ407	ancestral_cdeii	Torulaspora_sp._yHMJ407__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Torulaspora sp. yHMJ407	elongated_cdeii	Torulaspora_sp._yHMJ407__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Torulaspora sp. yHMJ407	scrambled_cdeii	Torulaspora_sp._yHMJ407__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Vanderwaltozyma yarrowii	ancestral_cdeii	Vanderwaltozyma_yarrowii__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Vanderwaltozyma yarrowii	elongated_cdeii	Vanderwaltozyma_yarrowii__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Vanderwaltozyma yarrowii	scrambled_cdeii	Vanderwaltozyma_yarrowii__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Yueomyces silvicola	ancestral_cdeii	Yueomyces_silvicola__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Yueomyces silvicola	elongated_cdeii	Yueomyces_silvicola__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Yueomyces silvicola	scrambled_cdeii	Yueomyces_silvicola__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Yueomyces sinensis	ancestral_cdeii	Yueomyces_sinensis__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349		10
+Yueomyces sinensis	elongated_cdeii	Yueomyces_sinensis__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447		10
+Yueomyces sinensis	scrambled_cdeii	Yueomyces_sinensis__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447		10
+Yueomyces sp. yHKB289	ancestral_cdeii	Yueomyces_sp._yHKB289__ancestral_cdeii	83	49.0	Jamesozyma lodderae	0.7349	CBF1	10
+Yueomyces sp. yHKB289	elongated_cdeii	Yueomyces_sp._yHKB289__elongated_cdeii	94	60.0	Jamesozyma jinghongensis	0.7447	CBF1	10
+Yueomyces sp. yHKB289	scrambled_cdeii	Yueomyces_sp._yHKB289__scrambled_cdeii	94	60.0	Jamesozyma jinghongensis, letters shuffled	0.7447	CBF1	10

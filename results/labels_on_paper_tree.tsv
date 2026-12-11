@@ -1,0 +1,134 @@
+species	genus	cdeii_median	ancestral_median	label_class	transition_state	ancestral_median_paper_tree	label_class_paper_tree	transition_state_paper_tree
+Arxiozyma bovina	Arxiozyma	51.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Arxiozyma heterogenica	Arxiozyma	50.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Arxiozyma pintolopesii	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Arxiozyma sp. VP_05	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Arxiozyma sp. Y4206	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Arxiozyma telluris	Arxiozyma	50.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
+Ashbya aceri	Ashbya	166.0	165.12235361236011	ancestral	0	165.7499893915033	ancestral	0
+Cylindricascospora bacillispora	Cylindricascospora	127.0	83.71364721219011	transitioned	1	82.94417301306143	transitioned	1
+Eremothecium coryli	Eremothecium	165.0	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
+Eremothecium cymbalariae	Eremothecium	164.5	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
+Eremothecium gossypii	Eremothecium	167.0	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
+Eremothecium sinecaudum	Eremothecium	165.0	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
+Grigorovia humatica	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
+Grigorovia transvaalensis	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
+Grigorovia yakushimaensis	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
+Hagleromyces aurorensis	Hagleromyces	133.0	109.11263862846576	transitioned	1	106.81364458645531	transitioned	1
+Henningerozyma blattae	Henningerozyma	193.0	59.51290700125191	transitioned	1	62.40991743273237	transitioned	1
+Huiozyma naganishii	Huiozyma	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
+Huiozyma sinensis	Huiozyma	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
+Jamesozyma gamospora	Jamesozyma	48.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
+Jamesozyma hellenica	Jamesozyma	48.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
+Jamesozyma jinghongensis	Jamesozyma	59.0	52.06407933950206	bimodal	1	51.405527818158454	bimodal	1
+Jamesozyma lodderae	Jamesozyma	50.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
+Jamesozyma piceae	Jamesozyma	49.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
+Jamesozyma rosinii	Jamesozyma	49.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
+Jamesozyma spencerorum	Jamesozyma	60.0	52.06407933950206	ancestral	0	51.405527818158454	transitioned	1
+Kazachstania africana	Kazachstania	49.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania bromeliacearum	Kazachstania	49.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania kunashirensis	Kazachstania	51.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania martiniae	Kazachstania	49.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania psychrophila	Kazachstania	50.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania taianensis	Kazachstania	49.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kazachstania viticola	Kazachstania	49.0	49.24565394299165	ancestral	0	49.33963449231567	ancestral	0
+Kluyveromyces aestuarii	Kluyveromyces	163.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces dobzhanskii	Kluyveromyces	164.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces lactis	Kluyveromyces	164.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces marxianus	Kluyveromyces	165.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces nonfermentans	Kluyveromyces	163.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces siamensis	Kluyveromyces	162.5	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces sp. PCH397	Kluyveromyces	164.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces sp. yHMH660	Kluyveromyces	162.5	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces starmeri	Kluyveromyces	163.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Kluyveromyces wickerhamii	Kluyveromyces	163.0	163.21979445233737	ancestral	0	163.21097516878896	ancestral	0
+Lachancea cidri	Lachancea	163.0	137.19122071786674	bimodal	1	137.72715492635524	bimodal	1
+Lachancea dasiensis	Lachancea	93.5	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea fantastica	Lachancea	94.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea fermentati	Lachancea	163.0	137.19122071786674	bimodal	1	137.72715492635524	bimodal	1
+Lachancea kluyveri	Lachancea	164.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea lanzarotensis	Lachancea	93.0	137.19122071786674	bimodal	1	137.72715492635524	bimodal	1
+Lachancea meyersii	Lachancea	94.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea mirantina	Lachancea	83.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea nothofagi	Lachancea	94.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea quebecensis	Lachancea	94.5	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea sp. yHQL494	Lachancea	93.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea thermotolerans	Lachancea	94.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Lachancea waltii	Lachancea	94.0	137.19122071786674	transitioned	1	137.72715492635524	transitioned	1
+Maudiozyma barnettii	Maudiozyma	49.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma bulderi	Maudiozyma	50.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma exigua	Maudiozyma	50.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma humilis	Maudiozyma	51.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma pseudohumilis	Maudiozyma	51.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma saulgeensis	Maudiozyma	49.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma serrabonitensis	Maudiozyma	49.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Maudiozyma turicensis	Maudiozyma	50.0	50.12376835985029	ancestral	0	50.0349633545347	ancestral	0
+Monosporozyma aerobia	Monosporozyma	50.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma aquatica	Monosporozyma	50.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma servazzii	Monosporozyma	50.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma siamensis	Monosporozyma	50.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma solicola	Monosporozyma	50.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma unispora	Monosporozyma	49.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Monosporozyma yasuniensis	Monosporozyma	49.0	49.6875723690254	ancestral	0	49.69058963702862	ancestral	0
+Nakaseomyces bracarensis	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces delphensis	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces glabratus	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces kungkrabaensis	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces nivariensis	Nakaseomyces	79.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces sp. yHDO568	Nakaseomyces	79.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Nakaseomyces uthaithaninus	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
+Oligophagozyma castellii	Oligophagozyma	86.0	100.51736633945592	transitioned	1	96.27792972496815	transitioned	1
+Saccharomyces arboricola	Saccharomyces	84.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces cerevisiae	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces eubayanus	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces jurei	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces kudriavzevii	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces mikatae	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces paradoxus	Saccharomyces	85.5	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Saccharomyces uvarum	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
+Sungouiozyma ichnusensis	Sungouiozyma	50.0	49.99999999999997	ancestral	0	49.99999999999997	ancestral	0
+Sungouiozyma intestinalis	Sungouiozyma	50.0	49.99999999999997	ancestral	0	49.99999999999997	ancestral	0
+Tetrapisispora arboricola	Tetrapisispora	125.5	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Tetrapisispora fleetii	Tetrapisispora	126.0	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Tetrapisispora iriomotensis	Tetrapisispora	126.5	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Tetrapisispora namnaoensis	Tetrapisispora	126.0	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Tetrapisispora nanseiensis	Tetrapisispora	125.0	126.6842070476511	bimodal	1	126.88503437384261	bimodal	1
+Tetrapisispora phaffii	Tetrapisispora	132.0	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Tetrapisispora pingtungensis	Tetrapisispora	125.0	126.6842070476511	bimodal	1	126.88503437384261	bimodal	1
+Tetrapisispora taiwanensis	Tetrapisispora	125.5	126.6842070476511	ancestral	0	126.88503437384261	ancestral	0
+Torulaspora delbrueckii	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora franciscae	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora globosa	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora indica	Torulaspora	135.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora maleeae	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora microellipsoides	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora pretoriensis	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora quercuum	Torulaspora	134.5	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora sp. 2017 36-1	Torulaspora	132.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora sp. 2017 38-3	Torulaspora	133.0	133.59177187799781	ancestral	0	133.46123791842317	ancestral	0
+Torulaspora sp. yHMJ407	Torulaspora	134.5	133.59177187799781	bimodal	1	133.46123791842317	bimodal	1
+Vanderwaltozyma polyspora	Vanderwaltozyma	80.5	80.95456640736595	ancestral	0	80.54402534186318	ancestral	0
+Vanderwaltozyma sp. UFMG-CM-Y7006	Vanderwaltozyma	86.0	80.95456640736595	ancestral	0	80.54402534186318	ancestral	0
+Vanderwaltozyma tropicalis	Vanderwaltozyma	81.5	80.95456640736595	ancestral	0	80.54402534186318	ancestral	0
+Vanderwaltozyma verrucispora	Vanderwaltozyma	76.0	80.95456640736595	ancestral	0	80.54402534186318	ancestral	0
+Vanderwaltozyma yarrowii	Vanderwaltozyma	77.0	80.95456640736595	bimodal	1	80.54402534186318	bimodal	1
+Yueomyces silvicola	Yueomyces	30.0	44.204733089073585	transitioned	1	45.47971974584575	transitioned	1
+Yueomyces sinensis	Yueomyces	70.0	44.204733089073585	transitioned	1	45.47971974584575	transitioned	1
+Yueomyces sp. yHKB289	Yueomyces	30.0	44.204733089073585	transitioned	1	45.47971974584575	transitioned	1
+Zygosaccharomyces bailii	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces bisporus	Zygosaccharomyces	133.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces gambellarensis	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces kombuchaensis	Zygosaccharomyces	133.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces lentus	Zygosaccharomyces	133.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces mellis	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces parabailii	Zygosaccharomyces	133.5	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces pseudobailii	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces pseudorouxii	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces rouxii	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces sapae	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygosaccharomyces siamensis	Zygosaccharomyces	134.0	133.54657376922123	ancestral	0	133.56053295160172	ancestral	0
+Zygotorulaspora chibaensis	Zygotorulaspora	135.0	134.08733829588084	ancestral	0	134.1283580123859	ancestral	0
+Zygotorulaspora danielsina	Zygotorulaspora	133.5	134.08733829588084	ancestral	0	134.1283580123859	ancestral	0
+Zygotorulaspora florentina	Zygotorulaspora	134.0	134.08733829588084	ancestral	0	134.1283580123859	ancestral	0
+Zygotorulaspora mrakii	Zygotorulaspora	135.0	134.08733829588084	ancestral	0	134.1283580123859	ancestral	0
+Zygotorulaspora sp. yHDO592	Zygotorulaspora	133.0	134.08733829588084	ancestral	0	134.1283580123859	ancestral	0

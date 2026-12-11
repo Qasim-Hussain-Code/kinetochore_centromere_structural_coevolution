@@ -45,7 +45,7 @@
  "scaler_sd": {
   "radical_frac": 0.012042895642575142,
   "net_charge_shift": 0.2963950067055786,
-  "conserved_site_shift": 0.016036387216542203,
+  "conserved_site_shift": 0.0160363872165422,
   "indel_burden": 0.03466191761916058,
   "interface_dnds_ratio": 0.13298725313737514
  },
@@ -58,10 +58,10 @@
  },
  "coefficients": {
   "radical_frac": 1.1159194763350604,
-  "net_charge_shift": -0.37006440760200054,
-  "conserved_site_shift": 0.49104251641653024,
+  "net_charge_shift": -0.3700644076020007,
+  "conserved_site_shift": 0.49104251641653035,
   "indel_burden": -1.2711158046376725,
-  "interface_dnds_ratio": 0.8185926401951323
+  "interface_dnds_ratio": 0.8185926401951322
  },
- "intercept": 0.33882289901193463
+ "intercept": 0.3388228990119345
 }

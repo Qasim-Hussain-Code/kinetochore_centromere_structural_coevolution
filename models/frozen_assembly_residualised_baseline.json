@@ -17,28 +17,28 @@
   "Jamesozyma spencerorum"
  ],
  "scaler_mean": {
-  "phylo_distance": 0.5310513859,
-  "genome_wide_dnds": 0.06821198596397944,
+  "phylo_distance": 0.29540548129999994,
+  "genome_wide_dnds": 0.06869890186124133,
   "protein_length": 558.9214285714286,
   "genomic_gc": 33.142857142857146
  },
  "scaler_sd": {
-  "phylo_distance": 0.028050930111103035,
-  "genome_wide_dnds": 0.003855423390276257,
+  "phylo_distance": 0.014230064993661619,
+  "genome_wide_dnds": 0.004101736412038392,
   "protein_length": 12.466637109354192,
   "genomic_gc": 3.952524380644835
  },
  "fill_values": {
-  "phylo_distance": 0.5310513859,
-  "genome_wide_dnds": 0.06821198596397944,
+  "phylo_distance": 0.29540548129999994,
+  "genome_wide_dnds": 0.06869890186124133,
   "protein_length": 558.9214285714286,
   "genomic_gc": 33.142857142857146
  },
  "coefficients": {
-  "phylo_distance": 0.8131342213650603,
-  "genome_wide_dnds": 0.4209619563772911,
-  "protein_length": -0.9485715690527685,
-  "genomic_gc": 0.2146514025850421
+  "phylo_distance": -0.13288338973975122,
+  "genome_wide_dnds": 0.8410614440331068,
+  "protein_length": -1.0013665296738679,
+  "genomic_gc": 0.2382751654636663
  },
- "intercept": -0.768623713380389
+ "intercept": -1.2083994737147552
 }

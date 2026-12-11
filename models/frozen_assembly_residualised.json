@@ -18,32 +18,32 @@
   "Jamesozyma spencerorum"
  ],
  "scaler_mean": {
-  "radical_frac": -0.005719199129379108,
-  "net_charge_shift": 0.04742086772532257,
-  "conserved_site_shift": -0.005240448994863757,
-  "indel_burden": -0.008299543364034085,
-  "interface_dnds_ratio": 0.09790497752269069
+  "radical_frac": -0.005725391260310069,
+  "net_charge_shift": 0.04217074451542102,
+  "conserved_site_shift": -0.005373623131203843,
+  "indel_burden": -0.008813259472280566,
+  "interface_dnds_ratio": 0.09990827472885844
  },
  "scaler_sd": {
-  "radical_frac": 0.01148171196528119,
-  "net_charge_shift": 0.25934638014883865,
-  "conserved_site_shift": 0.022763388482274546,
-  "indel_burden": 0.01906178232492906,
-  "interface_dnds_ratio": 0.26284932784717807
+  "radical_frac": 0.011406771048465852,
+  "net_charge_shift": 0.2624095280920111,
+  "conserved_site_shift": 0.022368824930158324,
+  "indel_burden": 0.019292672576483667,
+  "interface_dnds_ratio": 0.2627403549699036
  },
  "fill_values": {
-  "radical_frac": -0.005719199129379108,
-  "net_charge_shift": 0.04742086772532257,
-  "conserved_site_shift": -0.005240448994863757,
-  "indel_burden": -0.008299543364034085,
-  "interface_dnds_ratio": 0.09790497752269069
+  "radical_frac": -0.005725391260310069,
+  "net_charge_shift": 0.04217074451542102,
+  "conserved_site_shift": -0.005373623131203843,
+  "indel_burden": -0.008813259472280566,
+  "interface_dnds_ratio": 0.09990827472885844
  },
  "coefficients": {
-  "radical_frac": -0.6715306962006863,
-  "net_charge_shift": -0.18300571162816234,
-  "conserved_site_shift": -0.4248060657404833,
-  "indel_burden": -0.5743339142410385,
-  "interface_dnds_ratio": 0.7325137274260728
+  "radical_frac": -0.9465297884625179,
+  "net_charge_shift": 0.11815758298448084,
+  "conserved_site_shift": -0.1268081092387226,
+  "indel_burden": -0.660202733155167,
+  "interface_dnds_ratio": -0.15439161517349598
  },
- "intercept": -0.6821498063307049
+ "intercept": -0.755817728018168
 }

@@ -1,23 +1,23 @@
 gene	branch	corrected_p_ours	corrected_p_paper	significant_ours	significant_paper
 CBF1	Jamesozyma gamospora	1.0	1.0	False	False
-CBF1	Jamesozyma hellenica	0.1670376957756896	0.5580478507884874	False	False
+CBF1	Jamesozyma hellenica	0.1667949887410352	0.5580478507884874	False	False
 CBF1	Jamesozyma jinghongensis	1.0	1.0	False	False
 CBF1	Jamesozyma lodderae	1.0	0.9734551062475512	False	False
 CBF1	Jamesozyma piceae	1.0	1.0	False	False
 CBF1	Jamesozyma rosinii	1.0	1.0	False	False
-CBF1	Jamesozyma spencerorum	0.004018325507169407	1.444817433526868e-06	True	True
-CBF1	Jamesozyma gamospora, Jamesozyma hellenica	0.009394381790786	0.1185352071143084	True	False
-CBF1	Jamesozyma jinghongensis, Jamesozyma spencerorum	0.02994384410931616	0.03100844863095142	True	True
+CBF1	Jamesozyma spencerorum	0.003177698518697647	1.444817433526868e-06	True	True
+CBF1	Jamesozyma gamospora, Jamesozyma hellenica	2.56230092698928e-10	0.1185352071143084	True	False
+CBF1	Jamesozyma jinghongensis, Jamesozyma spencerorum	0.0298281465062406	0.03100844863095142	True	True
 CBF1	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False
 CBF1	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False
-NDC10	Jamesozyma gamospora	0.0005700392400152521	0.1246848584236621	True	False
-NDC10	Jamesozyma hellenica	0.001058279823766828	0.008849182249256127	True	True
+NDC10	Jamesozyma gamospora	0.0005047655743740664	0.1246848584236621	True	False
+NDC10	Jamesozyma hellenica	0.0006305418089375125	0.008849182249256127	True	True
 NDC10	Jamesozyma jinghongensis	1.0	1.0	False	False
-NDC10	Jamesozyma lodderae	0.4447595466872247	1.0	False	False
+NDC10	Jamesozyma lodderae	0.4460004776946871	1.0	False	False
 NDC10	Jamesozyma piceae	1.0	1.0	False	False
 NDC10	Jamesozyma rosinii	1.0	1.0	False	False
 NDC10	Jamesozyma spencerorum	1.0	1.0	False	False
-NDC10	Jamesozyma gamospora, Jamesozyma hellenica	0.01579686682033787	0.1822511018905817	True	False
+NDC10	Jamesozyma gamospora, Jamesozyma hellenica	0.003393142763328305	0.1822511018905817	True	False
 NDC10	Jamesozyma jinghongensis, Jamesozyma spencerorum	1.0	1.0	False	False
 NDC10	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False
 NDC10	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False

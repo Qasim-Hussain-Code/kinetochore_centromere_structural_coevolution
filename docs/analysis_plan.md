@@ -867,8 +867,8 @@ There are two kinds. Yueomyces Cep3 is 402 to 439 residues against 608 in S. cer
 too far from it for tblastn: their Y. sinensis Cep3 matches contig JAKTVU010000053.1 of the
 assembly searched here at 100 per cent identity over 439 residues, and none of the five best
 hits of the S. cerevisiae query lies on that contig, even at an e-value of 10. Their L. cidri
-Cep3 is not in the L. cidri assembly listed in Supplementary Data 5, GCA_030569995.1, at all,
-so it comes from another assembly. Cbf1 of the three Torulaspora species and of Y. sp. yHKB289
+Cep3, 605 residues, finds no match at all in the L. cidri assembly listed in Supplementary
+Data 5, GCA_030569995.1 (tblastn, e-value 1e-5), so it comes from another assembly. Cbf1 of the three Torulaspora species and of Y. sp. yHKB289
 was found by tblastn and then failed the reciprocal check, for a reason that lies in blastp.
 These Cbf1 sequences carry long acidic, low complexity stretches, and the composition based
 score adjustment blastp makes by default removes the S. cerevisiae Cbf1 hit altogether, so
@@ -942,6 +942,9 @@ the run with a message.
 
 #### More statements in this plan that were wrong
 
+- The opening of section 13 says no amendment was made in response to a model result and all
+  were made before the control suite was run. That holds for amendments 1 to 9. Amendments 10
+  to 14 were written with the results known, and each says so.
 - Section 5 says 8OW0 and 8OVW are complexes on centromeric CEN3 DNA. Dendooven et al. (2023)
   built them, and 8OW1, on C0N3, "a near-native centromere sequence ... with stabilizing W601
   DNA substituted for CDEII", and 6QLD on "non-native Widom 601 DNA (W601)". The DNA of 6UPH is
@@ -963,13 +966,14 @@ the run with a message.
   root is 51.41 bp.
 - Amendment 13 counts 3 of the 166 listed assemblies as not on NCBI. Two are not NCBI
   accessions, and the third, M. bulderi, is an accession with no NCBI record.
-- Amendments 12 and 13 report Eremothecium as not one clade in either tree. Ashbya aceri sits
-  inside it, and Ashbya is a synonym of Eremothecium, so the split is in the names only.
+- Amendment 13 reports Eremothecium as not one clade in either tree. Ashbya aceri sits inside
+  it, and Ashbya is treated as a synonym of Eremothecium, so the split is in the names only.
 - Amendment 11 counted the significant branches of the paper and amendment 13 matched three of
   them. All eight P values printed in Fig. 4d of the paper are in the files the authors
   deposited, and step 07 lists them in `results/paper_absrel_significant.tsv`: Cbf1 twice,
-  Ndc10, Nkp1, Scm3, Skp1, Chl4 (CENP-N) and Cnn1 (CENP-T). The Ndc10 branch of J. gamospora
-  here, at 0.00057, has the same value as their Scm3 branch by chance.
+  Ndc10, Nkp1, Scm3, Skp1, Chl4 (CENP-N) and Cnn1 (CENP-T). In the run of amendment 13 the
+  Ndc10 branch of J. gamospora came out at 0.00057, the value of their Scm3 branch, by chance.
+  In the clean run below it is 0.00050.
 
 #### Departures from the plan that stay, in addition to those of amendment 13
 
@@ -1009,9 +1013,17 @@ the run with a message.
 
 #### The results after this amendment
 
-The tables in `results/` come from steps 03 to 09 run again on the data of the clean run of
-amendment 13, with the fixes above. The search, the alignments, the tree topology and the
-selection tests are those of that run.
+The fixes were first run as steps 03 to 09 on the data of the clean run of amendment 13. The
+repository was then cloned afresh at commit a1af9a2 and run from start to finish with
+`--jobs 6 --threads 8`. It took 1 h 23 min on our laptop, 54 min of it the species tree, and
+used at most 1.2 GB of memory. The fresh run gave back every committed file byte for byte, the
+tree, the labels, the features, the controls, the secondary analyses, the figures and the
+bundles among them, except the step times and the aBSREL results. aBSREL fits its models from
+random starting points and gives slightly different P values on every run. The same six
+branches are significant in both runs. Cbf1 of J. spencerorum moved from 0.0040 to 0.0032, and
+the Cbf1 branch above J. gamospora and J. hellenica from 0.0094 to 2.6e-10, a branch amendment
+11 had already seen at 1.0e-11. The tables in `results/` now hold the aBSREL results of the
+fresh run, so every number in them comes from that one run.
 
 | | amendment 13 | now |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# collects everything the benchmark starts from, which took 35 s on our home connection
+# collects everything the benchmark starts from, which took 67 s on our home connection
 # four kinds of input come down here
 #   the centromere tables published with Helsen et al. 2026
 #   the assembly records of every species from NCBI, including the quality numbers

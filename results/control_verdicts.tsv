@@ -1,7 +1,7 @@
 control	passed	detail
-transfer AUROC interval clears chance	False	AUROC 0.634, interval 0.497 to 0.769
-beats the sister clade permutation null	False	p = 0.1339
-beats 1000 random surface patches	False	AUROC 0.590 against 95th percentile 0.738
-canonical H3 stays inside the random patch null	True	H3 AUROC 0.490 against 95th percentile 0.738
-adds value over the plain baseline	False	delta AUROC -0.009, lower bound -0.142, delta MCC lower bound -0.178
-no feature tracks assembly quality more than the label	False	4 features flagged
+transfer AUROC interval clears chance	False	AUROC 0.548, interval 0.402 to 0.698
+beats the sister clade permutation null	False	p = 0.4126
+beats 1000 random surface patches	False	AUROC 0.648 against 95th percentile 0.749
+canonical H3 stays inside the random patch null	True	H3 AUROC 0.500 against 95th percentile 0.749
+adds value over the plain baseline	False	delta AUROC -0.080, lower bound -0.211, delta MCC lower bound -0.289
+no feature tracks assembly quality more than the label	False	3 features flagged

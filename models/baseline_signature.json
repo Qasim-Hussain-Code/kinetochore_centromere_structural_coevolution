@@ -24,12 +24,16 @@
   "genomic_gc": 33.142857142857146
  },
  "coefficients": {
-  "phylo_distance": -0.13288338973975122,
-  "genome_wide_dnds": 0.8410614440331068,
-  "protein_length": -1.0013665296738679,
-  "genomic_gc": 0.2382751654636663
+  "phylo_distance": 0.2828967012379245,
+  "genome_wide_dnds": 0.20738916081306286,
+  "protein_length": -1.284592469322425,
+  "genomic_gc": 0.24417410940470358
  },
- "intercept": -1.2083994737147552,
- "note": "fitted on the same discovery clade as the structural model",
- "threshold": 0.8182845031295024
+ "intercept": -0.5570818593851707,
+ "training_positives": [
+  "Jamesozyma jinghongensis",
+  "Jamesozyma spencerorum"
+ ],
+ "note": "fitted on the same discovery clade and the same labels as the structural model",
+ "threshold": 0.7099543900341373
 }

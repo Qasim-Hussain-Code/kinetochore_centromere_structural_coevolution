@@ -41,6 +41,9 @@ from lib_kcsc import (
     log_resources,
     mcc,
     path,
+    read_tree_newick,
+    rotated_tip_order,
+    tip_names,
 )
 
 FEATURES = ["radical_frac", "net_charge_shift", "conserved_site_shift",
@@ -99,6 +102,32 @@ def fit_freeze_score(data, discovery, label_col, features, tag):
     return out, frozen
 
 
+def sister_clade_p(y, score, species, n=1000):
+    # the null control 2 uses: every inner node of the rooted tree puts its two sides in a
+    # random order and the labels go back onto the tips in their old order, so a run of
+    # positive sister species stays a run and only lands on another clade
+    rng = np.random.default_rng(RANDOM_SEED)
+    tree = read_tree_newick(path("results", "species_tree.treefile"))
+    tip = [sp.replace(" ", "_") for sp in species]
+    on_tree = set(tip_names(tree)) & set(tip)
+    order = [t for t in tip_names(tree) if t in on_tree]
+    label_of = dict(zip(tip, y))
+    in_order = [label_of[t] for t in order]
+    where = {t: i for i, t in enumerate(tip)}
+    observed = auroc(y, score)
+    null = []
+    for _ in range(n):
+        yy = y.copy()
+        spun = [t for t in rotated_tip_order(tree, rng) if t in on_tree]
+        for t, lab in zip(spun, in_order):
+            yy[where[t]] = lab
+        a = auroc(yy, score)
+        if a == a:
+            null.append(a)
+    null = np.asarray(null)
+    return (1.0 + float((null >= observed).sum())) / (1.0 + len(null))
+
+
 def permutation_within_genus(y, score, genus, n=1000):
     rng = np.random.default_rng(RANDOM_SEED)
     observed = auroc(y, score)
@@ -129,6 +158,7 @@ def report(tag, kind, question, scored, label_col, rows, baseline=None):
     ci = bootstrap_ci(y, s, c)
     lo, hi = ci.get("auroc", (np.nan, np.nan))
     obs, null_mean, p = permutation_within_genus(y, s, held["genus"].values)
+    p_sister = sister_clade_p(y, s, held["species"].values)
 
     delta = np.nan
     delta_lo = np.nan
@@ -154,12 +184,14 @@ def report(tag, kind, question, scored, label_col, rows, baseline=None):
         "held_out_species": len(held), "held_out_positive": int(y.sum()),
         "auroc": a, "auroc_lo": lo, "auroc_hi": hi, "mcc": mcc(y, c),
         "within_genus_null_mean": null_mean, "within_genus_p": p,
+        "sister_clade_p": p_sister,
         "delta_auroc_against_baseline": delta, "delta_auroc_lo": delta_lo,
         "clears_chance": bool(lo > 0.5) if lo == lo else False,
-        "beats_permutation_null": bool(p < 0.05),
+        # judged on the sister clade null, as control 2 is
+        "beats_permutation_null": bool(p_sister < 0.05),
     })
-    print("  %-26s AUROC %.3f [%.3f, %.3f]  within genus null %.3f, p = %.3f%s"
-          % (tag, a, lo, hi, null_mean, p,
+    print("  %-26s AUROC %.3f [%.3f, %.3f]  sister clade p = %.3f, within genus p = %.3f%s"
+          % (tag, a, lo, hi, p_sister, p,
              "  delta vs baseline %+.3f" % delta if delta == delta else ""))
 
 
@@ -296,22 +328,26 @@ def analysis_c(data, rows):
 ################## D, the same scores against labels worked out other ways ##################
 def analysis_d(rows):
     # a species is labelled against an ancestral CDEII length, and step 03 works that
-    # length out three ways. Jamesozyma has the same two positives under all three, so the
-    # frozen model stays the one model and only the labels of the held out species move
+    # length out four ways. the frozen model stays the one model and only the labels move
     print("")
     print("################## D, the frozen scores against labels worked out other ways ##################")
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
     labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
-    alt = ["transition_state_whole_tree", "transition_state_genus_median"]
+    alt = ["transition_state_whole_tree", "transition_state_genus_median",
+           "transition_state_genus_root_without_self"]
     if not set(alt) <= set(labels.columns):
         print("  results/labels.tsv has no alternative labels yet, run step 03 again")
         return
     d = scores[["species", "genus", "frozen_score", "frozen_call", "split"]].merge(
         labels[["species", "transition_state"] + alt], on="species", how="left")
     d = d.rename(columns={"frozen_score": "score", "frozen_call": "call"})
+    # the species step 03 could not score, because a protein is missing, stay out here too
+    d = d[d["split"] != "missing_protein"]
     d["in_discovery"] = d["split"] == "discovery"
     sets = [("transition_state", "D genus root",
              "the main label, ancestral length at each genus root"),
+            ("transition_state_genus_root_without_self", "D genus root, species left out",
+             "the genus root worked out without the species being labelled"),
             ("transition_state_whole_tree", "D whole tree",
              "ancestral length from the whole tree, the species left out"),
             ("transition_state_genus_median", "D genus median",
@@ -338,7 +374,7 @@ def lachancea_check(rows):
     print("")
     print("################## how much rides on a single genus ##################")
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
-    held = scores[scores["split"] != "discovery"]
+    held = scores[scores["split"] == "held_out_budding_yeast"]
     y = held["transition_state"].values
     s = held["frozen_score"].values
     full = auroc(y, s)
@@ -360,6 +396,27 @@ def lachancea_check(rows):
                  "delta_auroc_against_baseline": np.nan, "delta_auroc_lo": np.nan,
                  "clears_chance": False, "beats_permutation_null": False})
 
+    # the species that are alone in their genus are labelled against the whole tree, which
+    # can put a species level with its sister clade, Hagleromyces at 133 bp among genera
+    # near 133 bp, against an estimate of about 109 bp. how much do they carry
+    labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
+    alone = set(labels.loc[labels["only_species_in_genus"], "species"])
+    rest = held[~held["species"].isin(alone)]
+    gone = held[held["species"].isin(alone)]
+    a_rest = auroc(rest["transition_state"].values, rest["frozen_score"].values)
+    print("  the %d held out species alone in their genus, %d of them positive, are labelled"
+          % (len(gone), int(gone["transition_state"].sum())))
+    print("  against the whole tree. without them the AUROC is %.3f" % a_rest)
+    rows.append({"analysis": "one species genera check", "kind": "diagnostic",
+                 "question": "how much of the result is the species alone in their genus",
+                 "discovery_species": np.nan, "discovery_positive": np.nan,
+                 "held_out_species": len(rest),
+                 "held_out_positive": int(rest["transition_state"].sum()),
+                 "auroc": a_rest, "auroc_lo": np.nan, "auroc_hi": np.nan,
+                 "mcc": np.nan, "within_genus_null_mean": np.nan, "within_genus_p": np.nan,
+                 "delta_auroc_against_baseline": np.nan, "delta_auroc_lo": np.nan,
+                 "clears_chance": False, "beats_permutation_null": False})
+
 
 def main():
     ap = argparse.ArgumentParser(description="the four further analyses")
@@ -375,6 +432,12 @@ def main():
         raise SystemExit("run step 04 first, results/baseline_features.tsv is not there")
     base = pd.read_csv(base_file, sep="\t")
     data = data.merge(base[["species"] + BASELINE_FEATURES], on="species", how="left")
+    # a species without one of the interface proteins is left out, as in steps 03 and 04,
+    # so no feature is pooled over the proteins that happen to be left
+    scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
+    lacking = set(scores.loc[scores["split"] == "missing_protein", "species"])
+    data = data[~data["species"].isin(lacking)].reset_index(drop=True)
+    print("  %d species without one of the interface proteins are left out" % len(lacking))
     rows = []
     if args.only in (None, "A"):
         analysis_a(data, rows)

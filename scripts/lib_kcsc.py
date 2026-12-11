@@ -357,6 +357,10 @@ RANDOM_SEED = 20261206
 def auroc(y, s):
     y = np.asarray(y)
     s = np.asarray(s, dtype=float)
+    # a species with no score, such as one without an H3 orthologue, is left out
+    # argsort puts nan last, so it used to count as the highest score of all
+    keep = ~np.isnan(s)
+    y, s = y[keep], s[keep]
     pos, neg = s[y == 1], s[y == 0]
     if len(pos) == 0 or len(neg) == 0:
         return np.nan
@@ -377,6 +381,8 @@ def auroc(y, s):
 def pr_auc(y, s):
     y = np.asarray(y)
     s = np.asarray(s, dtype=float)
+    keep = ~np.isnan(s)
+    y, s = y[keep], s[keep]
     if y.sum() == 0:
         return np.nan
     order = np.argsort(-s, kind="mergesort")
@@ -710,6 +716,26 @@ def ancestral_lengths(tree, medians):
     return whole, genus_root
 
 
+def genus_root_without_self(tree, medians):
+    # the same genus root state, worked out once for every species with that species left
+    # out, so a reader can see which labels hang on the species' own length
+    # medians maps a tip name to the species' median CDEII length, in bp
+    # a genus of one has nothing left once its species is taken out and gets no number
+    logs = {k: math.log(v) for k, v in medians.items()}
+    by_genus = {}
+    for k, v in logs.items():
+        by_genus.setdefault(k.split("_")[0], {})[k] = v
+    out = {}
+    for tips in by_genus.values():
+        if len(tips) < 2:
+            continue
+        for k in tips:
+            est = clade_root_state(tree, {o: v for o, v in tips.items() if o != k})
+            if est is not None:
+                out[k] = math.exp(est)
+    return out
+
+
 def root_newick(tree_in, tree_out, is_outgroup):
     # roots a tree on the common ancestor of the tips is_outgroup picks out
     # iqtree hangs its trees from the first species in the file, which is not a root
@@ -728,7 +754,12 @@ def root_newick(tree_in, tree_out, is_outgroup):
     out = [t for t in tree.taxon_namespace if is_outgroup(t.label)]
     ingroup = [t for t in tree.taxon_namespace if not is_outgroup(t.label)]
     # hang the tree from an ingroup tip first, so the outgroup cannot straddle the start
-    tree.reroot_at_edge(tree.find_node_with_taxon_label(ingroup[0].label).edge,
+    # the tip's branch is split in two halves, which join up again once the real root is
+    # in place. without the two lengths dendropy left that branch with no length at all,
+    # and A. bovina, the first species in the file, sat on a branch of zero
+    first = tree.find_node_with_taxon_label(ingroup[0].label).edge
+    half_first = (first.length or 0.0) / 2
+    tree.reroot_at_edge(first, length1=half_first, length2=half_first,
                         update_bipartitions=True)
     mrca = tree.mrca(taxa=out)
     one_clade = len(mrca.leaf_nodes()) == len(out)

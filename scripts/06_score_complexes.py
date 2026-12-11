@@ -139,10 +139,14 @@ def main():
         log_resources("06_score_complexes", started, "no predictions present")
         return
 
+    # AlphaFold 3 names its output folder after the job name in lower case, so the folders
+    # are matched without regard to case
+    folders = {f.lower(): os.path.join(pred_root, f) for f in os.listdir(pred_root)
+               if os.path.isdir(os.path.join(pred_root, f))}
     rows = []
     for r in bundles.itertuples():
-        folder = os.path.join(pred_root, r.bundle)
-        if not os.path.isdir(folder):
+        folder = folders.get(r.bundle.lower())
+        if folder is None:
             continue
         got = read_af3(folder)
         source = "alphafold3"

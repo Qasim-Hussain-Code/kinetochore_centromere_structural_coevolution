@@ -70,9 +70,10 @@ STRUCTURES = ["6QLD", "8OW0", "8OVW", "8OW1", "6GYS", "6UPH", "7K78", "7K7G"]
 NCBI_DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/%s/dataset_report"
 
 ################## what Helsen et al. deposited on figshare ##################
-# their species tree from 1,270 protein markers and their aBSREL results for the genus
-# Jamesozyma, collection doi 10.6084/m9.figshare.c.7630151
-# step 07 sets our tree and our selection tests against these, nothing else reads them
+# their species tree from 1,270 protein markers, their aBSREL results for the genus
+# Jamesozyma and their protein sequences, collection doi 10.6084/m9.figshare.c.7630151
+# step 07 sets our tree, our orthologues and our selection tests against these, nothing
+# else reads them
 # CBF3A is Ndc10, CBF3B is Cep3, CENPA is Cse4 and CENPC is Mif2 in their file names
 FIGSHARE = {
     "paper_species_tree.contree": "https://ndownloader.figshare.com/files/51725921",
@@ -81,6 +82,30 @@ FIGSHARE = {
     "paper_absrel_CEP3.json": "https://ndownloader.figshare.com/files/58587586",
     "paper_absrel_CSE4.json": "https://ndownloader.figshare.com/files/58587592",
     "paper_absrel_MIF2.json": "https://ndownloader.figshare.com/files/58587595",
+    # the five proteins as they found them in each genome
+    "paper_proteins_CBF1.fasta": "https://ndownloader.figshare.com/files/51725861",
+    "paper_proteins_NDC10.fasta": "https://ndownloader.figshare.com/files/51725864",
+    "paper_proteins_CEP3.fasta": "https://ndownloader.figshare.com/files/51725867",
+    "paper_proteins_CSE4.fasta": "https://ndownloader.figshare.com/files/51725873",
+    "paper_proteins_MIF2.fasta": "https://ndownloader.figshare.com/files/51725876",
+    # their aBSREL runs on the other 15 inner kinetochore proteins, under their own names
+    # CBF3C is Ctf13, CENPH Mcm16, CENPI Ctf3, CENPK Mcm22, CENPL Iml3, CENPN Chl4,
+    # CENPP Ctf19, CENPQ Okp1, CENPT Cnn1, CENPU Ame1 and CENPW Wip1
+    "paper_absrel_other_CBF3C.json": "https://ndownloader.figshare.com/files/58587589",
+    "paper_absrel_other_CENPH.json": "https://ndownloader.figshare.com/files/58587598",
+    "paper_absrel_other_CENPI.json": "https://ndownloader.figshare.com/files/58587601",
+    "paper_absrel_other_CENPK.json": "https://ndownloader.figshare.com/files/58587604",
+    "paper_absrel_other_CENPL.json": "https://ndownloader.figshare.com/files/58587607",
+    "paper_absrel_other_CENPN.json": "https://ndownloader.figshare.com/files/58587610",
+    "paper_absrel_other_CENPP.json": "https://ndownloader.figshare.com/files/58587613",
+    "paper_absrel_other_CENPQ.json": "https://ndownloader.figshare.com/files/58587616",
+    "paper_absrel_other_CENPT.json": "https://ndownloader.figshare.com/files/58587619",
+    "paper_absrel_other_CENPU.json": "https://ndownloader.figshare.com/files/58587622",
+    "paper_absrel_other_CENPW.json": "https://ndownloader.figshare.com/files/58587625",
+    "paper_absrel_other_NKP1.json": "https://ndownloader.figshare.com/files/58587628",
+    "paper_absrel_other_NKP2.json": "https://ndownloader.figshare.com/files/58587631",
+    "paper_absrel_other_SCM3.json": "https://ndownloader.figshare.com/files/58587634",
+    "paper_absrel_other_SKP1.json": "https://ndownloader.figshare.com/files/58587637",
 }
 
 

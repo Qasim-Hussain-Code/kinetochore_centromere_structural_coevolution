@@ -1,0 +1,666 @@
+gene	species	found_here	found_there	copies_there	fragment_there	length_here	length_there	identity	coverage_of_theirs
+CBF1	Arxiozyma bovina	True	True	1	False	361.0	361.0	1.0	1.0
+CBF1	Arxiozyma heterogenica	True	True	1	False	366.0	366.0	1.0	1.0
+CBF1	Arxiozyma pintolopesii	True	True	1	False	368.0	368.0	1.0	1.0
+CBF1	Arxiozyma sp. VP_05	True	True	1	False	368.0	368.0	1.0	1.0
+CBF1	Arxiozyma sp. Y4206	True	True	1	False	368.0	368.0	1.0	1.0
+CBF1	Arxiozyma telluris	True	True	1	False	365.0	365.0	1.0	1.0
+CBF1	Ashbya aceri	True	True	1	False	273.0	273.0	1.0	1.0
+CBF1	Cylindricascospora bacillispora	True	True	1	False	343.0	343.0	1.0	1.0
+CBF1	Eremothecium coryli	True	True	1	False	265.0	265.0	1.0	1.0
+CBF1	Eremothecium cymbalariae	True	True	1	False	270.0	270.0	1.0	1.0
+CBF1	Eremothecium gossypii	True	True	1	False	272.0	272.0	1.0	1.0
+CBF1	Eremothecium sinecaudum	True	True	1	False	264.0	264.0	1.0	1.0
+CBF1	Grigorovia humatica	True	True	1	False	425.0	425.0	1.0	1.0
+CBF1	Grigorovia transvaalensis	True	True	1	False	418.0	418.0	1.0	1.0
+CBF1	Grigorovia yakushimaensis	True	True	1	False	427.0	427.0	1.0	1.0
+CBF1	Hagleromyces aurorensis	True	True	1	False	250.0	250.0	1.0	1.0
+CBF1	Henningerozyma blattae	True	True	1	False	441.0	441.0	1.0	1.0
+CBF1	Huiozyma naganishii	True	True	1	False	330.0	330.0	1.0	1.0
+CBF1	Huiozyma sinensis	True	True	1	False	325.0	325.0	1.0	1.0
+CBF1	Jamesozyma gamospora	True	True	1	False	324.0	324.0	1.0	1.0
+CBF1	Jamesozyma hellenica	True	True	1	False	357.0	357.0	1.0	1.0
+CBF1	Jamesozyma jinghongensis	True	True	1	False	247.0	247.0	1.0	1.0
+CBF1	Jamesozyma lodderae	True	True	1	False	348.0	348.0	1.0	1.0
+CBF1	Jamesozyma piceae	True	True	1	False	374.0	374.0	1.0	1.0
+CBF1	Jamesozyma rosinii	True	True	1	False	374.0	374.0	1.0	1.0
+CBF1	Jamesozyma spencerorum	True	True	1	False	253.0	253.0	1.0	1.0
+CBF1	Kazachstania africana	True	True	1	False	295.0	295.0	1.0	1.0
+CBF1	Kazachstania bromeliacearum	True	True	1	False	303.0	303.0	1.0	1.0
+CBF1	Kazachstania kunashirensis	True	True	1	False	328.0	328.0	1.0	1.0
+CBF1	Kazachstania martiniae	True	True	1	False	345.0	345.0	1.0	1.0
+CBF1	Kazachstania psychrophila	True	True	1	False	335.0	335.0	1.0	1.0
+CBF1	Kazachstania taianensis	True	True	1	False	339.0	339.0	1.0	1.0
+CBF1	Kazachstania viticola	True	True	1	False	338.0	338.0	1.0	1.0
+CBF1	Kluyveromyces aestuarii	True	True	1	False	313.0	313.0	1.0	1.0
+CBF1	Kluyveromyces dobzhanskii	True	True	1	False	376.0	376.0	1.0	1.0
+CBF1	Kluyveromyces lactis	True	True	1	False	359.0	359.0	1.0	1.0
+CBF1	Kluyveromyces marxianus	True	True	1	False	371.0	371.0	1.0	1.0
+CBF1	Kluyveromyces nonfermentans	True	True	1	False	329.0	329.0	1.0	1.0
+CBF1	Kluyveromyces siamensis	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Kluyveromyces sp. PCH397	True	True	1	False	371.0	371.0	1.0	1.0
+CBF1	Kluyveromyces sp. yHMH660	True	True	1	False	338.0	338.0	1.0	1.0
+CBF1	Kluyveromyces starmeri	True	True	1	False	329.0	329.0	1.0	1.0
+CBF1	Kluyveromyces wickerhamii	True	True	1	False	289.0	289.0	1.0	1.0
+CBF1	Lachancea cidri	True	True	1	False	247.0	247.0	1.0	1.0
+CBF1	Lachancea dasiensis	True	True	1	False	294.0	294.0	1.0	1.0
+CBF1	Lachancea fantastica	True	True	1	False	333.0	333.0	1.0	1.0
+CBF1	Lachancea fermentati	True	True	1	False	253.0	253.0	1.0	1.0
+CBF1	Lachancea kluyveri	True	True	1	False	236.0	236.0	1.0	1.0
+CBF1	Lachancea lanzarotensis	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Lachancea meyersii	True	True	1	False	324.0	324.0	1.0	1.0
+CBF1	Lachancea mirantina	True	True	1	False	277.0	277.0	1.0	1.0
+CBF1	Lachancea nothofagi	True	True	1	False	287.0	287.0	1.0	1.0
+CBF1	Lachancea quebecensis	True	True	1	False	263.0	263.0	1.0	1.0
+CBF1	Lachancea sp. yHQL494	True	True	1	False	290.0	290.0	1.0	1.0
+CBF1	Lachancea thermotolerans	True	True	1	False	262.0	262.0	1.0	1.0
+CBF1	Lachancea waltii	True	True	1	False	264.0	264.0	1.0	1.0
+CBF1	Maudiozyma barnettii	True	True	1	False	349.0	349.0	1.0	1.0
+CBF1	Maudiozyma bulderi	False	True	1	False		400.0		
+CBF1	Maudiozyma exigua	True	True	1	False	371.0	371.0	1.0	1.0
+CBF1	Maudiozyma humilis	True	True	1	False	337.0	337.0	1.0	1.0
+CBF1	Maudiozyma pseudohumilis	True	True	1	False	342.0	342.0	1.0	1.0
+CBF1	Maudiozyma saulgeensis	True	True	1	False	354.0	354.0	1.0	1.0
+CBF1	Maudiozyma serrabonitensis	True	True	1	False	353.0	353.0	1.0	1.0
+CBF1	Maudiozyma turicensis	True	True	1	False	371.0	371.0	1.0	1.0
+CBF1	Monosporozyma aerobia	True	True	1	False	345.0	345.0	1.0	1.0
+CBF1	Monosporozyma aquatica	True	True	1	False	350.0	350.0	1.0	1.0
+CBF1	Monosporozyma servazzii	True	True	1	False	338.0	338.0	1.0	1.0
+CBF1	Monosporozyma siamensis	True	True	1	False	349.0	349.0	1.0	1.0
+CBF1	Monosporozyma solicola	True	True	1	False	350.0	350.0	1.0	1.0
+CBF1	Monosporozyma unispora	True	True	1	False	339.0	339.0	1.0	1.0
+CBF1	Monosporozyma yasuniensis	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Nakaseomyces bracarensis	True	True	1	False	370.0	370.0	1.0	1.0
+CBF1	Nakaseomyces delphensis	True	True	1	False	368.0	368.0	1.0	1.0
+CBF1	Nakaseomyces glabratus	True	True	1	False	443.0	443.0	1.0	1.0
+CBF1	Nakaseomyces kungkrabaensis	True	True	1	False	359.0	359.0	1.0	1.0
+CBF1	Nakaseomyces nivariensis	True	True	1	False	364.0	364.0	1.0	1.0
+CBF1	Nakaseomyces sp. yHDO568	True	True	1	False	395.0	395.0	1.0	1.0
+CBF1	Nakaseomyces uthaithaninus	True	True	1	False	320.0	320.0	1.0	1.0
+CBF1	Oligophagozyma castellii	True	True	1	False	339.0	339.0	1.0	1.0
+CBF1	Saccharomyces arboricola	True	True	1	False	355.0	355.0	1.0	1.0
+CBF1	Saccharomyces cerevisiae	True	True	1	False	351.0	351.0	1.0	1.0
+CBF1	Saccharomyces eubayanus	True	True	1	False	356.0	356.0	1.0	1.0
+CBF1	Saccharomyces jurei	True	True	1	False	350.0	350.0	1.0	1.0
+CBF1	Saccharomyces kudriavzevii	True	True	1	False	354.0	354.0	1.0	1.0
+CBF1	Saccharomyces mikatae	True	True	1	False	350.0	350.0	1.0	1.0
+CBF1	Saccharomyces paradoxus	True	True	1	False	349.0	349.0	1.0	1.0
+CBF1	Saccharomyces uvarum	True	True	1	False	356.0	356.0	1.0	1.0
+CBF1	Sungouiozyma ichnusensis	True	True	1	False	274.0	274.0	1.0	1.0
+CBF1	Sungouiozyma intestinalis	True	True	1	False	253.0	253.0	1.0	1.0
+CBF1	Tetrapisispora arboricola	True	True	1	False	328.0	328.0	1.0	1.0
+CBF1	Tetrapisispora fleetii	True	True	1	False	283.0	283.0	1.0	1.0
+CBF1	Tetrapisispora iriomotensis	True	True	1	False	278.0	278.0	1.0	1.0
+CBF1	Tetrapisispora namnaoensis	True	True	1	False	283.0	283.0	1.0	1.0
+CBF1	Tetrapisispora nanseiensis	True	True	1	False	284.0	284.0	1.0	1.0
+CBF1	Tetrapisispora phaffii	True	True	1	False	290.0	290.0	1.0	1.0
+CBF1	Tetrapisispora pingtungensis	True	True	1	False	283.0	283.0	1.0	1.0
+CBF1	Tetrapisispora taiwanensis	True	True	1	False	286.0	286.0	1.0	1.0
+CBF1	Torulaspora delbrueckii	False	True	1	False		278.0		
+CBF1	Torulaspora franciscae	True	True	1	False	293.0	293.0	1.0	1.0
+CBF1	Torulaspora globosa	True	True	1	False	296.0	296.0	1.0	1.0
+CBF1	Torulaspora indica	True	True	1	False	283.0	283.0	1.0	1.0
+CBF1	Torulaspora maleeae	False	True	1	False		294.0		
+CBF1	Torulaspora microellipsoides	True	True	1	False	310.0	310.0	1.0	1.0
+CBF1	Torulaspora pretoriensis	True	True	1	False	291.0	291.0	1.0	1.0
+CBF1	Torulaspora quercuum	True	True	1	False	306.0	306.0	1.0	1.0
+CBF1	Torulaspora sp. 2017 36-1	True	True	1	False	291.0	291.0	1.0	1.0
+CBF1	Torulaspora sp. 2017 38-3	False	True	1	False		278.0		
+CBF1	Torulaspora sp. yHMJ407	True	True	1	False	305.0	305.0	1.0	1.0
+CBF1	Vanderwaltozyma polyspora	True	True	1	False	314.0	314.0	1.0	1.0
+CBF1	Vanderwaltozyma sp. UFMG-CM-Y7006	True	True	1	False	260.0	260.0	1.0	1.0
+CBF1	Vanderwaltozyma tropicalis	True	True	1	False	245.0	245.0	1.0	1.0
+CBF1	Vanderwaltozyma verrucispora	True	True	1	False	300.0	300.0	1.0	1.0
+CBF1	Vanderwaltozyma yarrowii	True	True	1	False	331.0	331.0	1.0	1.0
+CBF1	Yueomyces silvicola	True	True	1	False	402.0	402.0	1.0	1.0
+CBF1	Yueomyces sinensis	True	True	1	False	338.0	338.0	1.0	1.0
+CBF1	Yueomyces sp. yHKB289	False	True	1	False		399.0		
+CBF1	Zygosaccharomyces bailii	True	True	1	False	273.0	273.0	1.0	1.0
+CBF1	Zygosaccharomyces bisporus	True	True	1	False	283.0	283.0	1.0	1.0
+CBF1	Zygosaccharomyces gambellarensis	True	True	1	False	312.0	312.0	1.0	1.0
+CBF1	Zygosaccharomyces kombuchaensis	True	True	1	False	285.0	285.0	1.0	1.0
+CBF1	Zygosaccharomyces lentus	True	True	1	False	291.0	291.0	1.0	1.0
+CBF1	Zygosaccharomyces mellis	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Zygosaccharomyces parabailii	True	True	2	False	274.0	274.0	1.0	1.0
+CBF1	Zygosaccharomyces pseudobailii	True	True	2	False	273.0	273.0	1.0	1.0
+CBF1	Zygosaccharomyces pseudorouxii	True	True	1	False	320.0	320.0	1.0	1.0
+CBF1	Zygosaccharomyces rouxii	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Zygosaccharomyces sapae	True	True	2	False	317.0	317.0	1.0	1.0
+CBF1	Zygosaccharomyces siamensis	True	True	1	False	317.0	317.0	1.0	1.0
+CBF1	Zygotorulaspora chibaensis	True	True	1	False	279.0	279.0	1.0	1.0
+CBF1	Zygotorulaspora danielsina	True	True	1	False	284.0	284.0	1.0	1.0
+CBF1	Zygotorulaspora florentina	True	True	1	False	280.0	280.0	1.0	1.0
+CBF1	Zygotorulaspora mrakii	True	True	1	False	295.0	295.0	1.0	1.0
+CBF1	Zygotorulaspora sp. yHDO592	True	True	1	False	278.0	278.0	1.0	1.0
+NDC10	Arxiozyma bovina	True	True	1	False	1023.0	1023.0	1.0	1.0
+NDC10	Arxiozyma heterogenica	True	True	1	False	1029.0	1029.0	1.0	1.0
+NDC10	Arxiozyma pintolopesii	True	True	1	False	1029.0	1029.0	1.0	1.0
+NDC10	Arxiozyma sp. VP_05	True	True	1	False	1029.0	1029.0	1.0	1.0
+NDC10	Arxiozyma sp. Y4206	True	True	1	False	1062.0	1062.0	1.0	1.0
+NDC10	Arxiozyma telluris	True	True	1	False	1029.0	1029.0	1.0	1.0
+NDC10	Ashbya aceri	True	True	1	False	732.0	732.0	1.0	1.0
+NDC10	Cylindricascospora bacillispora	True	True	1	False	923.0	923.0	1.0	1.0
+NDC10	Eremothecium coryli	True	True	1	False	747.0	747.0	1.0	1.0
+NDC10	Eremothecium cymbalariae	True	True	1	False	799.0	799.0	1.0	1.0
+NDC10	Eremothecium gossypii	True	True	1	False	728.0	728.0	1.0	1.0
+NDC10	Eremothecium sinecaudum	True	True	1	False	761.0	761.0	1.0	1.0
+NDC10	Grigorovia humatica	True	True	1	False	894.0	894.0	1.0	1.0
+NDC10	Grigorovia transvaalensis	True	True	1	False	893.0	893.0	1.0	1.0
+NDC10	Grigorovia yakushimaensis	True	True	1	False	920.0	920.0	1.0	1.0
+NDC10	Hagleromyces aurorensis	True	True	1	False	886.0	886.0	1.0	1.0
+NDC10	Henningerozyma blattae	True	True	1	False	1105.0	1105.0	1.0	1.0
+NDC10	Huiozyma naganishii	True	True	1	False	854.0	854.0	1.0	1.0
+NDC10	Huiozyma sinensis	True	True	1	False	853.0	853.0	1.0	1.0
+NDC10	Jamesozyma gamospora	True	True	1	False	1059.0	1059.0	1.0	1.0
+NDC10	Jamesozyma hellenica	True	True	1	False	968.0	968.0	1.0	1.0
+NDC10	Jamesozyma jinghongensis	True	True	1	False	982.0	982.0	1.0	1.0
+NDC10	Jamesozyma lodderae	True	True	1	False	883.0	883.0	1.0	1.0
+NDC10	Jamesozyma piceae	True	True	1	False	979.0	979.0	1.0	1.0
+NDC10	Jamesozyma rosinii	True	True	1	False	990.0	990.0	1.0	1.0
+NDC10	Jamesozyma spencerorum	True	True	1	False	1015.0	1015.0	1.0	1.0
+NDC10	Kazachstania africana	True	True	1	False	886.0	886.0	1.0	1.0
+NDC10	Kazachstania bromeliacearum	True	True	1	False	854.0	854.0	1.0	1.0
+NDC10	Kazachstania kunashirensis	True	True	1	False	929.0	929.0	1.0	1.0
+NDC10	Kazachstania martiniae	True	True	1	False	855.0	855.0	1.0	1.0
+NDC10	Kazachstania psychrophila	True	True	1	False	939.0	939.0	1.0	1.0
+NDC10	Kazachstania taianensis	True	True	1	False	914.0	914.0	1.0	1.0
+NDC10	Kazachstania viticola	True	True	1	False	774.0	774.0	1.0	1.0
+NDC10	Kluyveromyces aestuarii	True	True	1	False	712.0	712.0	1.0	1.0
+NDC10	Kluyveromyces dobzhanskii	True	True	1	False	748.0	748.0	1.0	1.0
+NDC10	Kluyveromyces lactis	True	True	1	False	736.0	736.0	1.0	1.0
+NDC10	Kluyveromyces marxianus	True	True	1	False	760.0	760.0	1.0	1.0
+NDC10	Kluyveromyces nonfermentans	True	True	1	False	711.0	711.0	1.0	1.0
+NDC10	Kluyveromyces siamensis	True	True	1	False	711.0	711.0	1.0	1.0
+NDC10	Kluyveromyces sp. PCH397	True	True	1	False	760.0	760.0	1.0	1.0
+NDC10	Kluyveromyces sp. yHMH660	True	True	1	False	719.0	719.0	1.0	1.0
+NDC10	Kluyveromyces starmeri	True	True	1	False	714.0	714.0	1.0	1.0
+NDC10	Kluyveromyces wickerhamii	True	True	1	False	714.0	714.0	1.0	1.0
+NDC10	Lachancea cidri	True	True	1	False	799.0	799.0	1.0	1.0
+NDC10	Lachancea dasiensis	True	True	1	False	813.0	813.0	1.0	1.0
+NDC10	Lachancea fantastica	True	True	1	False	815.0	815.0	1.0	1.0
+NDC10	Lachancea fermentati	True	True	1	False	874.0	874.0	1.0	1.0
+NDC10	Lachancea kluyveri	True	True	1	False	875.0	875.0	1.0	1.0
+NDC10	Lachancea lanzarotensis	True	True	1	False	812.0	812.0	1.0	1.0
+NDC10	Lachancea meyersii	True	True	1	False	805.0	805.0	1.0	1.0
+NDC10	Lachancea mirantina	True	True	1	False	883.0	883.0	1.0	1.0
+NDC10	Lachancea nothofagi	True	True	1	False	811.0	811.0	1.0	1.0
+NDC10	Lachancea quebecensis	True	True	1	False	878.0	878.0	1.0	1.0
+NDC10	Lachancea sp. yHQL494	True	True	1	False	827.0	827.0	1.0	1.0
+NDC10	Lachancea thermotolerans	True	True	1	False	818.0	818.0	1.0	1.0
+NDC10	Lachancea waltii	True	True	1	False	830.0	830.0	1.0	1.0
+NDC10	Maudiozyma barnettii	True	True	1	False	873.0	873.0	1.0	1.0
+NDC10	Maudiozyma bulderi	False	True	1	False		900.0		
+NDC10	Maudiozyma exigua	True	True	1	False	899.0	899.0	1.0	1.0
+NDC10	Maudiozyma humilis	True	True	1	False	864.0	864.0	1.0	1.0
+NDC10	Maudiozyma pseudohumilis	True	True	1	False	905.0	905.0	1.0	1.0
+NDC10	Maudiozyma saulgeensis	True	True	1	False	867.0	867.0	1.0	1.0
+NDC10	Maudiozyma serrabonitensis	True	True	1	False	863.0	863.0	1.0	1.0
+NDC10	Maudiozyma turicensis	True	True	1	False	899.0	899.0	1.0	1.0
+NDC10	Monosporozyma aerobia	True	True	1	False	1005.0	1005.0	1.0	1.0
+NDC10	Monosporozyma aquatica	True	True	1	False	1015.0	1015.0	1.0	1.0
+NDC10	Monosporozyma servazzii	True	True	1	False	997.0	997.0	1.0	1.0
+NDC10	Monosporozyma siamensis	True	True	1	False	1060.0	1060.0	1.0	1.0
+NDC10	Monosporozyma solicola	True	True	1	False	1005.0	1005.0	1.0	1.0
+NDC10	Monosporozyma unispora	True	True	1	False	971.0	971.0	1.0	1.0
+NDC10	Monosporozyma yasuniensis	True	True	1	False	991.0	991.0	1.0	1.0
+NDC10	Nakaseomyces bracarensis	True	True	1	False	897.0	897.0	1.0	1.0
+NDC10	Nakaseomyces delphensis	True	True	1	False	910.0	910.0	1.0	1.0
+NDC10	Nakaseomyces glabratus	True	True	1	False	906.0	906.0	1.0	1.0
+NDC10	Nakaseomyces kungkrabaensis	True	True	1	False	890.0	890.0	1.0	1.0
+NDC10	Nakaseomyces nivariensis	True	True	1	False	890.0	890.0	1.0	1.0
+NDC10	Nakaseomyces sp. yHDO568	True	True	1	False	914.0	914.0	1.0	1.0
+NDC10	Nakaseomyces uthaithaninus	True	True	1	False	882.0	882.0	1.0	1.0
+NDC10	Oligophagozyma castellii	True	True	1	False	947.0	947.0	1.0	1.0
+NDC10	Saccharomyces arboricola	True	True	1	False	934.0	934.0	1.0	1.0
+NDC10	Saccharomyces cerevisiae	True	True	1	False	956.0	956.0	1.0	1.0
+NDC10	Saccharomyces eubayanus	True	True	1	False	933.0	933.0	1.0	1.0
+NDC10	Saccharomyces jurei	True	True	1	False	930.0	930.0	1.0	1.0
+NDC10	Saccharomyces kudriavzevii	True	True	1	False	942.0	942.0	1.0	1.0
+NDC10	Saccharomyces mikatae	True	True	1	False	930.0	930.0	1.0	1.0
+NDC10	Saccharomyces paradoxus	True	True	1	False	943.0	943.0	1.0	1.0
+NDC10	Saccharomyces uvarum	True	True	1	False	937.0	937.0	0.948663101604278	0.9978655282817502
+NDC10	Sungouiozyma ichnusensis	True	True	1	False	863.0	863.0	1.0	1.0
+NDC10	Sungouiozyma intestinalis	True	True	1	False	865.0	865.0	1.0	1.0
+NDC10	Tetrapisispora arboricola	True	True	1	False	913.0	913.0	1.0	1.0
+NDC10	Tetrapisispora fleetii	True	True	1	False	916.0	916.0	1.0	1.0
+NDC10	Tetrapisispora iriomotensis	True	True	1	False	906.0	906.0	1.0	1.0
+NDC10	Tetrapisispora namnaoensis	True	True	1	False	915.0	915.0	1.0	1.0
+NDC10	Tetrapisispora nanseiensis	True	True	1	False	912.0	912.0	1.0	1.0
+NDC10	Tetrapisispora phaffii	True	True	1	False	904.0	904.0	1.0	1.0
+NDC10	Tetrapisispora pingtungensis	True	True	1	False	912.0	912.0	1.0	1.0
+NDC10	Tetrapisispora taiwanensis	True	True	1	False	925.0	925.0	1.0	1.0
+NDC10	Torulaspora delbrueckii	True	True	1	False	822.0	822.0	1.0	1.0
+NDC10	Torulaspora franciscae	True	True	1	False	833.0	833.0	1.0	1.0
+NDC10	Torulaspora globosa	True	True	1	False	823.0	823.0	1.0	1.0
+NDC10	Torulaspora indica	True	True	1	False	811.0	811.0	1.0	1.0
+NDC10	Torulaspora maleeae	True	True	1	False	819.0	823.0	0.7869458128078818	0.9866342648845686
+NDC10	Torulaspora microellipsoides	True	True	1	False	868.0	868.0	1.0	1.0
+NDC10	Torulaspora pretoriensis	True	True	1	False	828.0	828.0	1.0	1.0
+NDC10	Torulaspora quercuum	True	True	1	False	854.0	854.0	1.0	1.0
+NDC10	Torulaspora sp. 2017 36-1	True	True	1	False	828.0	828.0	1.0	1.0
+NDC10	Torulaspora sp. 2017 38-3	True	True	1	False	821.0	821.0	1.0	1.0
+NDC10	Torulaspora sp. yHMJ407	True	True	1	False	818.0	818.0	1.0	1.0
+NDC10	Vanderwaltozyma polyspora	True	True	1	False	914.0	914.0	1.0	1.0
+NDC10	Vanderwaltozyma sp. UFMG-CM-Y7006	True	True	1	False	911.0	911.0	1.0	1.0
+NDC10	Vanderwaltozyma tropicalis	True	True	1	False	907.0	907.0	1.0	1.0
+NDC10	Vanderwaltozyma verrucispora	True	True	1	False	972.0	972.0	1.0	1.0
+NDC10	Vanderwaltozyma yarrowii	True	True	1	False	911.0	911.0	1.0	1.0
+NDC10	Yueomyces silvicola	True	True	1	False	1076.0	1076.0	1.0	1.0
+NDC10	Yueomyces sinensis	True	True	1	False	867.0	867.0	1.0	1.0
+NDC10	Yueomyces sp. yHKB289	True	True	1	False	1062.0	1062.0	1.0	1.0
+NDC10	Zygosaccharomyces bailii	True	True	1	False	788.0	788.0	1.0	1.0
+NDC10	Zygosaccharomyces bisporus	True	True	1	False	812.0	812.0	1.0	1.0
+NDC10	Zygosaccharomyces gambellarensis	True	True	1	False	726.0	726.0	1.0	1.0
+NDC10	Zygosaccharomyces kombuchaensis	True	True	1	False	763.0	763.0	1.0	1.0
+NDC10	Zygosaccharomyces lentus	True	True	1	False	779.0	779.0	1.0	1.0
+NDC10	Zygosaccharomyces mellis	True	True	1	False	719.0	719.0	1.0	1.0
+NDC10	Zygosaccharomyces parabailii	True	True	2	False	789.0	791.0	1.0	1.0
+NDC10	Zygosaccharomyces pseudobailii	True	True	2	False	791.0	791.0	1.0	1.0
+NDC10	Zygosaccharomyces pseudorouxii	True	True	1	False	725.0	725.0	1.0	1.0
+NDC10	Zygosaccharomyces rouxii	True	True	1	False	725.0	725.0	1.0	1.0
+NDC10	Zygosaccharomyces sapae	True	True	2	False	725.0	725.0	1.0	1.0
+NDC10	Zygosaccharomyces siamensis	True	True	1	False	720.0	720.0	1.0	1.0
+NDC10	Zygotorulaspora chibaensis	True	True	1	False	830.0	830.0	1.0	1.0
+NDC10	Zygotorulaspora danielsina	True	True	1	False	838.0	838.0	1.0	1.0
+NDC10	Zygotorulaspora florentina	True	True	1	False	833.0	833.0	1.0	1.0
+NDC10	Zygotorulaspora mrakii	True	True	1	False	867.0	867.0	1.0	1.0
+NDC10	Zygotorulaspora sp. yHDO592	True	True	1	False	821.0	821.0	1.0	1.0
+CEP3	Arxiozyma bovina	True	True	1	True	324.0	324.0	1.0	1.0
+CEP3	Arxiozyma heterogenica	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Arxiozyma pintolopesii	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Arxiozyma sp. VP_05	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Arxiozyma sp. Y4206	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Arxiozyma telluris	True	True	1	False	621.0	621.0	1.0	1.0
+CEP3	Ashbya aceri	True	True	1	False	597.0	597.0	1.0	1.0
+CEP3	Cylindricascospora bacillispora	True	True	1	False	618.0	618.0	1.0	1.0
+CEP3	Eremothecium coryli	True	True	1	False	595.0	595.0	1.0	1.0
+CEP3	Eremothecium cymbalariae	True	True	1	False	598.0	598.0	1.0	1.0
+CEP3	Eremothecium gossypii	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Eremothecium sinecaudum	True	True	1	False	605.0	605.0	1.0	1.0
+CEP3	Grigorovia humatica	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Grigorovia transvaalensis	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Grigorovia yakushimaensis	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Hagleromyces aurorensis	True	True	1	False	599.0	599.0	1.0	1.0
+CEP3	Henningerozyma blattae	True	True	1	False	471.0	471.0	1.0	1.0
+CEP3	Huiozyma naganishii	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Huiozyma sinensis	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Jamesozyma gamospora	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Jamesozyma hellenica	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Jamesozyma jinghongensis	True	True	1	False	618.0	618.0	1.0	1.0
+CEP3	Jamesozyma lodderae	True	True	1	False	622.0	622.0	1.0	1.0
+CEP3	Jamesozyma piceae	True	True	1	False	624.0	624.0	1.0	1.0
+CEP3	Jamesozyma rosinii	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Jamesozyma spencerorum	True	True	1	False	622.0	622.0	1.0	1.0
+CEP3	Kazachstania africana	True	True	1	False	631.0	631.0	1.0	1.0
+CEP3	Kazachstania bromeliacearum	True	True	1	False	625.0	625.0	1.0	1.0
+CEP3	Kazachstania kunashirensis	True	True	1	False	413.0	615.0	0.9849246231155779	0.6471544715447154
+CEP3	Kazachstania martiniae	True	True	1	False	627.0	627.0	1.0	1.0
+CEP3	Kazachstania psychrophila	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Kazachstania taianensis	True	True	1	False	625.0	625.0	1.0	1.0
+CEP3	Kazachstania viticola	True	True	1	False	621.0	621.0	1.0	1.0
+CEP3	Kluyveromyces aestuarii	True	True	1	False	602.0	602.0	1.0	1.0
+CEP3	Kluyveromyces dobzhanskii	True	True	1	False	619.0	619.0	1.0	1.0
+CEP3	Kluyveromyces lactis	True	True	1	False	634.0	634.0	1.0	1.0
+CEP3	Kluyveromyces marxianus	True	True	1	False	616.0	616.0	1.0	1.0
+CEP3	Kluyveromyces nonfermentans	True	True	1	False	601.0	601.0	1.0	1.0
+CEP3	Kluyveromyces siamensis	True	True	1	False	602.0	602.0	1.0	1.0
+CEP3	Kluyveromyces sp. PCH397	True	True	1	False	616.0	616.0	1.0	1.0
+CEP3	Kluyveromyces sp. yHMH660	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Kluyveromyces starmeri	True	True	1	False	619.0	619.0	1.0	1.0
+CEP3	Kluyveromyces wickerhamii	True	True	1	False	606.0	606.0	1.0	1.0
+CEP3	Lachancea cidri	False	True	1	False		605.0		
+CEP3	Lachancea dasiensis	True	True	1	False	610.0	610.0	1.0	1.0
+CEP3	Lachancea fantastica	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Lachancea fermentati	True	True	1	False	602.0	602.0	1.0	1.0
+CEP3	Lachancea kluyveri	True	True	1	False	603.0	603.0	1.0	1.0
+CEP3	Lachancea lanzarotensis	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Lachancea meyersii	True	True	1	False	609.0	609.0	1.0	1.0
+CEP3	Lachancea mirantina	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Lachancea nothofagi	True	True	1	False	604.0	604.0	1.0	1.0
+CEP3	Lachancea quebecensis	True	True	1	False	607.0	607.0	1.0	1.0
+CEP3	Lachancea sp. yHQL494	True	True	1	False	610.0	610.0	1.0	1.0
+CEP3	Lachancea thermotolerans	True	True	1	False	609.0	609.0	1.0	1.0
+CEP3	Lachancea waltii	True	True	1	False	579.0	579.0	1.0	1.0
+CEP3	Maudiozyma barnettii	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Maudiozyma bulderi	False	True	1	False		623.0		
+CEP3	Maudiozyma exigua	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Maudiozyma humilis	True	True	1	False	622.0	622.0	1.0	1.0
+CEP3	Maudiozyma pseudohumilis	True	True	1	False	622.0	622.0	1.0	1.0
+CEP3	Maudiozyma saulgeensis	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Maudiozyma serrabonitensis	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Maudiozyma turicensis	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Monosporozyma aerobia	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Monosporozyma aquatica	True	True	1	False	616.0	616.0	1.0	1.0
+CEP3	Monosporozyma servazzii	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Monosporozyma siamensis	True	True	1	False	620.0	620.0	1.0	1.0
+CEP3	Monosporozyma solicola	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Monosporozyma unispora	True	True	1	False	617.0	617.0	1.0	1.0
+CEP3	Monosporozyma yasuniensis	True	True	1	False	619.0	619.0	1.0	1.0
+CEP3	Nakaseomyces bracarensis	True	True	1	False	609.0	609.0	1.0	1.0
+CEP3	Nakaseomyces delphensis	True	True	1	False	602.0	602.0	1.0	1.0
+CEP3	Nakaseomyces glabratus	True	True	1	False	611.0	611.0	1.0	1.0
+CEP3	Nakaseomyces kungkrabaensis	True	True	1	False	599.0	599.0	1.0	1.0
+CEP3	Nakaseomyces nivariensis	True	True	1	False	599.0	599.0	1.0	1.0
+CEP3	Nakaseomyces sp. yHDO568	True	True	1	False	605.0	605.0	1.0	1.0
+CEP3	Nakaseomyces uthaithaninus	True	True	1	False	606.0	606.0	1.0	1.0
+CEP3	Oligophagozyma castellii	True	True	1	False	616.0	616.0	1.0	1.0
+CEP3	Saccharomyces arboricola	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces cerevisiae	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces eubayanus	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces jurei	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces kudriavzevii	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces mikatae	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces paradoxus	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Saccharomyces uvarum	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Sungouiozyma ichnusensis	True	True	1	False	631.0	631.0	1.0	1.0
+CEP3	Sungouiozyma intestinalis	True	True	1	False	631.0	631.0	1.0	1.0
+CEP3	Tetrapisispora arboricola	True	True	1	False	643.0	643.0	1.0	1.0
+CEP3	Tetrapisispora fleetii	True	True	1	False	598.0	598.0	1.0	1.0
+CEP3	Tetrapisispora iriomotensis	True	True	1	False	595.0	595.0	1.0	1.0
+CEP3	Tetrapisispora namnaoensis	True	True	1	False	597.0	597.0	1.0	1.0
+CEP3	Tetrapisispora nanseiensis	True	True	1	False	603.0	603.0	1.0	1.0
+CEP3	Tetrapisispora phaffii	True	True	1	False	591.0	591.0	1.0	1.0
+CEP3	Tetrapisispora pingtungensis	True	True	1	False	627.0	627.0	1.0	1.0
+CEP3	Tetrapisispora taiwanensis	True	True	1	False	600.0	600.0	1.0	1.0
+CEP3	Torulaspora delbrueckii	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Torulaspora franciscae	True	True	1	False	613.0	613.0	1.0	1.0
+CEP3	Torulaspora globosa	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Torulaspora indica	True	True	1	False	615.0	615.0	1.0	1.0
+CEP3	Torulaspora maleeae	True	True	1	False	615.0	615.0	1.0	1.0
+CEP3	Torulaspora microellipsoides	True	True	1	False	619.0	619.0	1.0	1.0
+CEP3	Torulaspora pretoriensis	True	True	1	False	613.0	613.0	1.0	1.0
+CEP3	Torulaspora quercuum	True	True	1	False	613.0	613.0	1.0	1.0
+CEP3	Torulaspora sp. 2017 36-1	True	True	1	False	613.0	613.0	1.0	1.0
+CEP3	Torulaspora sp. 2017 38-3	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Torulaspora sp. yHMJ407	True	True	1	False	614.0	614.0	1.0	1.0
+CEP3	Vanderwaltozyma polyspora	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Vanderwaltozyma sp. UFMG-CM-Y7006	True	True	1	False	599.0	599.0	1.0	1.0
+CEP3	Vanderwaltozyma tropicalis	True	True	1	False	626.0	626.0	1.0	1.0
+CEP3	Vanderwaltozyma verrucispora	True	True	1	False	623.0	623.0	1.0	1.0
+CEP3	Vanderwaltozyma yarrowii	True	True	1	False	627.0	627.0	1.0	1.0
+CEP3	Yueomyces silvicola	False	True	1	False		402.0		
+CEP3	Yueomyces sinensis	False	True	1	False		439.0		
+CEP3	Yueomyces sp. yHKB289	False	True	1	False		402.0		
+CEP3	Zygosaccharomyces bailii	True	True	1	False	608.0	608.0	1.0	1.0
+CEP3	Zygosaccharomyces bisporus	True	True	1	False	599.0	599.0	1.0	1.0
+CEP3	Zygosaccharomyces gambellarensis	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Zygosaccharomyces kombuchaensis	True	True	1	False	601.0	601.0	1.0	1.0
+CEP3	Zygosaccharomyces lentus	True	True	1	False	601.0	601.0	1.0	1.0
+CEP3	Zygosaccharomyces mellis	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Zygosaccharomyces parabailii	True	True	2	False	608.0	608.0	1.0	1.0
+CEP3	Zygosaccharomyces pseudobailii	True	True	2	False	608.0	608.0	1.0	1.0
+CEP3	Zygosaccharomyces pseudorouxii	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Zygosaccharomyces rouxii	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Zygosaccharomyces sapae	True	True	2	False	387.0	596.0	1.0	0.6493288590604027
+CEP3	Zygosaccharomyces siamensis	True	True	1	False	596.0	596.0	1.0	1.0
+CEP3	Zygotorulaspora chibaensis	True	True	1	False	615.0	615.0	1.0	1.0
+CEP3	Zygotorulaspora danielsina	True	True	1	False	629.0	629.0	1.0	1.0
+CEP3	Zygotorulaspora florentina	True	True	1	False	615.0	615.0	1.0	1.0
+CEP3	Zygotorulaspora mrakii	True	True	1	False	618.0	618.0	1.0	1.0
+CEP3	Zygotorulaspora sp. yHDO592	True	True	1	False	615.0	615.0	1.0	1.0
+CSE4	Arxiozyma bovina	True	True	1	False	365.0	365.0	1.0	1.0
+CSE4	Arxiozyma heterogenica	True	True	1	False	347.0	347.0	1.0	1.0
+CSE4	Arxiozyma pintolopesii	True	True	1	False	337.0	337.0	1.0	1.0
+CSE4	Arxiozyma sp. VP_05	True	True	1	False	337.0	337.0	1.0	1.0
+CSE4	Arxiozyma sp. Y4206	True	True	1	False	337.0	337.0	1.0	1.0
+CSE4	Arxiozyma telluris	True	True	1	False	347.0	347.0	1.0	1.0
+CSE4	Ashbya aceri	True	True	1	False	206.0	206.0	1.0	1.0
+CSE4	Cylindricascospora bacillispora	True	True	1	False	245.0	245.0	1.0	1.0
+CSE4	Eremothecium coryli	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Eremothecium cymbalariae	True	True	1	False	203.0	203.0	1.0	1.0
+CSE4	Eremothecium gossypii	True	True	1	False	204.0	204.0	1.0	1.0
+CSE4	Eremothecium sinecaudum	True	True	1	False	195.0	195.0	1.0	1.0
+CSE4	Grigorovia humatica	True	True	1	False	272.0	272.0	1.0	1.0
+CSE4	Grigorovia transvaalensis	True	True	1	False	272.0	272.0	1.0	1.0
+CSE4	Grigorovia yakushimaensis	True	True	1	False	271.0	271.0	1.0	1.0
+CSE4	Hagleromyces aurorensis	True	True	1	False	202.0	202.0	1.0	1.0
+CSE4	Henningerozyma blattae	True	True	1	False	231.0	231.0	1.0	1.0
+CSE4	Huiozyma naganishii	True	True	1	False	253.0	253.0	1.0	1.0
+CSE4	Huiozyma sinensis	True	True	1	False	253.0	253.0	1.0	1.0
+CSE4	Jamesozyma gamospora	True	True	1	False	243.0	243.0	1.0	1.0
+CSE4	Jamesozyma hellenica	True	True	1	False	254.0	254.0	1.0	1.0
+CSE4	Jamesozyma jinghongensis	True	True	1	False	244.0	244.0	1.0	1.0
+CSE4	Jamesozyma lodderae	True	True	1	False	252.0	252.0	1.0	1.0
+CSE4	Jamesozyma piceae	True	True	1	False	260.0	260.0	1.0	1.0
+CSE4	Jamesozyma rosinii	True	True	1	False	257.0	257.0	1.0	1.0
+CSE4	Jamesozyma spencerorum	True	True	1	False	230.0	230.0	1.0	1.0
+CSE4	Kazachstania africana	True	True	1	False	215.0	215.0	1.0	1.0
+CSE4	Kazachstania bromeliacearum	True	True	1	False	254.0	254.0	1.0	1.0
+CSE4	Kazachstania kunashirensis	True	True	1	False	254.0	254.0	1.0	1.0
+CSE4	Kazachstania martiniae	True	True	1	False	256.0	256.0	1.0	1.0
+CSE4	Kazachstania psychrophila	True	True	1	False	247.0	247.0	1.0	1.0
+CSE4	Kazachstania taianensis	True	True	1	False	269.0	269.0	1.0	1.0
+CSE4	Kazachstania viticola	False	False	0	False				
+CSE4	Kluyveromyces aestuarii	True	True	1	False	181.0	181.0	1.0	1.0
+CSE4	Kluyveromyces dobzhanskii	True	True	1	False	184.0	184.0	1.0	1.0
+CSE4	Kluyveromyces lactis	True	True	1	False	184.0	184.0	1.0	1.0
+CSE4	Kluyveromyces marxianus	True	True	1	False	192.0	192.0	1.0	1.0
+CSE4	Kluyveromyces nonfermentans	True	True	1	False	181.0	181.0	1.0	1.0
+CSE4	Kluyveromyces siamensis	True	True	1	False	181.0	181.0	1.0	1.0
+CSE4	Kluyveromyces sp. PCH397	True	True	1	False	192.0	192.0	1.0	1.0
+CSE4	Kluyveromyces sp. yHMH660	True	True	1	False	185.0	185.0	1.0	1.0
+CSE4	Kluyveromyces starmeri	True	True	1	False	185.0	185.0	1.0	1.0
+CSE4	Kluyveromyces wickerhamii	True	True	1	False	182.0	182.0	1.0	1.0
+CSE4	Lachancea cidri	True	True	1	False	172.0	172.0	1.0	1.0
+CSE4	Lachancea dasiensis	True	True	1	False	177.0	177.0	1.0	1.0
+CSE4	Lachancea fantastica	True	True	1	False	177.0	177.0	1.0	1.0
+CSE4	Lachancea fermentati	True	True	1	False	172.0	172.0	1.0	1.0
+CSE4	Lachancea kluyveri	True	True	1	False	190.0	190.0	1.0	1.0
+CSE4	Lachancea lanzarotensis	True	True	1	False	179.0	179.0	1.0	1.0
+CSE4	Lachancea meyersii	True	True	1	False	177.0	177.0	1.0	1.0
+CSE4	Lachancea mirantina	True	True	1	False	174.0	174.0	1.0	1.0
+CSE4	Lachancea nothofagi	True	True	1	False	177.0	177.0	1.0	1.0
+CSE4	Lachancea quebecensis	True	True	1	False	178.0	178.0	1.0	1.0
+CSE4	Lachancea sp. yHQL494	True	True	1	False	177.0	177.0	1.0	1.0
+CSE4	Lachancea thermotolerans	True	True	1	False	178.0	178.0	1.0	1.0
+CSE4	Lachancea waltii	True	True	1	False	183.0	183.0	1.0	1.0
+CSE4	Maudiozyma barnettii	True	True	1	False	266.0	266.0	1.0	1.0
+CSE4	Maudiozyma bulderi	False	True	1	False		284.0		
+CSE4	Maudiozyma exigua	True	True	1	False	284.0	284.0	1.0	1.0
+CSE4	Maudiozyma humilis	True	True	1	False	227.0	227.0	1.0	1.0
+CSE4	Maudiozyma pseudohumilis	True	True	1	False	244.0	244.0	1.0	1.0
+CSE4	Maudiozyma saulgeensis	True	True	1	False	256.0	256.0	1.0	1.0
+CSE4	Maudiozyma serrabonitensis	True	True	1	False	256.0	256.0	1.0	1.0
+CSE4	Maudiozyma turicensis	True	True	1	False	284.0	284.0	1.0	1.0
+CSE4	Monosporozyma aerobia	True	True	1	False	293.0	293.0	1.0	1.0
+CSE4	Monosporozyma aquatica	True	True	1	False	295.0	295.0	1.0	1.0
+CSE4	Monosporozyma servazzii	True	True	1	False	293.0	293.0	1.0	1.0
+CSE4	Monosporozyma siamensis	True	True	1	False	289.0	289.0	1.0	1.0
+CSE4	Monosporozyma solicola	True	True	1	False	293.0	293.0	1.0	1.0
+CSE4	Monosporozyma unispora	True	True	1	False	295.0	295.0	1.0	1.0
+CSE4	Monosporozyma yasuniensis	True	True	1	False	293.0	293.0	1.0	1.0
+CSE4	Nakaseomyces bracarensis	True	True	1	False	246.0	246.0	1.0	1.0
+CSE4	Nakaseomyces delphensis	True	True	1	False	244.0	244.0	1.0	1.0
+CSE4	Nakaseomyces glabratus	True	True	1	False	240.0	240.0	1.0	1.0
+CSE4	Nakaseomyces kungkrabaensis	True	True	1	False	245.0	245.0	1.0	1.0
+CSE4	Nakaseomyces nivariensis	True	True	1	False	245.0	245.0	1.0	1.0
+CSE4	Nakaseomyces sp. yHDO568	True	True	1	False	243.0	243.0	1.0	1.0
+CSE4	Nakaseomyces uthaithaninus	True	True	1	False	247.0	247.0	1.0	1.0
+CSE4	Oligophagozyma castellii	True	True	1	False	211.0	211.0	1.0	1.0
+CSE4	Saccharomyces arboricola	True	True	1	False	255.0	226.0	1.0	1.0
+CSE4	Saccharomyces cerevisiae	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces eubayanus	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces jurei	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces kudriavzevii	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces mikatae	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces paradoxus	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Saccharomyces uvarum	True	True	1	False	229.0	229.0	1.0	1.0
+CSE4	Sungouiozyma ichnusensis	True	True	1	False	272.0	272.0	1.0	1.0
+CSE4	Sungouiozyma intestinalis	True	True	1	False	264.0	264.0	1.0	1.0
+CSE4	Tetrapisispora arboricola	True	True	1	False	243.0	243.0	1.0	1.0
+CSE4	Tetrapisispora fleetii	True	True	1	False	257.0	257.0	1.0	1.0
+CSE4	Tetrapisispora iriomotensis	True	True	1	False	230.0	230.0	1.0	1.0
+CSE4	Tetrapisispora namnaoensis	True	True	1	False	249.0	249.0	1.0	1.0
+CSE4	Tetrapisispora nanseiensis	True	True	1	False	237.0	237.0	1.0	1.0
+CSE4	Tetrapisispora phaffii	True	True	1	False	239.0	239.0	1.0	1.0
+CSE4	Tetrapisispora pingtungensis	True	True	1	False	227.0	227.0	1.0	1.0
+CSE4	Tetrapisispora taiwanensis	True	True	1	False	233.0	233.0	1.0	1.0
+CSE4	Torulaspora delbrueckii	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora franciscae	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora globosa	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora indica	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Torulaspora maleeae	True	True	1	False	206.0	206.0	1.0	1.0
+CSE4	Torulaspora microellipsoides	True	True	1	False	204.0	204.0	1.0	1.0
+CSE4	Torulaspora pretoriensis	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora quercuum	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora sp. 2017 36-1	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora sp. 2017 38-3	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Torulaspora sp. yHMJ407	True	True	1	False	207.0	207.0	1.0	1.0
+CSE4	Vanderwaltozyma polyspora	True	True	1	False	236.0	236.0	1.0	1.0
+CSE4	Vanderwaltozyma sp. UFMG-CM-Y7006	True	True	1	False	185.0	185.0	1.0	1.0
+CSE4	Vanderwaltozyma tropicalis	True	True	1	False	213.0	213.0	1.0	1.0
+CSE4	Vanderwaltozyma verrucispora	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Vanderwaltozyma yarrowii	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Yueomyces silvicola	True	True	1	False	178.0	178.0	1.0	1.0
+CSE4	Yueomyces sinensis	True	True	1	False	185.0	185.0	1.0	1.0
+CSE4	Yueomyces sp. yHKB289	True	True	1	False	178.0	178.0	1.0	1.0
+CSE4	Zygosaccharomyces bailii	True	True	1	False	197.0	197.0	1.0	1.0
+CSE4	Zygosaccharomyces bisporus	True	True	1	False	198.0	198.0	1.0	1.0
+CSE4	Zygosaccharomyces gambellarensis	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Zygosaccharomyces kombuchaensis	True	True	1	False	273.0	273.0	1.0	1.0
+CSE4	Zygosaccharomyces lentus	True	True	1	False	195.0	195.0	1.0	1.0
+CSE4	Zygosaccharomyces mellis	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Zygosaccharomyces parabailii	True	True	2	False	197.0	197.0	1.0	1.0
+CSE4	Zygosaccharomyces pseudobailii	True	True	1	False	197.0	197.0	1.0	1.0
+CSE4	Zygosaccharomyces pseudorouxii	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Zygosaccharomyces rouxii	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Zygosaccharomyces sapae	True	True	2	False	199.0	199.0	0.9396984924623115	1.0
+CSE4	Zygosaccharomyces siamensis	True	True	1	False	199.0	199.0	1.0	1.0
+CSE4	Zygotorulaspora chibaensis	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Zygotorulaspora danielsina	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Zygotorulaspora florentina	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Zygotorulaspora mrakii	True	True	1	False	205.0	205.0	1.0	1.0
+CSE4	Zygotorulaspora sp. yHDO592	True	True	1	False	206.0	206.0	1.0	1.0
+MIF2	Arxiozyma bovina	True	True	2	False	628.0	628.0	1.0	1.0
+MIF2	Arxiozyma heterogenica	True	True	2	False	620.0	620.0	1.0	1.0
+MIF2	Arxiozyma pintolopesii	True	True	2	False	616.0	616.0	1.0	1.0
+MIF2	Arxiozyma sp. VP_05	True	True	2	False	616.0	616.0	1.0	1.0
+MIF2	Arxiozyma sp. Y4206	True	True	2	False	616.0	616.0	1.0	1.0
+MIF2	Arxiozyma telluris	True	True	2	False	610.0	610.0	1.0	1.0
+MIF2	Ashbya aceri	True	True	1	False	573.0	573.0	1.0	1.0
+MIF2	Cylindricascospora bacillispora	True	True	1	False	600.0	600.0	1.0	1.0
+MIF2	Eremothecium coryli	True	True	1	False	567.0	567.0	1.0	1.0
+MIF2	Eremothecium cymbalariae	True	True	1	False	576.0	576.0	1.0	1.0
+MIF2	Eremothecium gossypii	True	True	1	False	572.0	572.0	1.0	1.0
+MIF2	Eremothecium sinecaudum	True	True	1	False	568.0	568.0	1.0	1.0
+MIF2	Grigorovia humatica	True	True	1	False	656.0	656.0	1.0	1.0
+MIF2	Grigorovia transvaalensis	True	True	1	False	647.0	647.0	1.0	1.0
+MIF2	Grigorovia yakushimaensis	True	True	1	False	650.0	650.0	1.0	1.0
+MIF2	Hagleromyces aurorensis	True	True	1	False	556.0	556.0	1.0	1.0
+MIF2	Henningerozyma blattae	True	True	1	False	852.0	852.0	1.0	1.0
+MIF2	Huiozyma naganishii	True	True	1	False	560.0	560.0	1.0	1.0
+MIF2	Huiozyma sinensis	True	True	1	False	554.0	554.0	1.0	1.0
+MIF2	Jamesozyma gamospora	False	True	1	False		626.0		
+MIF2	Jamesozyma hellenica	True	True	1	False	621.0	621.0	1.0	1.0
+MIF2	Jamesozyma jinghongensis	True	True	2	False	609.0	609.0	1.0	1.0
+MIF2	Jamesozyma lodderae	True	True	2	False	660.0	660.0	1.0	1.0
+MIF2	Jamesozyma piceae	True	True	2	False	639.0	639.0	1.0	1.0
+MIF2	Jamesozyma rosinii	True	True	2	False	619.0	619.0	1.0	1.0
+MIF2	Jamesozyma spencerorum	True	True	2	False	604.0	604.0	1.0	1.0
+MIF2	Kazachstania africana	True	True	1	False	546.0	546.0	1.0	1.0
+MIF2	Kazachstania bromeliacearum	True	True	2	False	519.0	519.0	1.0	1.0
+MIF2	Kazachstania kunashirensis	True	True	2	False	661.0	661.0	1.0	1.0
+MIF2	Kazachstania martiniae	True	True	2	False	612.0	612.0	1.0	1.0
+MIF2	Kazachstania psychrophila	True	True	2	False	649.0	649.0	1.0	1.0
+MIF2	Kazachstania taianensis	True	True	2	False	627.0	627.0	1.0	1.0
+MIF2	Kazachstania viticola	True	True	1	False	602.0	602.0	1.0	1.0
+MIF2	Kluyveromyces aestuarii	True	True	1	False	603.0	603.0	1.0	1.0
+MIF2	Kluyveromyces dobzhanskii	True	True	1	False	577.0	577.0	1.0	1.0
+MIF2	Kluyveromyces lactis	True	True	1	False	583.0	583.0	1.0	1.0
+MIF2	Kluyveromyces marxianus	True	True	1	False	552.0	552.0	1.0	1.0
+MIF2	Kluyveromyces nonfermentans	True	True	1	False	615.0	615.0	1.0	1.0
+MIF2	Kluyveromyces siamensis	True	True	1	False	603.0	603.0	1.0	1.0
+MIF2	Kluyveromyces sp. PCH397	True	True	1	True	214.0	329.0	0.6268656716417911	0.20364741641337386
+MIF2	Kluyveromyces sp. yHMH660	True	True	1	False	583.0	583.0	1.0	1.0
+MIF2	Kluyveromyces starmeri	True	True	1	False	593.0	593.0	1.0	1.0
+MIF2	Kluyveromyces wickerhamii	True	True	1	False	595.0	595.0	1.0	1.0
+MIF2	Lachancea cidri	True	True	1	False	574.0	574.0	1.0	1.0
+MIF2	Lachancea dasiensis	True	True	1	False	576.0	576.0	1.0	1.0
+MIF2	Lachancea fantastica	True	True	1	False	587.0	587.0	1.0	1.0
+MIF2	Lachancea fermentati	True	True	1	False	571.0	571.0	1.0	1.0
+MIF2	Lachancea kluyveri	True	True	1	False	577.0	577.0	1.0	1.0
+MIF2	Lachancea lanzarotensis	True	True	1	False	583.0	583.0	1.0	1.0
+MIF2	Lachancea meyersii	True	True	1	False	585.0	585.0	1.0	1.0
+MIF2	Lachancea mirantina	True	True	1	False	563.0	563.0	1.0	1.0
+MIF2	Lachancea nothofagi	True	True	1	False	578.0	578.0	1.0	1.0
+MIF2	Lachancea quebecensis	True	True	1	False	583.0	583.0	1.0	1.0
+MIF2	Lachancea sp. yHQL494	True	True	1	False	579.0	579.0	1.0	1.0
+MIF2	Lachancea thermotolerans	True	True	1	False	583.0	583.0	1.0	1.0
+MIF2	Lachancea waltii	True	True	1	False	584.0	584.0	1.0	1.0
+MIF2	Maudiozyma barnettii	True	True	2	False	662.0	662.0	1.0	1.0
+MIF2	Maudiozyma bulderi	False	True	2	False		677.0		
+MIF2	Maudiozyma exigua	True	True	2	False	682.0	682.0	1.0	1.0
+MIF2	Maudiozyma humilis	True	True	1	False	659.0	659.0	1.0	1.0
+MIF2	Maudiozyma pseudohumilis	True	True	2	False	648.0	648.0	1.0	1.0
+MIF2	Maudiozyma saulgeensis	True	True	2	False	667.0	667.0	1.0	1.0
+MIF2	Maudiozyma serrabonitensis	True	True	2	False	669.0	669.0	1.0	1.0
+MIF2	Maudiozyma turicensis	True	True	2	False	682.0	682.0	1.0	1.0
+MIF2	Monosporozyma aerobia	True	True	2	False	480.0	634.0	1.0	1.0
+MIF2	Monosporozyma aquatica	True	True	1	False	608.0	608.0	1.0	1.0
+MIF2	Monosporozyma servazzii	True	True	2	False	480.0	616.0	1.0	1.0
+MIF2	Monosporozyma siamensis	True	True	2	False	598.0	598.0	1.0	1.0
+MIF2	Monosporozyma solicola	True	True	2	False	480.0	634.0	1.0	1.0
+MIF2	Monosporozyma unispora	True	True	2	False	488.0	594.0	1.0	1.0
+MIF2	Monosporozyma yasuniensis	True	True	2	False	591.0	591.0	1.0	1.0
+MIF2	Nakaseomyces bracarensis	True	True	1	False	531.0	531.0	1.0	1.0
+MIF2	Nakaseomyces delphensis	True	True	1	False	534.0	534.0	1.0	1.0
+MIF2	Nakaseomyces glabratus	True	True	1	False	542.0	542.0	1.0	1.0
+MIF2	Nakaseomyces kungkrabaensis	True	True	1	False	535.0	535.0	1.0	1.0
+MIF2	Nakaseomyces nivariensis	True	True	1	False	535.0	535.0	1.0	1.0
+MIF2	Nakaseomyces sp. yHDO568	True	True	1	False	534.0	534.0	1.0	1.0
+MIF2	Nakaseomyces uthaithaninus	True	True	1	False	529.0	529.0	1.0	1.0
+MIF2	Oligophagozyma castellii	True	True	1	False	555.0	555.0	1.0	1.0
+MIF2	Saccharomyces arboricola	True	True	1	False	549.0	549.0	1.0	1.0
+MIF2	Saccharomyces cerevisiae	True	True	1	False	549.0	549.0	1.0	1.0
+MIF2	Saccharomyces eubayanus	True	True	1	False	548.0	548.0	1.0	1.0
+MIF2	Saccharomyces jurei	True	True	1	False	549.0	549.0	1.0	1.0
+MIF2	Saccharomyces kudriavzevii	True	True	1	False	548.0	548.0	1.0	1.0
+MIF2	Saccharomyces mikatae	True	True	1	False	549.0	549.0	1.0	1.0
+MIF2	Saccharomyces paradoxus	True	True	1	False	549.0	549.0	1.0	1.0
+MIF2	Saccharomyces uvarum	True	True	1	False	548.0	548.0	1.0	1.0
+MIF2	Sungouiozyma ichnusensis	True	True	1	False	582.0	582.0	1.0	1.0
+MIF2	Sungouiozyma intestinalis	True	True	1	False	574.0	574.0	1.0	1.0
+MIF2	Tetrapisispora arboricola	True	True	1	False	600.0	600.0	1.0	1.0
+MIF2	Tetrapisispora fleetii	True	True	1	False	630.0	630.0	1.0	1.0
+MIF2	Tetrapisispora iriomotensis	True	True	1	False	609.0	609.0	1.0	1.0
+MIF2	Tetrapisispora namnaoensis	True	True	1	False	618.0	618.0	1.0	1.0
+MIF2	Tetrapisispora nanseiensis	True	True	1	False	613.0	613.0	1.0	1.0
+MIF2	Tetrapisispora phaffii	True	True	1	False	619.0	619.0	1.0	1.0
+MIF2	Tetrapisispora pingtungensis	True	True	1	False	616.0	616.0	1.0	1.0
+MIF2	Tetrapisispora taiwanensis	True	True	1	False	617.0	617.0	1.0	1.0
+MIF2	Torulaspora delbrueckii	True	True	1	False	591.0	591.0	1.0	1.0
+MIF2	Torulaspora franciscae	True	True	1	False	594.0	594.0	1.0	1.0
+MIF2	Torulaspora globosa	True	True	1	False	592.0	592.0	1.0	1.0
+MIF2	Torulaspora indica	True	True	1	False	587.0	587.0	1.0	1.0
+MIF2	Torulaspora maleeae	True	True	1	False	601.0	601.0	1.0	1.0
+MIF2	Torulaspora microellipsoides	True	True	1	False	592.0	592.0	1.0	1.0
+MIF2	Torulaspora pretoriensis	True	True	1	False	594.0	594.0	1.0	1.0
+MIF2	Torulaspora quercuum	True	True	1	False	628.0	628.0	1.0	1.0
+MIF2	Torulaspora sp. 2017 36-1	True	True	1	False	594.0	594.0	1.0	1.0
+MIF2	Torulaspora sp. 2017 38-3	True	True	1	False	591.0	591.0	1.0	1.0
+MIF2	Torulaspora sp. yHMJ407	True	True	1	False	596.0	596.0	1.0	1.0
+MIF2	Vanderwaltozyma polyspora	True	True	1	False	614.0	614.0	1.0	1.0
+MIF2	Vanderwaltozyma sp. UFMG-CM-Y7006	True	True	1	False	582.0	582.0	1.0	1.0
+MIF2	Vanderwaltozyma tropicalis	True	True	1	False	600.0	600.0	1.0	1.0
+MIF2	Vanderwaltozyma verrucispora	True	True	1	False	586.0	586.0	1.0	1.0
+MIF2	Vanderwaltozyma yarrowii	True	True	1	False	626.0	626.0	1.0	1.0
+MIF2	Yueomyces silvicola	True	True	1	False	615.0	615.0	1.0	1.0
+MIF2	Yueomyces sinensis	True	True	1	False	586.0	586.0	1.0	1.0
+MIF2	Yueomyces sp. yHKB289	True	True	1	False	630.0	630.0	1.0	1.0
+MIF2	Zygosaccharomyces bailii	True	True	1	False	579.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces bisporus	True	True	1	False	579.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces gambellarensis	True	True	1	False	593.0	593.0	1.0	1.0
+MIF2	Zygosaccharomyces kombuchaensis	True	True	1	False	579.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces lentus	True	True	1	False	579.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces mellis	True	True	1	False	589.0	589.0	1.0	1.0
+MIF2	Zygosaccharomyces parabailii	True	True	2	False	579.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces pseudobailii	True	True	2	False	573.0	579.0	1.0	1.0
+MIF2	Zygosaccharomyces pseudorouxii	True	True	1	False	588.0	588.0	1.0	1.0
+MIF2	Zygosaccharomyces rouxii	True	True	1	False	596.0	596.0	1.0	1.0
+MIF2	Zygosaccharomyces sapae	True	True	2	False	588.0	596.0	0.839041095890411	0.9864864864864865
+MIF2	Zygosaccharomyces siamensis	True	True	1	False	588.0	588.0	1.0	1.0
+MIF2	Zygotorulaspora chibaensis	True	True	1	False	597.0	597.0	1.0	1.0
+MIF2	Zygotorulaspora danielsina	True	True	1	False	586.0	586.0	1.0	1.0
+MIF2	Zygotorulaspora florentina	True	True	1	False	581.0	581.0	1.0	1.0
+MIF2	Zygotorulaspora mrakii	True	True	1	False	577.0	577.0	1.0	1.0
+MIF2	Zygotorulaspora sp. yHDO592	True	True	1	False	584.0	584.0	1.0	1.0

@@ -6,7 +6,7 @@ is downloaded or derived, and `scripts/01_fetch_data.py` puts it back.
 | Folder | What lands here |
 | --- | --- |
 | `raw/` | the two supplementary tables of Helsen et al. 2026, and the S. cerevisiae reference proteins and coding sequences |
-| `raw/figshare/` | the species tree and the aBSREL results Helsen et al. deposited on figshare, which step 07 compares ours with |
+| `raw/figshare/` | the species tree, the aBSREL results for all 20 proteins and the five kinetochore protein sets Helsen et al. deposited on figshare, which step 07 compares ours with |
 | `interim/` | the tidy centromere and species tables, the query set, one hit table per genome, the orthologue files and the alignments |
 | `structures/` | the eight PDB entries, as gzipped mmCIF |
 | `predictions/` | where to put the AlphaFold 3 or Boltz-1 output, one folder per bundle, named as in `results/prediction_bundles.tsv` |

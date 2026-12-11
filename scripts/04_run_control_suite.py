@@ -3,7 +3,8 @@
 #
 # the frozen model is only interesting if it survives all of these
 #   1  does it work at all on clades it was never fitted on
-#   2  label permutation, 1000 plain shuffles and 1000 shuffles kept inside each genus
+#   2  label permutation, 1000 plain shuffles, 1000 sister clade swaps on the tree and
+#      1000 shuffles kept inside each genus
 #   3  1000 random surface patches of the same size, and canonical H3 for comparison
 #   4  a plain model built from divergence alone, protein length and GC content
 #   5  a leakage audit, one part phylogenetic and one part assembly quality
@@ -51,6 +52,13 @@ DISCOVERY_GENUS = "Jamesozyma"
 OUTGROUPS = {"Wickerhamomyces anomalus", "Candida albicans", "Pichia kudriavzevii",
              "Yarrowia lipolytica"}
 H3_GENES = ("HHT1", "HHT2")
+# the species the controls are measured on. a held out species that lacks one of the
+# interface proteins is marked missing_protein in step 03 and left out
+TRANSFER_SPLITS = ("held_out_budding_yeast", "cross_clade")
+# the labels the frozen model was fitted on. J. spencerorum came out ancestral once the
+# species tree was rebuilt, but the structural model is never refitted, so the baseline
+# is fitted on the same labels or the two would not be compared on the same footing
+FROZEN_TRAINING_POSITIVES = ("Jamesozyma jinghongensis", "Jamesozyma spencerorum")
 MIN_RSA = 0.20
 # how many similarly exposed pool residues a drawn residue is chosen from
 RSA_NEIGHBOURS = 10
@@ -103,6 +111,20 @@ def control_one(scores, frozen, rows):
     discovery = set(frozen["discovery_species"])
     d = scores.copy()
     d["split"] = [split_of(s, discovery) for s in d["species"]]
+    lacking = d["proteins_missing"].fillna("").ne("") & (d["split"] != "discovery") \
+        if "proteins_missing" in d.columns else pd.Series(False, index=d.index)
+    if lacking.any():
+        # what the score would have been with the features pooled over the proteins that
+        # are left, kept in the table so the change can be seen, never used for a verdict
+        held_all = d[d["split"].isin(TRANSFER_SPLITS)]
+        describe("control1 held_out_budding_yeast, missing proteins pooled",
+                 held_all["transition_state"].values, held_all["frozen_score"].values,
+                 held_all["frozen_call"].values, rows,
+                 "the %d held out species that lack an interface protein included"
+                 % int(lacking.sum()))
+        d.loc[lacking, "split"] = "missing_protein"
+        for r in d[lacking].itertuples():
+            print("  %-34s not scored, no %s" % (r.species, r.proteins_missing))
     out = {}
     for name in ("discovery", "held_out_budding_yeast", "cross_clade"):
         g = d[d["split"] == name]
@@ -121,7 +143,9 @@ def control_one(scores, frozen, rows):
     disc = d[d["split"] == "discovery"]
     held = d[d["split"] == "held_out_budding_yeast"]
     if len(held) and held["transition_state"].nunique() > 1:
-        t = youden(disc["transition_state"].values, disc["frozen_score"].values)
+        # on the labels the model was fitted with, as the frozen threshold was
+        t = youden(disc["species"].isin(FROZEN_TRAINING_POSITIVES).astype(int).values,
+                   disc["frozen_score"].values)
         y = held["transition_state"].values
         m_fixed = mcc(y, (held["frozen_score"].values >= t).astype(int))
         lo, hi = genus_bootstrap_ci(y, held["frozen_score"].values, held["genus"].values)
@@ -137,7 +161,7 @@ def control_one(scores, frozen, rows):
                      "note": "%d genera drawn with replacement, MCC at the unrounded Youden "
                              "threshold %.4f, the frozen file holds %.4f"
                              % (held["genus"].nunique(), t, frozen["threshold"])})
-    transfer = d[d["split"] != "discovery"]
+    transfer = d[d["split"].isin(TRANSFER_SPLITS)]
     if transfer["transition_state"].nunique() > 1:
         out["transfer"] = describe("control1 all transfer species",
                                    transfer["transition_state"].values,
@@ -150,7 +174,7 @@ def control_one(scores, frozen, rows):
 def control_two(d, n_perm, rows):
     print("")
     print("################## control 2, label permutation ##################")
-    transfer = d[d["split"] != "discovery"].reset_index(drop=True)
+    transfer = d[d["split"].isin(TRANSFER_SPLITS)].reset_index(drop=True)
     y = transfer["transition_state"].values
     s = transfer["frozen_score"].values
     calls = transfer["frozen_call"].values
@@ -261,6 +285,8 @@ def alignment_matrix(gene):
 def radical_matrix(info):
     # a yes or no for every species and every column, is this a radical change
     # away from what the rest of its own genus carries
+    # the ancestral residue is found exactly as step 03 finds it for the radical fraction
+    # feature, gaps counted, so the real interface here scores what the frozen model saw
     names, mat = info["names"], info["mat"]
     genus = np.array([n.split()[0] for n in names])
     n_sp, n_col = mat.shape
@@ -272,17 +298,18 @@ def radical_matrix(info):
     for i in range(n_sp):
         members.setdefault(genus[i], []).append(i)
     for col in range(n_col):
-        column = mat[:, col]
-        letters = [c for c in column if c != "-"]
-        if not letters:
+        column = [str(c) for c in mat[:, col]]
+        if all(c == "-" for c in column):
             continue
-        family = commonest(letters)
+        family = commonest(column)
         for i in range(n_sp):
             here = column[i]
             if here == "-":
                 continue
-            mates = [column[j] for j in members[genus[i]] if j != i and column[j] != "-"]
+            mates = [column[j] for j in members[genus[i]] if j != i]
             anc = commonest(mates) if len(mates) >= 2 else family
+            if anc == "-":
+                anc = family
             usable[i, col] = True
             if here != anc:
                 key = (anc, here)
@@ -315,7 +342,7 @@ def control_three(d, n_patches, rows):
     print("")
     print("################## control 3, random surface patches and H3 ##################")
     sres = pd.read_csv(path("data", "interim", "structure_residues.tsv"), sep="\t")
-    transfer = d[d["split"] != "discovery"].reset_index(drop=True)
+    transfer = d[d["split"].isin(TRANSFER_SPLITS)].reset_index(drop=True)
     # alignment_matrix turns every underscore in a name into a space, so the species names
     # go through the same change before they are looked up, or Arxiozyma sp. VP_05 is lost
     species_order = [s.replace("_", " ") for s in transfer["species"]]
@@ -349,7 +376,10 @@ def control_three(d, n_patches, rows):
         sizes[gene] = len(contact)
         if not contact:
             continue
-        far = g[(g["min_dna_distance"] > 5.0) & (g["rsa"] >= MIN_RSA)]
+        # a residue that touches DNA in one template or chain and not in another is
+        # still an interface residue, so it is kept out of the pool
+        far = g[(g["min_dna_distance"] > 5.0) & (g["rsa"] >= MIN_RSA)
+                & ~g["ref_pos"].astype(int).isin(contact)]
         pool = [int(p) for p in sorted({int(p) for p in far["ref_pos"]}) if p in col_of_ref]
         pool_rsa = np.array([rsa_of.get(p, np.nan) for p in pool], dtype=float)
         keep = ~np.isnan(pool_rsa)
@@ -412,7 +442,8 @@ def control_three(d, n_patches, rows):
             null.append(auroc(y, sc))
             if these:
                 drawn_rsa.append(float(np.mean(these)))
-    real_rsa = float(np.nanmean([e["interface_mean_rsa"] for e in exposure.values()]))         if exposure else float("nan")
+    real_rsa = float(np.nanmean([e["interface_mean_rsa"] for e in exposure.values()])) \
+        if exposure else float("nan")
     if drawn_rsa:
         print("  exposure check: the real interface averages %.3f, the drawn patches %.3f"
               % (real_rsa, float(np.mean(drawn_rsa))))
@@ -519,9 +550,23 @@ def control_four(d, frozen, rows):
 
     feat = build_baseline_features(d)
     train = feat[feat["genus"] == DISCOVERY_GENUS]
-    if train["transition_state"].nunique() < 2:
-        print("  the discovery clade has only one class, the baseline cannot be fitted")
-        return None
+    y_train = train["species"].isin(FROZEN_TRAINING_POSITIVES).astype(int).values
+
+    # check that these really are the labels the frozen model was fitted on, by fitting the
+    # structural model on them again and comparing the coefficients with the frozen ones
+    disc = d[d["split"] == "discovery"].set_index("species").loc[train["species"]]
+    Xs = disc[frozen["features"]].astype(float)
+    Xs = Xs.fillna(Xs.mean())
+    Zs = (Xs - Xs.mean()) / Xs.std(ddof=0).replace(0, 1.0)
+    check = LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000,
+                               random_state=RANDOM_SEED).fit(Zs, y_train)
+    gap = max(abs(c - frozen["coefficients"][f]) for f, c in zip(frozen["features"], check.coef_[0]))
+    if gap < 1e-6:
+        print("  the frozen model was fitted with %s positive, and so is the baseline"
+              % " and ".join(FROZEN_TRAINING_POSITIVES))
+    else:
+        print("  warning: these labels do not give back the frozen coefficients (off by %.3g)"
+              % gap)
 
     X = train[BASELINE_FEATURES].astype(float)
     fill = X.mean()
@@ -529,7 +574,7 @@ def control_four(d, frozen, rows):
     mean, sd = X.mean(), X.std(ddof=0).replace(0, 1.0)
     model = LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000,
                                random_state=RANDOM_SEED)
-    model.fit((X - mean) / sd, train["transition_state"].values)
+    model.fit((X - mean) / sd, y_train)
 
     # this model is fitted again on every run, so it carries no date
     # and a run on the same data writes the same file
@@ -540,7 +585,8 @@ def control_four(d, frozen, rows):
         "fill_values": {k: float(v) for k, v in fill.items()},
         "coefficients": {f: float(c) for f, c in zip(BASELINE_FEATURES, model.coef_[0])},
         "intercept": float(model.intercept_[0]),
-        "note": "fitted on the same discovery clade as the structural model",
+        "training_positives": list(FROZEN_TRAINING_POSITIVES),
+        "note": "fitted on the same discovery clade and the same labels as the structural model",
     }
 
     Xa = feat[BASELINE_FEATURES].astype(float).fillna(pd.Series(base["fill_values"]))
@@ -549,14 +595,15 @@ def control_four(d, frozen, rows):
     feat["baseline_score"] = 1.0 / (1.0 + np.exp(-lin))
     # the same kind of threshold the structural model has, Youden's J on the discovery clade
     is_disc = (feat["genus"] == DISCOVERY_GENUS).values
-    base["threshold"] = youden(feat.loc[is_disc, "transition_state"].values,
+    base["threshold"] = youden(feat.loc[is_disc, "species"].isin(FROZEN_TRAINING_POSITIVES)
+                               .astype(int).values,
                                feat.loc[is_disc, "baseline_score"].values)
     with open(path("models", "baseline_signature.json"), "w") as fh:
         json.dump(base, fh, indent=1)
     feat["baseline_call"] = (feat["baseline_score"] >= base["threshold"]).astype(int)
 
     merged = d.merge(feat[["species", "baseline_score", "baseline_call"]], on="species")
-    transfer = merged[merged["split"] != "discovery"].reset_index(drop=True)
+    transfer = merged[merged["split"].isin(TRANSFER_SPLITS)].reset_index(drop=True)
     y = transfer["transition_state"].values
     describe("control4 baseline on transfer species", y, transfer["baseline_score"].values,
              transfer["baseline_call"].values, rows)
@@ -608,7 +655,8 @@ def control_five(d, frozen, rows, n_splits=200):
     from sklearn.linear_model import LogisticRegression
 
     features = frozen["features"]
-    full = d.dropna(subset=["transition_state"]).reset_index(drop=True)
+    full = d[d["split"].isin(("discovery",) + TRANSFER_SPLITS)]
+    full = full.dropna(subset=["transition_state"]).reset_index(drop=True)
 
     # part one, what a careless random split would have told us
     # the discovery clade has seven species, so each random training set gets seven too
@@ -636,7 +684,9 @@ def control_five(d, frozen, rows, n_splits=200):
         if a == a:
             naive_aurocs.append(a)
     naive_mean = float(np.mean(naive_aurocs)) if naive_aurocs else np.nan
-    transfer = d[d["split"] != "discovery"]
+    naive_lo, naive_hi = (np.percentile(naive_aurocs, [2.5, 97.5]) if naive_aurocs
+                          else (np.nan, np.nan))
+    transfer = d[d["split"].isin(TRANSFER_SPLITS)]
     clade_auroc = auroc(transfer["transition_state"].values, transfer["frozen_score"].values)
     print("  random species split, mean AUROC over %d splits: %.3f" % (len(naive_aurocs), naive_mean))
     print("  strict clade split, the one the benchmark reports: %.3f" % clade_auroc)
@@ -687,7 +737,10 @@ def control_five(d, frozen, rows, n_splits=200):
     a = pd.DataFrame(audit)
     a.to_csv(path("results", "control_leakage.tsv"), sep="\t", index=False)
     pd.DataFrame([{
-        "naive_random_split_auroc": naive_mean, "clade_split_auroc": clade_auroc,
+        "naive_random_split_auroc": naive_mean,
+        # the middle 95 per cent of the 200 random splits, a spread and not a confidence interval
+        "naive_split_auroc_p2_5": float(naive_lo), "naive_split_auroc_p97_5": float(naive_hi),
+        "clade_split_auroc": clade_auroc,
         "phylogenetic_inflation": naive_mean - clade_auroc,
         "assembly_only_auroc": q_auroc,
         "features_fail_flagged": int(a["fail_flagged"].sum()),

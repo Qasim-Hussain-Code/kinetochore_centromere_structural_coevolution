@@ -1,2 +1,2 @@
-naive_random_split_auroc	clade_split_auroc	phylogenetic_inflation	assembly_only_auroc	features_fail_flagged
-0.6048934356351235	0.6336633663366337	-0.028769930701510127	0.6590654205607477	4
+naive_random_split_auroc	naive_split_auroc_p2_5	naive_split_auroc_p97_5	clade_split_auroc	phylogenetic_inflation	assembly_only_auroc	features_fail_flagged
+0.5780075187969925	0.3399570354457572	0.7116272824919441	0.547938144329897	0.030069374467095566	0.6694405917706888	3

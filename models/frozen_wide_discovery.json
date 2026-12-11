@@ -9,7 +9,6 @@
   "interface_dnds_ratio"
  ],
  "discovery_species": [
-  "Lachancea cidri",
   "Lachancea dasiensis",
   "Lachancea fantastica",
   "Lachancea fermentati",
@@ -36,32 +35,32 @@
   "Zygosaccharomyces siamensis"
  ],
  "scaler_mean": {
-  "radical_frac": 0.011391859901314852,
-  "net_charge_shift": -0.11333333333333333,
-  "conserved_site_shift": 0.037423873282395596,
-  "indel_burden": 0.3229551282051282,
-  "interface_dnds_ratio": 0.32599821624569864
+  "radical_frac": 0.01138759352747117,
+  "net_charge_shift": -0.10416666666666667,
+  "conserved_site_shift": 0.03711488561872025,
+  "indel_burden": 0.32747061965811963,
+  "interface_dnds_ratio": 0.33160438593738806
  },
  "scaler_sd": {
-  "radical_frac": 0.012042895642575142,
-  "net_charge_shift": 0.2963950067055786,
-  "conserved_site_shift": 0.0160363872165422,
-  "indel_burden": 0.03466191761916058,
-  "interface_dnds_ratio": 0.13298725313737514
+  "radical_frac": 0.01229121038466347,
+  "net_charge_shift": 0.29901458530015257,
+  "conserved_site_shift": 0.016293990262504023,
+  "indel_burden": 0.027235405486787437,
+  "interface_dnds_ratio": 0.13280354448369672
  },
  "fill_values": {
-  "radical_frac": 0.011391859901314852,
-  "net_charge_shift": -0.11333333333333333,
-  "conserved_site_shift": 0.037423873282395596,
-  "indel_burden": 0.3229551282051282,
-  "interface_dnds_ratio": 0.32599821624569864
+  "radical_frac": 0.01138759352747117,
+  "net_charge_shift": -0.10416666666666667,
+  "conserved_site_shift": 0.03711488561872025,
+  "indel_burden": 0.32747061965811963,
+  "interface_dnds_ratio": 0.33160438593738806
  },
  "coefficients": {
-  "radical_frac": 1.1159194763350604,
-  "net_charge_shift": -0.3700644076020007,
-  "conserved_site_shift": 0.49104251641653035,
-  "indel_burden": -1.2711158046376725,
-  "interface_dnds_ratio": 0.8185926401951322
+  "radical_frac": 0.9952431859645631,
+  "net_charge_shift": -0.33085610020780054,
+  "conserved_site_shift": 0.45536361717398105,
+  "indel_burden": -1.3579119803839417,
+  "interface_dnds_ratio": 0.7663283320090125
  },
- "intercept": 0.3388228990119345
+ "intercept": 0.11909970295618687
 }

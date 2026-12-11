@@ -13,8 +13,29 @@ positive species, our tree	25.0
 positive species, their tree	26.0	
 species whose label changes	1.0	Jamesozyma spencerorum
 discovery positives, their tree	2.0	
-held out positives, their tree	24.0	
-transfer AUROC, labels from their tree	0.6337	95 per cent interval 0.497 to 0.769
+held out positives, their tree	20.0	
+transfer AUROC, labels from their tree	0.5479	95 per cent interval 0.402 to 0.698
+CBF1 found in both, labelled species	128.0	
+CBF1 found only here	0.0	
+CBF1 found only in theirs	5.0	Maudiozyma bulderi, Torulaspora delbrueckii, Torulaspora maleeae, Torulaspora sp. 2017 38-3, Yueomyces sp. yHKB289
+CBF1 identity where both found, median	1.0	128 of 128 at 0.99 or more
+NDC10 found in both, labelled species	132.0	
+NDC10 found only here	0.0	
+NDC10 found only in theirs	1.0	Maudiozyma bulderi
+NDC10 identity where both found, median	1.0	130 of 132 at 0.99 or more
+CEP3 found in both, labelled species	128.0	
+CEP3 found only here	0.0	
+CEP3 found only in theirs	5.0	Lachancea cidri, Maudiozyma bulderi, Yueomyces silvicola, Yueomyces sinensis, Yueomyces sp. yHKB289
+CEP3 identity where both found, median	1.0	127 of 128 at 0.99 or more
+CSE4 found in both, labelled species	131.0	
+CSE4 found only here	0.0	
+CSE4 found only in theirs	1.0	Maudiozyma bulderi
+CSE4 identity where both found, median	1.0	130 of 131 at 0.99 or more
+MIF2 found in both, labelled species	131.0	
+MIF2 found only here	0.0	
+MIF2 found only in theirs	2.0	Jamesozyma gamospora, Maudiozyma bulderi
+MIF2 identity where both found, median	1.0	129 of 131 at 0.99 or more
 significant aBSREL branches, ours	6.0	
 significant aBSREL branches, paper	3.0	
 significant in both	3.0	
+significant aBSREL branches in all their deposited runs	8.0	1.4e-06, 0.00034, 0.00057, 0.0036, 0.0088, 0.014, 0.031, 0.042

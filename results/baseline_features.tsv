@@ -1,5 +1,5 @@
 species	genus	transition_state	split	phylo_distance	genome_wide_dnds	protein_length	genomic_gc
-Arxiozyma bovina	Arxiozyma	0	held_out_budding_yeast	0.28854231269999997	0.07163737673259954	540.2	31.5
+Arxiozyma bovina	Arxiozyma	0	held_out_budding_yeast	0.29588466049999995	0.07163737673259954	540.2	31.5
 Arxiozyma heterogenica	Arxiozyma	0	held_out_budding_yeast	0.29774054529999994	0.07082831507593013	596.4	30.5
 Arxiozyma pintolopesii	Arxiozyma	0	held_out_budding_yeast	0.30001888169999996	0.07174852087742606	594.0	30.5
 Arxiozyma sp. VP_05	Arxiozyma	0	held_out_budding_yeast	0.30140916599999995	0.07171691369931299	594.0	30.5
@@ -31,7 +31,7 @@ Kazachstania kunashirensis	Kazachstania	0	held_out_budding_yeast	0.3005688948999
 Kazachstania martiniae	Kazachstania	0	held_out_budding_yeast	0.24694334140000002	0.06671220203758818	539.0	34.0
 Kazachstania psychrophila	Kazachstania	0	held_out_budding_yeast	0.2996339927999999	0.07900512181667946	558.6	33.5
 Kazachstania taianensis	Kazachstania	0	held_out_budding_yeast	0.26436310139999997	0.06274007636635624	554.8	43.5
-Kazachstania viticola	Kazachstania	0	held_out_budding_yeast	0.2607955442	0.06550070405046989	583.75	32.5
+Kazachstania viticola	Kazachstania	0	missing_protein	0.2607955442	0.06550070405046989	583.75	32.5
 Kluyveromyces aestuarii	Kluyveromyces	0	held_out_budding_yeast	0.3886245344	0.08886190780799896	482.2	38.5
 Kluyveromyces dobzhanskii	Kluyveromyces	0	held_out_budding_yeast	0.4313206865	0.10115218269778944	500.8	41.5
 Kluyveromyces lactis	Kluyveromyces	0	held_out_budding_yeast	0.416536309	0.09625514199557329	499.2	39.0
@@ -42,7 +42,7 @@ Kluyveromyces sp. PCH397	Kluyveromyces	0	held_out_budding_yeast	0.4562586132	0.1
 Kluyveromyces sp. yHMH660	Kluyveromyces	0	held_out_budding_yeast	0.4426266331	0.09073118450375249	488.4	44.0
 Kluyveromyces starmeri	Kluyveromyces	0	held_out_budding_yeast	0.4364355365	0.08492015776485573	488.0	44.0
 Kluyveromyces wickerhamii	Kluyveromyces	0	held_out_budding_yeast	0.3903122361	0.08495788983148275	477.2	41.0
-Lachancea cidri	Lachancea	1	held_out_budding_yeast	0.3600680782	0.08545821125779823	448.0	41.0
+Lachancea cidri	Lachancea	1	missing_protein	0.3600680782	0.08545821125779823	448.0	41.0
 Lachancea dasiensis	Lachancea	1	held_out_budding_yeast	0.4188707107	0.08233638805131947	494.0	45.0
 Lachancea fantastica	Lachancea	1	held_out_budding_yeast	0.4354319613	0.08121964499634235	505.2	44.5
 Lachancea fermentati	Lachancea	1	held_out_budding_yeast	0.3445760448	0.07861576049251263	494.4	42.5
@@ -95,25 +95,25 @@ Tetrapisispora nanseiensis	Tetrapisispora	1	held_out_budding_yeast	0.3282375445	
 Tetrapisispora phaffii	Tetrapisispora	0	held_out_budding_yeast	0.33572205419999995	0.0812550384348069	528.6	33.5
 Tetrapisispora pingtungensis	Tetrapisispora	1	held_out_budding_yeast	0.33557031249999997	0.081508379155612	533.0	29.0
 Tetrapisispora taiwanensis	Tetrapisispora	0	held_out_budding_yeast	0.34118177959999996	0.0825922206689643	532.2	27.5
-Torulaspora delbrueckii	Torulaspora	0	held_out_budding_yeast	0.30217010329999994	0.07528001478098341	558.5	42.0
+Torulaspora delbrueckii	Torulaspora	0	missing_protein	0.30217010329999994	0.07528001478098341	558.5	42.0
 Torulaspora franciscae	Torulaspora	0	held_out_budding_yeast	0.3018375496	0.06649722697063434	508.0	45.0
 Torulaspora globosa	Torulaspora	0	held_out_budding_yeast	0.29855323219999996	0.06396807849857766	506.4	46.0
 Torulaspora indica	Torulaspora	0	held_out_budding_yeast	0.3002752675	0.06540462915592281	500.2	46.0
-Torulaspora maleeae	Torulaspora	0	held_out_budding_yeast	0.28921102899999995	0.06802019610423017	560.25	46.0
+Torulaspora maleeae	Torulaspora	0	missing_protein	0.28921102899999995	0.06802019610423017	560.25	46.0
 Torulaspora microellipsoides	Torulaspora	0	held_out_budding_yeast	0.26975232369999996	0.06960599844099151	518.6	38.5
 Torulaspora pretoriensis	Torulaspora	0	held_out_budding_yeast	0.29908088089999996	0.06759529163780317	506.6	45.0
 Torulaspora quercuum	Torulaspora	0	held_out_budding_yeast	0.2642413265	0.06834536027580973	521.6	41.5
 Torulaspora sp. 2017 36-1	Torulaspora	0	held_out_budding_yeast	0.29988035919999995	0.0676153139437232	506.6	45.0
-Torulaspora sp. 2017 38-3	Torulaspora	0	held_out_budding_yeast	0.2947782847	0.07218980424859457	558.25	41.5
+Torulaspora sp. 2017 38-3	Torulaspora	0	missing_protein	0.2947782847	0.07218980424859457	558.25	41.5
 Torulaspora sp. yHMJ407	Torulaspora	1	held_out_budding_yeast	0.29005133149999995	0.06790305349653945	508.0	44.5
 Vanderwaltozyma polyspora	Vanderwaltozyma	0	held_out_budding_yeast	0.2966448624	0.08488230612933634	540.2	33.0
 Vanderwaltozyma sp. UFMG-CM-Y7006	Vanderwaltozyma	0	held_out_budding_yeast	0.30797410039999995	0.07149208794155765	507.4	30.0
 Vanderwaltozyma tropicalis	Vanderwaltozyma	0	held_out_budding_yeast	0.30380146759999993	0.08446103835190191	518.2	30.5
 Vanderwaltozyma verrucispora	Vanderwaltozyma	0	held_out_budding_yeast	0.31780317979999995	0.07912958572733647	537.2	29.5
 Vanderwaltozyma yarrowii	Vanderwaltozyma	1	held_out_budding_yeast	0.29767716859999993	0.07791265667053582	540.0	30.5
-Yueomyces silvicola	Yueomyces	1	held_out_budding_yeast	0.3717115952	0.09216878526811803	567.75	36.5
-Yueomyces sinensis	Yueomyces	1	held_out_budding_yeast	0.3870839127	0.09291753887358634	494.0	29.5
-Yueomyces sp. yHKB289	Yueomyces	1	held_out_budding_yeast	0.3710241791	0.09190832379346765	623.3333333333334	36.5
+Yueomyces silvicola	Yueomyces	1	missing_protein	0.3717115952	0.09216878526811803	567.75	36.5
+Yueomyces sinensis	Yueomyces	1	missing_protein	0.3870839127	0.09291753887358634	494.0	29.5
+Yueomyces sp. yHKB289	Yueomyces	1	missing_protein	0.3710241791	0.09190832379346765	623.3333333333334	36.5
 Zygosaccharomyces bailii	Zygosaccharomyces	0	held_out_budding_yeast	0.35692955099999996	0.06978441698037925	489.0	42.5
 Zygosaccharomyces bisporus	Zygosaccharomyces	0	held_out_budding_yeast	0.3527699875	0.0708662045493033	494.2	44.0
 Zygosaccharomyces gambellarensis	Zygosaccharomyces	0	held_out_budding_yeast	0.3966781728	0.08991672709772794	485.2	39.0

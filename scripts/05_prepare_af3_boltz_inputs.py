@@ -19,8 +19,8 @@
 # and the elongated DNA is longer than the ancestral one, which by itself can raise a score
 #
 # H2A and H2B are searched for in every genome like the other proteins
-# where a genome has no copy we use the S. cerevisiae one, and the bundle table records
-# which chains were substituted
+# where a genome has no usable copy we use the S. cerevisiae one, and the bundle table
+# records which chains were substituted
 #
 # AlphaFold 3 refuses any top level key it does not know, so the json files hold only the
 # fields it reads, and the notes on each bundle are in results/prediction_bundles.tsv
@@ -111,8 +111,13 @@ def species_sequence(gene, species):
     f = path("data", "interim", "orthologs", "%s.faa" % gene)
     if not os.path.exists(f):
         return None
-    seqs = read_fasta(f)
-    return seqs.get(species.replace(" ", "_"))
+    seq = read_fasta(f).get(species.replace(" ", "_"))
+    # an X comes from a run of N in the assembly, which the reading frame was read straight
+    # through, so the protein is pieced together across a gap and is treated as missing
+    # (J. rosinii H2A came out as two H2A halves with seven X between them)
+    if seq is not None and "X" in seq:
+        return None
+    return seq
 
 
 def build_bundle(species, variant, dna_seq, proteins, substituted):

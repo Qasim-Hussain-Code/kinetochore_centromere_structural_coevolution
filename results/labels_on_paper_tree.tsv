@@ -1,12 +1,12 @@
 species	genus	cdeii_median	ancestral_median	label_class	transition_state	ancestral_median_paper_tree	label_class_paper_tree	transition_state_paper_tree
-Arxiozyma bovina	Arxiozyma	51.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Arxiozyma heterogenica	Arxiozyma	50.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Arxiozyma pintolopesii	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Arxiozyma sp. VP_05	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Arxiozyma sp. Y4206	Arxiozyma	49.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Arxiozyma telluris	Arxiozyma	50.0	50.75054616211583	ancestral	0	50.99999997108668	ancestral	0
-Ashbya aceri	Ashbya	166.0	165.12235361236011	ancestral	0	165.7499893915033	ancestral	0
-Cylindricascospora bacillispora	Cylindricascospora	127.0	83.71364721219011	transitioned	1	82.94417301306143	transitioned	1
+Arxiozyma bovina	Arxiozyma	51.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Arxiozyma heterogenica	Arxiozyma	50.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Arxiozyma pintolopesii	Arxiozyma	49.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Arxiozyma sp. VP_05	Arxiozyma	49.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Arxiozyma sp. Y4206	Arxiozyma	49.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Arxiozyma telluris	Arxiozyma	50.0	50.19323772582934	ancestral	0	50.2902117117341	ancestral	0
+Ashbya aceri	Ashbya	166.0	165.12230121328835	ancestral	0	165.74993873224054	ancestral	0
+Cylindricascospora bacillispora	Cylindricascospora	127.0	83.71055169665833	transitioned	1	82.9408152471593	transitioned	1
 Eremothecium coryli	Eremothecium	165.0	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
 Eremothecium cymbalariae	Eremothecium	164.5	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
 Eremothecium gossypii	Eremothecium	167.0	165.3831973948375	ancestral	0	165.303285858577	ancestral	0
@@ -14,8 +14,8 @@ Eremothecium sinecaudum	Eremothecium	165.0	165.3831973948375	ancestral	0	165.303
 Grigorovia humatica	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
 Grigorovia transvaalensis	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
 Grigorovia yakushimaensis	Grigorovia	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
-Hagleromyces aurorensis	Hagleromyces	133.0	109.11263862846576	transitioned	1	106.81364458645531	transitioned	1
-Henningerozyma blattae	Henningerozyma	193.0	59.51290700125191	transitioned	1	62.40991743273237	transitioned	1
+Hagleromyces aurorensis	Hagleromyces	133.0	109.10992474060167	transitioned	1	106.81049041402024	transitioned	1
+Henningerozyma blattae	Henningerozyma	193.0	59.5123080709456	transitioned	1	62.40883361195877	transitioned	1
 Huiozyma naganishii	Huiozyma	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
 Huiozyma sinensis	Huiozyma	49.0	48.99999999999997	ancestral	0	48.99999999999999	ancestral	0
 Jamesozyma gamospora	Jamesozyma	48.0	52.06407933950206	ancestral	0	51.405527818158454	ancestral	0
@@ -77,7 +77,7 @@ Nakaseomyces kungkrabaensis	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1
 Nakaseomyces nivariensis	Nakaseomyces	79.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
 Nakaseomyces sp. yHDO568	Nakaseomyces	79.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
 Nakaseomyces uthaithaninus	Nakaseomyces	78.0	78.15170331330108	ancestral	0	78.1139999857692	ancestral	0
-Oligophagozyma castellii	Oligophagozyma	86.0	100.51736633945592	transitioned	1	96.27792972496815	transitioned	1
+Oligophagozyma castellii	Oligophagozyma	86.0	100.51422136075149	transitioned	1	96.27445686722284	transitioned	1
 Saccharomyces arboricola	Saccharomyces	84.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
 Saccharomyces cerevisiae	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0
 Saccharomyces eubayanus	Saccharomyces	85.0	84.73461605422796	ancestral	0	84.83718619189551	ancestral	0

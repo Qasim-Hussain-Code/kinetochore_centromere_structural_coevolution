@@ -8,7 +8,6 @@
   "genomic_gc"
  ],
  "discovery_species": [
-  "Lachancea cidri",
   "Lachancea dasiensis",
   "Lachancea fantastica",
   "Lachancea fermentati",
@@ -35,28 +34,28 @@
   "Zygosaccharomyces siamensis"
  ],
  "scaler_mean": {
-  "phylo_distance": 0.38474012003200003,
-  "genome_wide_dnds": 0.08062378931022099,
-  "protein_length": 488.96,
-  "genomic_gc": 42.82
+  "phylo_distance": 0.385768121775,
+  "genome_wide_dnds": 0.08042235506240528,
+  "protein_length": 490.6666666666667,
+  "genomic_gc": 42.895833333333336
  },
  "scaler_sd": {
-  "phylo_distance": 0.030373901321411437,
-  "genome_wide_dnds": 0.00829771683948117,
-  "protein_length": 14.097262145537341,
-  "genomic_gc": 2.4774180107523236
+  "phylo_distance": 0.03057114277039185,
+  "genome_wide_dnds": 0.008408718602808894,
+  "protein_length": 11.584280536811754,
+  "genomic_gc": 2.4999131929373513
  },
  "fill_values": {
-  "phylo_distance": 0.38474012003200003,
-  "genome_wide_dnds": 0.08062378931022099,
-  "protein_length": 488.96,
-  "genomic_gc": 42.82
+  "phylo_distance": 0.385768121775,
+  "genome_wide_dnds": 0.08042235506240528,
+  "protein_length": 490.6666666666667,
+  "genomic_gc": 42.895833333333336
  },
  "coefficients": {
-  "phylo_distance": 0.13369367266715454,
-  "genome_wide_dnds": 0.9338574723272823,
-  "protein_length": 0.0783737045709399,
-  "genomic_gc": 1.661880754370887
+  "phylo_distance": 0.2377820328551245,
+  "genome_wide_dnds": 0.9174545014631167,
+  "protein_length": 1.0472172712736436,
+  "genomic_gc": 1.4262451961882623
  },
- "intercept": 0.10766611310913173
+ "intercept": -0.02710921327318442
 }

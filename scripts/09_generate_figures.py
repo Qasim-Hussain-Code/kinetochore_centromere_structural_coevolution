@@ -84,9 +84,11 @@ def figure_one(summary, secondary):
         print("  figure 1 skipped, control 1 has not been run")
         return
     pretty = {
-        "control1 discovery": "$\\it{Jamesozyma}$\n(fitted here)",
+        "control1 discovery": "$\\it{Jamesozyma}$\n(in sample)",
         "control1 held_out_budding_yeast": "other budding yeasts\n(never seen)",
         "control1 held_out_budding_yeast, genera resampled": "same, whole genera\nresampled",
+        "control1 held_out_budding_yeast, missing proteins pooled":
+            "with the species\nlacking a protein",
         "control1 cross_clade": "distant fungi\n(never seen)",
     }
     # the distant fungi carry no centromere label, so "all unseen species" is the same
@@ -94,6 +96,7 @@ def figure_one(summary, secondary):
     rows = rows[rows["analysis"].isin(pretty) & (rows["n_species"] > 0)].copy()
     rows["label"] = rows["analysis"].map(pretty)
     rows["kind"] = np.where(rows["analysis"] == "control1 discovery", "fitted", "held")
+    rows.loc[rows["analysis"].str.endswith("missing proteins pooled"), "kind"] = "pooled"
 
     # the same frozen scores against the labels the other ancestral states give
     if secondary is not None and "analysis" in secondary:
@@ -110,8 +113,14 @@ def figure_one(summary, secondary):
             d["n_positive"] = d["held_out_positive"]
             rows = pd.concat([rows, d[["analysis", "label", "kind", "n_species", "n_positive",
                                        "auroc", "auroc_lo", "auroc_hi"]]], ignore_index=True)
-    rows = rows.iloc[::-1].reset_index(drop=True)
-    colour_of = {"fitted": ORANGE, "held": BLUE, "relabelled": INK_SOFT}
+    # top to bottom: the clade it was fitted on, the main result, then the variations
+    order = ["control1 discovery", "control1 held_out_budding_yeast",
+             "control1 held_out_budding_yeast, genera resampled",
+             "control1 held_out_budding_yeast, missing proteins pooled",
+             "control1 cross_clade", "D whole tree", "D genus median", "D their tree"]
+    rows["rank"] = rows["analysis"].map({a: i for i, a in enumerate(order)})
+    rows = rows.sort_values("rank", ascending=False).reset_index(drop=True)
+    colour_of = {"fitted": ORANGE, "held": BLUE, "pooled": BLUE, "relabelled": INK_SOFT}
 
     fig, ax = plt.subplots(figsize=(6.4, 0.62 * len(rows) + 1.5))
     for i, r in rows.iterrows():
@@ -120,8 +129,12 @@ def figure_one(summary, secondary):
         hi = r["auroc_hi"] if r["auroc_hi"] == r["auroc_hi"] else r["auroc"]
         ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round",
                 zorder=2)
+        # an open circle for the two rows that are not a fair test of transfer, the clade
+        # the model was fitted on and the scores that pool over missing proteins
+        hollow = r["kind"] in ("fitted", "pooled")
         ax.plot([r["auroc"]], [i], "o", color=colour, markersize=9,
-                markeredgecolor="white", markeredgewidth=1.6, zorder=3)
+                markerfacecolor="white" if hollow else colour,
+                markeredgecolor=colour if hollow else "white", markeredgewidth=1.6, zorder=3)
         ax.annotate("%.2f [%.2f, %.2f]" % (r["auroc"], lo, hi),
                     (max(hi, r["auroc"]), i), xytext=(9, 0),
                     textcoords="offset points", va="center", fontsize=8, color=INK)
@@ -142,7 +155,7 @@ def figure_one(summary, secondary):
     ax.grid(axis="y", visible=False)
     ax.set_ylim(-0.6, len(rows) - 0.3)
     handles = [plt.Line2D([], [], color=ORANGE, marker="o", linestyle="-", linewidth=2,
-                          markersize=8, label="fitted on this genus"),
+                          markersize=8, markerfacecolor="white", label="fitted on this genus"),
                plt.Line2D([], [], color=BLUE, marker="o", linestyle="-", linewidth=2,
                           markersize=8, label="held out, main labels"),
                plt.Line2D([], [], color=INK_SOFT, marker="o", linestyle="-", linewidth=2,
@@ -216,7 +229,8 @@ def figure_two(perm_draws, patch_draws, perm, patches):
             ax.plot([p95, p95], [0, top * 1.06], color=INK_SOFT, linewidth=1.2,
                     linestyle=(0, (4, 3)), label="95th percentile %.2f" % p95)
             ax.plot([obs, obs], [0, top * 1.06], color=ORANGE, linewidth=2.2, zorder=5)
-            ax.annotate("real DNA interface %.2f" % obs, (obs, top * 1.06),
+            # this is the radical fraction alone, so it is not the 0.55 of the whole model
+            ax.annotate("radical fraction at the\nreal DNA interface %.2f" % obs, (obs, top * 1.06),
                         xytext=(0, 2), textcoords="offset points", fontsize=8,
                         color=ORANGE, ha="center", va="bottom", fontweight="bold")
             if h3 == h3:
@@ -314,7 +328,7 @@ def figure_four(leak_summary, leak_features):
     # the three are not alike, the first is a mean over 200 random training sets, the
     # second the frozen model, and the third is fitted and scored on the same species
     bars = [
-        ("fitted on 7 random species\n(mean of 200 splits)", s["naive_random_split_auroc"], ORANGE),
+        ("fitted on 7 random species\n(mean and middle 95% of 200)", s["naive_random_split_auroc"], ORANGE),
         ("fitted on $\\it{Jamesozyma}$\n(the frozen model)", s["clade_split_auroc"], BLUE),
         ("assembly metrics only\n(fitted and scored on all)", s["assembly_only_auroc"], AQUA),
     ]
@@ -323,7 +337,13 @@ def figure_four(leak_summary, leak_features):
         if val != val:
             continue
         ax.barh(i, val, height=0.52, color=colour, edgecolor="white", linewidth=1.4)
-        ax.annotate("%.2f" % val, (val, i), xytext=(6, 0), textcoords="offset points",
+        right = val
+        if i == 0 and "naive_split_auroc_p97_5" in s.index:
+            # the middle 95 per cent of the 200 random splits
+            lo, hi = s["naive_split_auroc_p2_5"], s["naive_split_auroc_p97_5"]
+            ax.plot([lo, hi], [i, i], color=INK, linewidth=1.2, zorder=4)
+            right = max(val, hi)
+        ax.annotate("%.2f" % val, (right, i), xytext=(6, 0), textcoords="offset points",
                     va="center", fontsize=8.5, color=INK)
     ax.axvline(0.5, color=INK_SOFT, linewidth=1, linestyle=(0, (4, 3)))
     ax.annotate("chance", (0.5, len(bars) - 0.42), xytext=(4, 0),
@@ -420,6 +440,12 @@ def figure_five(labels):
     depths, y = tree_positions(tree)
     tips = tree.get_terminals()
     lab = labels.set_index(labels["species"].str.replace(" ", "_"))
+    # the species step 03 could not score, because one of the interface proteins was not found
+    unscored = set()
+    scores_file = path("results", "frozen_scores.tsv")
+    if os.path.exists(scores_file):
+        sc = pd.read_csv(scores_file, sep="\t")
+        unscored = set(sc.loc[sc["split"] == "missing_protein", "species"])
 
     fig, (axt, axd) = plt.subplots(1, 2, figsize=(7.4, 0.118 * len(tips) + 1.3), sharey=True,
                                    gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.01})
@@ -431,9 +457,26 @@ def figure_five(labels):
     deepest = max(depths[t] for t in tips)
     for t in tips:
         # the name from the label table, so Arxiozyma sp. VP_05 keeps its underscore
-        axt.text(deepest * 1.03, y[t], lab.loc[t.name, "species"], fontsize=4.6, va="center",
-                 style="italic",
+        name = lab.loc[t.name, "species"]
+        axt.text(deepest * 1.03, y[t], name, fontsize=4.6, va="center", style="italic",
+                 color="#9a9a9a" if name in unscored else INK,
                  fontweight="bold" if lab.loc[t.name, "genus"] == "Jamesozyma" else "normal")
+
+    # the whole genome duplication sits on the stem of the clade that holds S. cerevisiae
+    # and V. polyspora, the two species usually taken to span the duplicated lineage
+    pair = [t for t in tips if t.name in ("Saccharomyces_cerevisiae", "Vanderwaltozyma_polyspora")]
+    if len(pair) == 2:
+        wgd = tree.common_ancestor(pair)
+        trail = tree.get_path(wgd)
+        parent = trail[-2] if len(trail) > 1 else tree.root
+        x_mid = (depths[parent] + depths[wgd]) / 2
+        axt.plot([x_mid], [y[wgd]], "s", color=INK, markersize=3.2, zorder=5)
+        axt.text(x_mid, y[wgd] - 0.9, "WGD", fontsize=5, ha="center", va="bottom", color=INK)
+
+    # a scale bar under the tree, 0.1 substitutions per site
+    bar_y = len(tips) + 0.6
+    axt.plot([0, 0.1], [bar_y, bar_y], color=INK, linewidth=0.8)
+    axt.text(0.05, bar_y + 0.4, "0.1 substitutions per site", fontsize=5, ha="center", va="top")
     axt.set_xlim(0, deepest * 1.7)
     axt.axis("off")
 
@@ -448,31 +491,43 @@ def figure_five(labels):
         v = cens.loc[cens["Species"] == r["species"], "CDEII_Length"].dropna().values
         axd.plot(v, [y[t]] * len(v), "|", color="#9a9a9a", markersize=3.2,
                  markeredgewidth=0.6, zorder=2)
+        # a species alone in its genus is measured against the whole tree, drawn dotted
+        alone = bool(r.get("only_species_in_genus", False))
         axd.plot([r["ancestral_median"]] * 2, [y[t] - 0.42, y[t] + 0.42], color=INK,
-                 linewidth=0.9, zorder=3)
+                 linewidth=0.9, zorder=3, linestyle=(0, (1, 1)) if alone else "-")
         axd.plot([r["cdeii_median"]], [y[t]], "o", color=colour[r["label_class"]],
                  markersize=3.4, markeredgecolor="white", markeredgewidth=0.4, zorder=4)
     axd.set_xlim(20, 205)
-    axd.set_ylim(len(tips) - 0.3, -0.7)
+    # room under the last species for the scale bar
+    axd.set_ylim(len(tips) + 1.2, -0.7)
     axd.set_xlabel("CDEII length (bp)")
     axd.grid(axis="y", visible=False)
     axd.tick_params(axis="y", left=False, labelleft=False)
     axd.spines["left"].set_visible(False)
 
+    # counted over the species drawn, M. bulderi has no genome and is not on the tree
+    drawn = lab.loc[[t.name for t in tips]]
     handles = [plt.Line2D([], [], color=colour[k], marker="o", linestyle="", markersize=5,
                           label="%s, species median (%d)"
-                          % (k, int((labels["label_class"] == k).sum())))
+                          % (k, int((drawn["label_class"] == k).sum())))
                for k in ("ancestral", "bimodal", "transitioned")]
     handles += [plt.Line2D([], [], color="#9a9a9a", marker="|", linestyle="", markersize=6,
                            label="one centromere"),
                 plt.Line2D([], [], color=INK, marker="|", linestyle="", markersize=7,
-                           markeredgewidth=1.2, label="ancestral length the label is measured from"),
-                plt.Line2D([], [], linestyle="", label="bold: the discovery genus")]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.985), ncol=2,
-               fontsize=6.5, frameon=False)
+                           markeredgewidth=1.2, label="genus root length the label is measured from"),
+                plt.Line2D([], [], color=INK, linestyle=(0, (1, 1)), linewidth=0.9,
+                           label="whole tree estimate, for a genus of one species"),
+                plt.Line2D([], [], linestyle="", label="bold: the discovery genus"),
+                plt.Line2D([], [], linestyle="",
+                           label="grey name: not scored, an interface protein was not found"),
+                plt.Line2D([], [], color=INK, marker="s", linestyle="", markersize=3.5,
+                           label="WGD: the whole genome duplication")]
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.985), ncol=3,
+               fontsize=6.0, frameon=False, columnspacing=1.2)
     fig.suptitle("CDEII length of every annotated centromere, on the species tree",
                  x=0.01, y=0.998, ha="left", fontsize=10.5)
-    fig.subplots_adjust(top=0.955)
+    # the legend has four rows now, so the plot starts lower
+    fig.subplots_adjust(top=0.945)
     save(fig, "figure5_labels_on_tree")
 
 

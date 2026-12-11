@@ -30,6 +30,16 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+# the steps are compared as text, so a 4 has to become 04 or no step would match
+pad_step () {
+    case "$1" in
+        ''|*[!0-9]*) echo "run_all.sh: $2 needs a step number from 01 to 09, not '$1'" >&2; exit 1 ;;
+    esac
+    printf "%02d" "$((10#$1))"
+}
+FROM=$(pad_step "$FROM" --from)
+if [ -n "$ONLY" ]; then ONLY=$(pad_step "$ONLY" --only); fi
+
 ################## check this computer ##################
 PY="${KCSC_PYTHON:-python}"
 if ! command -v "$PY" > /dev/null; then

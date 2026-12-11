@@ -1,6 +1,6 @@
 feature	spearman_with_label	worst_assembly_metric	spearman_with_assembly	fail_flagged
-radical_frac	0.08852687899317267	number_of_contigs	0.11974862263192645	True
-net_charge_shift	-0.0496168102355189	gc_percent	-0.12301062073446083	True
-conserved_site_shift	0.18648157798597276	number_of_contigs	0.22997022991362348	True
-indel_burden	-0.3430123592052574	gc_percent	-0.2371118308890179	False
-interface_dnds_ratio	0.11562994676477019	number_of_contigs	0.29577716567101525	True
+radical_frac	0.16635204877197257	number_of_contigs	0.15492589903838613	False
+net_charge_shift	-0.11368641491213598	gc_percent	-0.07233156074299096	False
+conserved_site_shift	0.15348243842358414	number_of_contigs	0.19617297946442624	True
+indel_burden	-0.2617906584553167	gc_percent	-0.35555128116081314	True
+interface_dnds_ratio	0.0901835346287513	number_of_contigs	0.2786422314139734	True

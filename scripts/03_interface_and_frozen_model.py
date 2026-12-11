@@ -31,6 +31,7 @@ from lib_kcsc import (
     TARGETS,
     ancestral_lengths,
     ensure_dir,
+    genus_root_without_self,
     entropy_of,
     grantham,
     log_resources,
@@ -326,20 +327,23 @@ def stage_labels():
         })
     d = pd.DataFrame(rows)
 
-    # what CDEII length the rest of the genus expects for each species
+    # what CDEII length the genus started from, one number per genus
     #
-    # the species itself is always left out, otherwise it would be compared against a
-    # number it helped produce. the comparison stays inside the genus on purpose.
-    # across the whole family CDEII runs from 30 to 193 bp, so an estimate drawn from the
-    # whole tree gets pulled around by distant relatives. inside a genus the length barely
-    # moves, which is what makes a species that has moved stand out.
+    # the comparison stays inside the genus on purpose. across the whole family CDEII runs
+    # from 30 to 193 bp, so an estimate drawn from the whole tree gets pulled around by
+    # distant relatives. inside a genus the length barely moves, which is what makes a
+    # species that has moved stand out.
     #
     # the nearest relatives alone are not enough either. J. spencerorum sits next to
     # J. jinghongensis, which is itself halfway through the same transition, so a
     # comparison with the sister branch alone would hide exactly what we are looking for.
     #
-    # relatives are weighted by how close they sit on the tree, and length is handled on a
-    # log scale, which is how a brownian walk on a size behaves
+    # the genus root is worked out from every species of the genus, the one being labelled
+    # among them, so a species that moved pulls the root a little towards itself.
+    # the same root with each species left out is written next to it, and the labels it
+    # would give are counted in results/label_sensitivity.tsv
+    #
+    # length is handled on a log scale, which is how a brownian walk on a size behaves
     tree_file = path("results", "species_tree.treefile")
     if os.path.exists(tree_file):
         # one ancestral length per genus, taken at the node where that genus last shared
@@ -348,6 +352,7 @@ def stage_labels():
         tree = read_tree_newick(tree_file)
         key = [s.replace(" ", "_") for s in d["species"]]
         whole_tree, genus_root = ancestral_lengths(tree, dict(zip(key, d["cdeii_median"])))
+        without_self = genus_root_without_self(tree, dict(zip(key, d["cdeii_median"])))
 
         # a genus with one species has no ancestral state of its own, so the whole tree
         # has to answer for it, and those species are marked so a reader can see which
@@ -356,6 +361,10 @@ def stage_labels():
         d["ancestral_median_whole_tree"] = whole
         d["ancestral_from_genus_root"] = [genus_root.get(k, np.nan) for k in key]
         d["only_species_in_genus"] = d["ancestral_from_genus_root"].isna()
+        # a genus of one falls back on the whole tree here too, as it does for the label
+        d["ancestral_from_genus_root_without_self"] = [
+            without_self.get(k, w if r.only_species_in_genus else np.nan)
+            for k, w, r in zip(key, whole, d.itertuples())]
         outside = [r.ancestral_from_genus_root if r.ancestral_from_genus_root ==
                    r.ancestral_from_genus_root else w
                    for r, w in zip(d.itertuples(), whole)]
@@ -393,6 +402,8 @@ def stage_labels():
             ("genus root, used for the label", "ancestral_median", None),
             ("whole tree, species left out", "ancestral_median_whole_tree",
              "transition_state_whole_tree"),
+            ("genus root, species left out", "ancestral_from_genus_root_without_self",
+             "transition_state_genus_root_without_self"),
             ("plain genus median", None, "transition_state_genus_median")):
         if col is None:
             anc = d.groupby("genus")["cdeii_median"].transform("median")
@@ -706,6 +717,17 @@ def stage_score(frozen, data):
             return "cross_clade"
         return "held_out_budding_yeast"
     d["split"] = [split_of(s) for s in d["species"]]
+
+    # a held out species that lacks one of the proteins with a DNA interface is not scored
+    # the plan says an orthologue that cannot be recovered is not imputed, and pooling the
+    # features over the proteins that are left is a way of imputing it. its score is still
+    # written down, so the table shows what the model would have said
+    with_interface = [g for g in TARGETS if "%s_radical_frac" % g in d.columns]
+    d["proteins_missing"] = [
+        ",".join(g for g in with_interface if r["%s_radical_frac" % g] != r["%s_radical_frac" % g])
+        for _i, r in d.iterrows()]
+    lacking = (d["proteins_missing"] != "") & (d["split"] != "discovery")
+    d.loc[lacking, "split"] = "missing_protein"
     d.to_csv(path("results", "frozen_scores.tsv"), sep="\t", index=False)
     for name, g in d.groupby("split"):
         print("  %-24s %3d species, %2d positive" % (name, len(g), int(g["transition_state"].sum())))

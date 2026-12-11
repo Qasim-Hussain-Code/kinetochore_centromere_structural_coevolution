@@ -2,12 +2,15 @@
 # sets our tree, our labels and our selection tests against what Helsen et al. published
 # with the paper, a few seconds
 #
-# they put their species tree (1,270 protein markers, LG+G4) and their aBSREL results for
-# Jamesozyma on figshare, and step 01 downloads both. three comparisons come out of it
+# they put their species tree (1,270 protein markers, LG+G4), their aBSREL results for
+# Jamesozyma and their protein sequences on figshare, and step 01 downloads them. four
+# comparisons come out of it
 #   the two trees, split by split, and whether each genus comes out as one clade in each
 #   the labels again, with the ancestral CDEII lengths worked out on their tree instead of
 #   ours, and the frozen scores measured against those labels
-#   the aBSREL branches, ours next to theirs, matched by the species each branch separates
+#   the five proteins, species by species, found here, found there, and how alike they are
+#   the aBSREL branches, ours next to theirs, matched by the species each branch separates,
+#   and every branch their 20 deposited runs call significant
 #
 # nothing here feeds back into the frozen model or the controls
 #
@@ -29,6 +32,7 @@ from lib_kcsc import (
     bootstrap_ci,
     log_resources,
     path,
+    read_fasta,
     read_tree_newick,
     root_newick,
 )
@@ -50,6 +54,12 @@ def norm(name):
 
 def figshare(name):
     return path("data", "raw", "figshare", name)
+
+
+# the one genome the two sides call by different names. their Yueomyces_spHY-2023a is
+# GCA_030179955.1, which NCBI and the atlas call Yueomyces silvicola, and its Cbf1 is the
+# same 402 residues in both
+PAPER_ALIASES = {"yueomycessphy2023a": "yueomycessilvicola"}
 
 
 ################## the two trees ##################
@@ -162,7 +172,9 @@ def labels_on_paper_tree(trees, labels, summary):
     whole, genus_root = ancestral_lengths(tree, dict(zip(key, labels["cdeii_median"])))
 
     # the same rule as step 03: the genus root where there is one, the whole tree for a
-    # genus of one species, the genus median for a species missing from the tree
+    # genus of one species. the genus root is one number for the whole genus, so a species
+    # missing from this tree, such as Y. silvicola, still gets the root its relatives give
+    # the genus median is only used when no species of the genus is on the tree at all
     anc = pd.Series([genus_root.get(k, whole.get(k, np.nan)) for k in key], index=labels.index)
     anc = anc.fillna(labels.groupby("genus")["cdeii_median"].transform("median"))
     bimodal = labels["label_class"] == "bimodal"
@@ -211,6 +223,88 @@ def labels_on_paper_tree(trees, labels, summary):
         {"measure": "transfer AUROC, labels from their tree", "value": round(a, 4),
          "note": "95 per cent interval %.3f to %.3f" % (lo, hi)},
     ]
+
+
+################## the five proteins against theirs ##################
+def identity_with(ours, theirs):
+    # a local alignment, because our reading frame can run on past the gene or stop short
+    # of it. back come the identity over the aligned residues and how much of their
+    # sequence the alignment covers
+    from Bio import Align
+    from Bio.Align import substitution_matrices
+
+    aligner = Align.PairwiseAligner()
+    aligner.mode = "local"
+    aligner.substitution_matrix = substitution_matrices.load("BLOSUM62")
+    aligner.open_gap_score = -11
+    aligner.extend_gap_score = -1
+    aln = aligner.align(ours, theirs)[0]
+    same = cols = 0
+    for (a0, a1), (b0, b1) in zip(*aln.aligned):
+        for i, j in zip(range(a0, a1), range(b0, b1)):
+            cols += 1
+            same += ours[i] == theirs[j]
+    return same / max(cols, 1), cols / max(len(theirs), 1)
+
+
+def compare_orthologues(labels, summary):
+    print("")
+    print("################## our five proteins against theirs ##################")
+    shown_as = {norm(s): s for s in labels["species"]}
+    rows = []
+    for gene in GENES:
+        f = figshare("paper_proteins_%s.fasta" % gene)
+        mine_file = path("data", "interim", "orthologs", "%s.faa" % gene)
+        if not os.path.exists(f) or not os.path.exists(mine_file):
+            continue
+        # their files hold a second copy for a few hybrid species, Zygosaccharomyces_sapae_2,
+        # and mark one partial sequence, Arxiozyma_bovina_Fragment. both are kept and each
+        # of ours is compared with the closest of them
+        theirs = {}
+        for name, seq in read_fasta(f).items():
+            seq = seq.replace("-", "")
+            if not seq:
+                continue
+            key = norm(re.sub(r"_(2|Fragment)$", "", name))
+            key = PAPER_ALIASES.get(key, key)
+            theirs.setdefault(key, []).append((seq, name.endswith("_Fragment")))
+        mine = {norm(k): v for k, v in read_fasta(mine_file).items()}
+        for sp in labels["species"]:
+            k = norm(sp)
+            here, there = mine.get(k), theirs.get(k, [])
+            rec = {"gene": gene, "species": shown_as.get(k, sp), "found_here": here is not None,
+                   "found_there": bool(there), "copies_there": len(there),
+                   "fragment_there": any(fr for _s, fr in there),
+                   "length_here": len(here) if here else np.nan,
+                   "length_there": max(len(s) for s, _fr in there) if there else np.nan,
+                   "identity": np.nan, "coverage_of_theirs": np.nan}
+            if here and there:
+                best = max((identity_with(here, s) for s, _fr in there), key=lambda t: t)
+                rec["identity"], rec["coverage_of_theirs"] = best
+            rows.append(rec)
+        g = [r for r in rows if r["gene"] == gene]
+        both = [r for r in g if r["found_here"] and r["found_there"]]
+        only_there = [r["species"] for r in g if r["found_there"] and not r["found_here"]]
+        print("  %-6s of %d labelled species, found in both %d, only here %d, only there %d,"
+              " identity median %.3f"
+              % (gene, len(g), len(both), sum(r["found_here"] and not r["found_there"] for r in g),
+                 len(only_there), float(np.median([r["identity"] for r in both])) if both else np.nan))
+        if only_there:
+            print("         only in theirs: %s" % ", ".join(only_there))
+        summary += [
+            {"measure": "%s found in both, labelled species" % gene, "value": len(both)},
+            {"measure": "%s found only here" % gene,
+             "value": sum(r["found_here"] and not r["found_there"] for r in g)},
+            {"measure": "%s found only in theirs" % gene, "value": len(only_there),
+             "note": ", ".join(only_there)},
+            {"measure": "%s identity where both found, median" % gene,
+             "value": round(float(np.median([r["identity"] for r in both])), 4) if both else np.nan,
+             "note": "%d of %d at 0.99 or more"
+                     % (sum(r["identity"] >= 0.99 for r in both), len(both))},
+        ]
+    if rows:
+        pd.DataFrame(rows).to_csv(path("results", "orthologs_vs_paper.tsv"), sep="\t",
+                                  index=False)
 
 
 ################## the selection tests against theirs ##################
@@ -299,6 +393,42 @@ def compare_selection(labels, summary):
     ]
 
 
+def paper_significant_branches(labels, summary):
+    # every branch their deposited aBSREL runs call significant, for all 20 proteins, so the
+    # P values in their Fig. 4d can be found in the files
+    shown_as = {norm(s): s for s in labels["species"]}
+    rows = []
+    for f in sorted(os.listdir(figshare(""))):
+        if not (f.startswith("paper_absrel_") and f.endswith(".json")):
+            continue
+        result = json.load(open(figshare(f)))
+        protein = f[len("paper_absrel_"):-len(".json")].replace("other_", "")
+        t = hyphy_tree(result["input"]["trees"]["0"])
+        tested = result["branch attributes"]["0"]
+        for node in t.postorder_node_iter():
+            if node is t.seed_node:
+                continue
+            name = node.taxon.label if node.is_leaf() else node.label
+            p = tested.get(name, {}).get("Corrected P-value")
+            if p is None or p >= 0.05:
+                continue
+            below = sorted(shown_as.get(norm(leaf.taxon.label), leaf.taxon.label)
+                           for leaf in node.leaf_iter())
+            rows.append({"protein_in_their_files": protein, "branch": ", ".join(below),
+                         "corrected_p": p})
+    if not rows:
+        return
+    d = pd.DataFrame(rows).sort_values(["corrected_p"])
+    d.to_csv(path("results", "paper_absrel_significant.tsv"), sep="\t", index=False)
+    print("")
+    print("  every branch their %d deposited aBSREL runs call significant:"
+          % len([f for f in os.listdir(figshare("")) if f.startswith("paper_absrel_")]))
+    for r in d.itertuples():
+        print("    %-7s %-52s %.2g" % (r.protein_in_their_files, r.branch[:52], r.corrected_p))
+    summary.append({"measure": "significant aBSREL branches in all their deposited runs",
+                    "value": len(d), "note": ", ".join("%.2g" % p for p in d["corrected_p"])})
+
+
 def main():
     ap = argparse.ArgumentParser(description="compare our tree, labels and selection tests "
                                              "with what Helsen et al. published")
@@ -312,7 +442,9 @@ def main():
     trees, _ = load_both_trees(labels)
     compare_trees(trees, labels, summary)
     labels_on_paper_tree(trees, labels, summary)
+    compare_orthologues(labels, summary)
     compare_selection(labels, summary)
+    paper_significant_branches(labels, summary)
 
     pd.DataFrame(summary).to_csv(path("results", "comparison_with_paper.tsv"), sep="\t",
                                  index=False)

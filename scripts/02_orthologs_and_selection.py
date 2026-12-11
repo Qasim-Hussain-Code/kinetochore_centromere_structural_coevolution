@@ -368,11 +368,27 @@ def stage_search(jobs, force, limit):
     print("  each genome is downloaded, searched and then deleted")
 
     work = [(r.species, r.accession, force) for r in species.itertuples()]
-    done = 0
+    done, failed = 0, []
     with mp.Pool(jobs) as pool:
         for sp, acc, msg, secs in pool.imap_unordered(search_one_genome, work):
             done += 1
             print("  [%3d/%3d] %-38s %s (%.0fs)" % (done, len(work), sp[:38], msg, secs))
+            if msg.startswith(("failed", "no genome fasta")):
+                failed.append((sp, acc))
+
+    # a download that breaks off, or a disk that fills up, used to leave a genome out
+    # and the run went on without it, so a failed genome gets one more try, on its own,
+    # and if it fails again the stage stops
+    still_missing = []
+    for sp, acc in failed:
+        sp, acc, msg, secs = search_one_genome((sp, acc, force))
+        print("  again     %-38s %s (%.0fs)" % (sp[:38], msg, secs))
+        if msg.startswith(("failed", "no genome fasta")):
+            still_missing.append(sp)
+    if still_missing:
+        raise SystemExit("could not search %d of the genomes: %s\n"
+                         "run this stage again, the genomes already done are skipped"
+                         % (len(still_missing), ", ".join(still_missing)))
 
 
 ################## collecting the orthologues ##################

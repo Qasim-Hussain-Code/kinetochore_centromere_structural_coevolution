@@ -316,6 +316,8 @@ def figure_four(leak_summary, leak_features):
     ax.set_xlabel("AUROC")
     ax.set_title("a  How much the split itself buys you", loc="left")
     ax.grid(axis="y", visible=False)
+    # keep the grid lines behind the bars
+    ax.set_axisbelow(True)
 
     ax = axes[1]
     if leak_features is not None and len(leak_features):
@@ -407,7 +409,8 @@ def figure_five(labels):
                      linewidth=0.5)
     deepest = max(depths[t] for t in tips)
     for t in tips:
-        axt.text(deepest * 1.03, y[t], t.name.replace("_", " "), fontsize=4.6, va="center",
+        # the name from the label table, so Arxiozyma sp. VP_05 keeps its underscore
+        axt.text(deepest * 1.03, y[t], lab.loc[t.name, "species"], fontsize=4.6, va="center",
                  style="italic",
                  fontweight="bold" if lab.loc[t.name, "genus"] == "Jamesozyma" else "normal")
     axt.set_xlim(0, deepest * 1.7)

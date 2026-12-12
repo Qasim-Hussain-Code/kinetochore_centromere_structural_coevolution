@@ -1926,11 +1926,11 @@
  "timers":{
    "Baseline model fitting":{
      "order":2,
-     "timer":1
+     "timer":2
     },
    "Complexity analysis":{
      "order":3,
-     "timer":1797070639
+     "timer":1797082836
     },
    "Full adaptive model fitting":{
      "order":4,
@@ -1938,15 +1938,15 @@
     },
    "Overall":{
      "order":0,
-     "timer":69
+     "timer":63
     },
    "Preliminary model fitting":{
      "order":1,
-     "timer":1
+     "timer":0
     },
    "Testing for selection":{
      "order":5,
-     "timer":25
+     "timer":24
     }
   }
 }

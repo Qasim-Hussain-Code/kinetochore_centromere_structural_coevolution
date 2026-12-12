@@ -11,13 +11,13 @@ CBF1	Jamesozyma jinghongensis, Jamesozyma spencerorum	0.02998687691423763	0.0310
 CBF1	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 CBF1	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma gamospora	0.0004573861318445394	0.1246848584236621	True	False	4	0.0004573861318445394	0.0006018450414145837	4
-NDC10	Jamesozyma hellenica	0.0009724256526189023	0.008849182249256127	True	True	4	0.0006305418089375125	0.001200312765683997	4
+NDC10	Jamesozyma hellenica	0.0009724256526189023	0.008849182249256127	True	True	4	0.0009724256526189023	0.001200312765683997	4
 NDC10	Jamesozyma jinghongensis	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma lodderae	0.5916034223184377	1.0	False	False	4	0.4434655764812523	0.5916034223184377	0
 NDC10	Jamesozyma piceae	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
-NDC10	Jamesozyma gamospora, Jamesozyma hellenica	0.01082214249940633	0.1822511018905817	True	False	4	0.003393142763328305	0.0171364738426068	4
+NDC10	Jamesozyma gamospora, Jamesozyma hellenica	0.01082214249940633	0.1822511018905817	True	False	4	0.01082214249940633	0.0171364738426068	4
 NDC10	Jamesozyma jinghongensis, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
@@ -39,11 +39,11 @@ CSE4	Jamesozyma lodderae	1.0	1.0	False	False	4	1.0	1.0	0
 CSE4	Jamesozyma piceae	1.0	1.0	False	False	4	1.0	1.0	0
 CSE4	Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 CSE4	Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
-CSE4	Jamesozyma gamospora, Jamesozyma hellenica	0.1195095788961564	0.08061212034443083	False	False	4	0.1187211334757836	0.1195095788961564	0
+CSE4	Jamesozyma gamospora, Jamesozyma hellenica	0.1195095788961564	0.08061212034443083	False	False	4	0.1188833524954869	0.1195095788961564	0
 CSE4	Jamesozyma jinghongensis, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 CSE4	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 CSE4	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
-MIF2	Jamesozyma hellenica	0.0610865892890074	1.0	False	False	4	0.0610865892890074	0.1229330087650646	0
+MIF2	Jamesozyma hellenica	0.0610865892890074	1.0	False	False	4	0.05901400175903604	0.067800120699408	0
 MIF2	Jamesozyma jinghongensis	1.0	1.0	False	False	4	1.0	1.0	0
 MIF2	Jamesozyma lodderae	1.0	1.0	False	False	4	1.0	1.0	0
 MIF2	Jamesozyma piceae	1.0	1.0	False	False	4	1.0	1.0	0
@@ -51,4 +51,4 @@ MIF2	Jamesozyma rosinii	1.0	1.0	False	False	4	0.9218418031065424	1.0	0
 MIF2	Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 MIF2	Jamesozyma jinghongensis, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 MIF2	Jamesozyma piceae, Jamesozyma rosinii	0.8111010403489872	1.0	False	False	4	0.807480809929038	1.0	0
-MIF2	Jamesozyma hellenica, Jamesozyma piceae, Jamesozyma rosinii	0.2222079010191456	1.0	False	False	4	0.2203886525998815	0.8199683602118111	0
+MIF2	Jamesozyma hellenica, Jamesozyma piceae, Jamesozyma rosinii	0.2222079010191456	1.0	False	False	4	0.219415144678738	1.0	0

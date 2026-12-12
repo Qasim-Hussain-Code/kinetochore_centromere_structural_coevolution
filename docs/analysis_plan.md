@@ -1238,3 +1238,13 @@ except the step times, the fits on 2, 4 and 8 threads and the run times aBSREL w
 output. The single thread P values were the same to the last digit. On more threads the Cbf1
 branch of J. spencerorum reached 0.0040 this time, against 0.0032 in the run of amendment 15,
 and every branch stayed significant in all four fits. The committed files come from this run.
+
+#### A clean run with the CDEI study
+
+The repository was cloned afresh at commit 1b64674, which adds step 10, the study of
+`docs/cdei_plan.md`, and run from start to finish with `--jobs 6 --threads 8`. The 13 tests
+passed first. The run took 1 h 55 min, 1 h 10 min of it the species tree, and used at most
+1.2 GB of memory. Every committed file came back byte for byte, the four CDEI tables and
+figure 6 among them, except the step times, the fits on 2, 4 and 8 threads and the run times
+aBSREL writes into its output. The single thread P values were the same to the last digit, and
+every branch stayed significant in all four fits. The committed files come from this run.

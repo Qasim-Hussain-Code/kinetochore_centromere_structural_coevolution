@@ -1150,3 +1150,80 @@ three kinds: the step times, the fits on 2, 4 and 8 threads, whose P values move
 run as described above, and the aBSREL output files, which record their own run times and the
 path of the alignment. The single thread P values came back the same to the last digit. The
 ranges in the table above are those of this run, and the committed files come from it.
+
+### 2026-12-12, amendment 16: three more questions asked after the result, and tests
+
+Three more analyses and a set of tests, all added with the results known. None changes the
+main result, and each is labelled in `results/secondary_analyses.tsv` for what it is.
+
+#### Labels from length classes on the whole tree
+
+The genus root of amendment 9 is worked out from the species of the genus alone, so in a genus
+with two length regimes it lands between them: 137.2 bp in Lachancea, between groups at 83 to
+94 bp and 163 to 164 bp. As a sensitivity check, CDEII medians are put into classes 10 bp wide,
+the paper's step, and the class at each genus root is reconstructed on the whole tree, so the
+sister genera count too, with a Markov model of one rate fitted by maximum likelihood. Two
+versions were fitted, one stepping a single class at a time (log likelihood -181.6) and one
+able to jump to any class (-119.2), and the one that fits better, with jumps, is used. A genus
+of one species takes the node above it. A species is positive when its median lies 8 bp or
+more from the class at its genus root, or when it is bimodal. The roots of both versions are in
+`results/genus_roots_discrete.tsv`.
+
+The Lachancea root moves to 160 bp, at a probability of 1.00, so L. kluyveri is ancestral and
+the ten species near 94 bp are positive, which is how Fig. 2b of the paper draws it. L. cidri
+and L. fermentati stay positive, as bimodal species. The
+Jamesozyma root is 50 bp, so J. spencerorum and J. jinghongensis are both positive, as they
+were when the model was fitted, and Hagleromyces, at 130 bp like its sister genera, is
+ancestral. Three roots are uncertain: Yueomyces at 30 bp and Henningerozyma at 190 bp, each
+with a probability near 0.3, and Cylindricascospora and Oligophagozyma at 80 bp, at 0.52.
+The labels count 20 positives of 133. Against them the frozen scores give an AUROC of 0.649
+(0.495 to 0.790) on the 117 held out species, 16 of them positive and 11 of those Lachancea,
+with a sister clade p of 0.203. It is the highest of the label variants, and its interval
+still reaches below chance.
+
+#### Every genus left out in turn
+
+The frozen model was fitted on seven species, so its failure could come from that thin start
+rather than from the features. Here the same logistic model is fitted on every genus but one
+and scores the genus left out, for each of the 23 genera in turn, on the 124 species with all
+four proteins, 21 of them positive. No model sees the genus it scores. The five features give
+an AUROC of 0.495 (0.379 to 0.611), with a sister clade p of 0.455, and the plain baseline
+treated the same way gives 0.252 (0.166 to 0.344), below chance, because what divergence
+predicts in some genera runs the other way in Lachancea. With every other genus to learn from,
+the features still carry no signal from one genus to the next.
+
+#### The Cbf1 tail
+
+The five features measure change at residues that touch DNA, and Helsen et al. place most of
+the Cbf1 signal in its N-terminal tail, with a new acidic patch in J. spencerorum. Three
+measures of that tail are scored as they are, with nothing fitted, an acidic gain counting as a
+transition:
+
+- the whole tail before the DNA contacts, S. cerevisiae residues 1 to 218, column by column
+  against the commonest residue of the rest of the genus: AUROC 0.576 (0.444 to 0.703),
+  sister clade p 0.178
+- the five sites where aBSREL finds an evidence ratio of 10 or more on the J. spencerorum
+  branch, the ratio of a site's likelihood with that branch free to its likelihood with the
+  branch held neutral, as in Fig. 4e of the paper: 0.513 (0.403 to 0.620), p 0.457
+- the net charge of the 40 residues just before the DNA contacts, against the median of the
+  rest of the genus: 0.507 (0.317 to 0.687) on the 112 held out species with a full window and
+  a relative, 16 of them positive, p 0.513
+
+The first two compare column by column and miss the patch. In J. spencerorum the acidic
+stretch, DVDHDPDHDHGDDVDDD, with 13 aspartates and glutamates against 5 lysines and arginines in
+the last 40 residues of the tail, sits where the alignment is full of gaps. The third measure
+reads the sequence and sees it: J. spencerorum is the most acidic species of its genus, 5.8
+charges more negative than the median of the rest, and J. jinghongensis comes second, at 2.2.
+The patch marks the two Jamesozyma species the paper names, and it predicts nothing in the
+other genera. The window of 40 residues and the evidence ratio of 10 were set after the
+discovery genus was looked at and before any held out species was scored.
+
+#### Tests
+
+`tests/test_core.py` holds 13 checks, run with the unittest module of Python: AUROC against the
+pairwise definition, with ties and with missing scores, PR-AUC, MCC, the Grantham distance, the
+tie rule of the consensus residue, the brownian genus root, the root with a species left out,
+the rooting of the tree with every branch length kept, the rotation behind the sister clade
+null, the discrete root model and the 8 bp rule that splits length classes. `run_all.sh` runs
+them first and stops if one fails. The missing score bug and the rooting bug of amendment 14
+would each have failed one of them.

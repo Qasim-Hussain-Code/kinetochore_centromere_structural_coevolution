@@ -95,6 +95,9 @@ run_step () {
     "$PY" "$@"
 }
 
+# the small checks on the core functions first, a second or two, a failure stops the run here
+"$PY" -m unittest discover -s tests -q
+
 ################## the steps ##################
 # the tables, the assembly records and the structures
 run_step 01 scripts/01_fetch_data.py

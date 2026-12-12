@@ -474,7 +474,8 @@ def rotated_tip_order(node, rng):
 
 def read_tree_newick(filename):
     # a small newick reader, enough for the tree iqtree writes
-    text = open(filename).read().strip().rstrip(";")
+    with open(filename) as fh:
+        text = fh.read().strip().rstrip(";")
     pos = [0]
 
     def parse():

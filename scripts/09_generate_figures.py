@@ -218,9 +218,17 @@ def figure_two(perm_draws, patch_draws, perm, patches):
 
     ax = fig.add_subplot(grid[:, 1])
     if patch_draws is not None and len(patch_draws):
-        v = patch_draws["auroc"].dropna()
-        ax.hist(v, bins=28, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5,
-                label="random surface patches (n=%d)" % len(v))
+        # the connected patches are the test, the scattered draws are drawn as an outline
+        kind = patch_draws["null_type"] if "null_type" in patch_draws else None
+        v = patch_draws.loc[kind == "connected surface patch", "auroc"].dropna() \
+            if kind is not None else patch_draws["auroc"].dropna()
+        edges = np.histogram_bin_edges(patch_draws["auroc"].dropna(), bins=28)
+        ax.hist(v, bins=edges, color=AQUA, alpha=0.6, edgecolor="white", linewidth=0.5,
+                label="connected surface patches (n=%d)" % len(v))
+        if kind is not None and (kind == "scattered residues").any():
+            w = patch_draws.loc[kind == "scattered residues", "auroc"].dropna()
+            ax.hist(w, bins=edges, histtype="step", color=INK_SOFT, linewidth=0.9,
+                    label="scattered residues (n=%d)" % len(w))
         top = ax.get_ylim()[1]
         ax.set_ylim(0, top * 1.4)
         if patches is not None and len(patches):
@@ -242,8 +250,10 @@ def figure_two(perm_draws, patch_draws, perm, patches):
                             color=BLUE, va="top", ha="right", fontweight="bold")
     ax.set_xlabel("AUROC on the unseen species")
     ax.set_ylabel("random patches")
-    ax.set_title("b  Same size patches away from the DNA", loc="left")
-    ax.legend(fontsize=7.5, loc="upper left")
+    ax.set_title("b  Same size surface patches away from the DNA", loc="left")
+    # under the axis, inside it the legend sat on the label of the real interface
+    ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3,
+              columnspacing=1.0, handlelength=1.6)
 
     fig.suptitle("The DNA contacting interface measured against its own null distributions",
                  x=0.005, ha="left", fontsize=10.5)

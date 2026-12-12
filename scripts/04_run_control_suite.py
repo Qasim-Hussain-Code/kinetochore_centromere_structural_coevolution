@@ -62,6 +62,9 @@ FROZEN_TRAINING_POSITIVES = ("Jamesozyma jinghongensis", "Jamesozyma spencerorum
 MIN_RSA = 0.20
 # how many similarly exposed pool residues a drawn residue is chosen from
 RSA_NEIGHBOURS = 10
+# a connected patch is kept when its mean exposure is this close to the interface's
+PATCH_RSA_TOLERANCE = 0.05
+PATCH_TRIES = 200
 
 
 def describe(name, y, score, pred, rows, extra=""):
@@ -338,6 +341,44 @@ def patch_scores(genes_info, cols_per_gene, species_order):
     return pd.concat(per_gene, axis=1).mean(axis=1, skipna=True).values
 
 
+def patch_pools(sres, genes, interface_of, col_of_ref_of):
+    # for each protein, the chain copy that holds the most DNA contacts, and on it the
+    # exposed residues that do not touch DNA in any template and sit in the alignment
+    pools = {}
+    for gene in genes:
+        g = sres[sres["gene"] == gene]
+        counts = g[g["min_dna_distance"] <= 5.0].groupby(["pdb", "chain"])["ref_pos"].nunique()
+        if not len(counts):
+            continue
+        pdb, chain = counts.idxmax()
+        c = g[(g["pdb"] == pdb) & (g["chain"] == chain)]
+        c = c[(c["rsa"] >= MIN_RSA) & ~c["ref_pos"].astype(int).isin(interface_of[gene])
+              & c["ref_pos"].astype(int).isin(col_of_ref_of[gene])].drop_duplicates("ref_pos")
+        pools[gene] = {"chain": "%s %s" % (pdb, chain),
+                       "pos": c["ref_pos"].astype(int).values,
+                       "xyz": c[["x", "y", "z"]].astype(float).values}
+    return pools
+
+
+def draw_connected(pool, size, target_rsa, rsa_of, rng):
+    # a random exposed residue and its size - 1 nearest exposed neighbours
+    # redrawn until the mean exposure is close to the interface's, or the closest of the
+    # tries is taken
+    if len(pool["pos"]) < size:
+        return None, False
+    best = None
+    for _ in range(PATCH_TRIES):
+        seed = int(rng.integers(len(pool["pos"])))
+        dist = np.linalg.norm(pool["xyz"] - pool["xyz"][seed], axis=1)
+        take = pool["pos"][np.argsort(dist, kind="mergesort")[:size]]
+        gap = abs(float(np.nanmean([rsa_of.get(p, np.nan) for p in take])) - target_rsa)
+        if best is None or gap < best[0]:
+            best = (gap, take)
+        if gap <= PATCH_RSA_TOLERANCE:
+            break
+    return best[1], best[0] <= PATCH_RSA_TOLERANCE
+
+
 def control_three(d, n_patches, rows):
     print("")
     print("################## control 3, random surface patches and H3 ##################")
@@ -448,12 +489,60 @@ def control_three(d, n_patches, rows):
         print("  exposure check: the real interface averages %.3f, the drawn patches %.3f"
               % (real_rsa, float(np.mean(drawn_rsa))))
     null = np.asarray([v for v in null if v == v])
-    pd.DataFrame({"null_type": "random surface patch", "auroc": null}).to_csv(
-        path("results", "null_patch_draws.tsv"), sep="\t", index=False)
     p95 = float(np.percentile(null, 95)) if len(null) else np.nan
     p_emp = (1.0 + float((null >= observed).sum())) / (1.0 + len(null)) if len(null) else np.nan
-    print("  %d random patches, null mean %.3f, 95th percentile %.3f, p = %.4f"
+    print("  %d scattered draws, null mean %.3f, 95th percentile %.3f, p = %.4f"
           % (len(null), null.mean() if len(null) else np.nan, p95, p_emp))
+
+    # the null the plan describes, connected patches on the surface of each protein
+    # the scattered draws above match exposure residue by residue but are spread over the
+    # whole protein, these are one piece of surface each, as the real interface is
+    interface_of = {gene: set() for gene in candidates}
+    col_of_ref_of = {gene: genes_info[gene]["col_of_ref"] for gene in candidates}
+    rsa_of_gene = {}
+    for gene in candidates:
+        g = sres[sres["gene"] == gene]
+        interface_of[gene] = {int(p) for p in g.loc[g["min_dna_distance"] <= 5.0, "ref_pos"]}
+        rsa_of_gene[gene] = g.groupby("ref_pos")["rsa"].mean().to_dict()
+    pools = patch_pools(sres, list(candidates), interface_of, col_of_ref_of)
+    for gene, pool in sorted(pools.items()):
+        print("    %-6s patches drawn on %s, %d exposed residues to grow them from, %d per patch"
+              % (gene, pool["chain"], len(pool["pos"]), sizes[gene]))
+    rng_c = np.random.default_rng(RANDOM_SEED)
+    connected, matched, tried = [], 0, 0
+    matched_by = {gene: 0 for gene in pools}
+    for _ in range(n_patches):
+        cols = {}
+        for gene, pool in pools.items():
+            take, ok = draw_connected(pool, sizes[gene], exposure[gene]["interface_mean_rsa"],
+                                      rsa_of_gene[gene], rng_c)
+            if take is None:
+                continue
+            tried += 1
+            matched += ok
+            matched_by[gene] += ok
+            cols[gene] = [col_of_ref_of[gene][p] for p in take]
+        sc = patch_scores(genes_info, cols, species_order)
+        if sc is not None:
+            connected.append(auroc(y, sc))
+    connected = np.asarray([v for v in connected if v == v])
+    scattered = (null, p95, p_emp)
+    null = connected
+    p95 = float(np.percentile(null, 95)) if len(null) else np.nan
+    p_emp = (1.0 + float((null >= observed).sum())) / (1.0 + len(null)) if len(null) else np.nan
+    print("  %d connected patches, %d of %d drawn within %.2f of the interface's exposure"
+          % (len(null), matched, tried, PATCH_RSA_TOLERANCE))
+    for gene in sorted(matched_by):
+        if matched_by[gene] < n_patches:
+            # the closest of the tries is used for those, so exposure is matched as far as
+            # that protein's surface allows
+            print("    %-6s %d of %d patches within it, the rest are the closest of %d tries"
+                  % (gene, matched_by[gene], n_patches, PATCH_TRIES))
+    print("  null mean %.3f, 95th percentile %.3f, p = %.4f"
+          % (null.mean() if len(null) else np.nan, p95, p_emp))
+    pd.concat([pd.DataFrame({"null_type": "connected surface patch", "auroc": connected}),
+               pd.DataFrame({"null_type": "scattered residues", "auroc": scattered[0]})]).to_csv(
+        path("results", "null_patch_draws.tsv"), sep="\t", index=False)
 
     # the negative control protein, canonical H3, through the same code
     h3_auroc = np.nan
@@ -476,8 +565,11 @@ def control_three(d, n_patches, rows):
         "interface_residues": total_real, "observed_auroc": observed,
         "random_patches": len(null), "null_mean": float(null.mean()) if len(null) else np.nan,
         "null_p95": p95, "empirical_p": p_emp, "h3_auroc": h3_auroc,
+        "patches_within_exposure_tolerance": "%d of %d" % (matched, tried),
+        "scattered_null_mean": float(scattered[0].mean()) if len(scattered[0]) else np.nan,
+        "scattered_null_p95": scattered[1], "scattered_empirical_p": scattered[2],
         "interface_mean_rsa": real_rsa,
-        "random_patch_mean_rsa": float(np.mean(drawn_rsa)) if drawn_rsa else np.nan,
+        "scattered_mean_rsa": float(np.mean(drawn_rsa)) if drawn_rsa else np.nan,
         "beats_random_patches": bool(observed > p95) if p95 == p95 else False,
         "h3_below_interface": bool(h3_auroc < observed) if h3_auroc == h3_auroc else None,
         # the plan's rule: H3 must not clear the same 95th percentile the interface has to

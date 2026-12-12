@@ -190,12 +190,16 @@ def stage_interface(ref_proteins):
                                 dmin = d
                     aa = AA3[res.name]
                     key = (chain_name, res.seqid.num)
+                    # where the residue sits, so control 3 can draw connected surface patches
+                    ca = res.find_atom("CA", "*")
+                    at = ca.pos if ca else res[0].pos
                     rows.append({
                         "gene": gene, "pdb": pdb_id.upper(), "chain": chain_name,
                         "struct_resnum": res.seqid.num, "ref_pos": ref_pos + 1,
                         "residue": aa, "min_dna_distance": round(min(dmin, 99.9), 2),
                         "rsa": round(rsa.get(key, float("nan")), 3) if key in rsa else np.nan,
                         "chain_identity": round(ident, 3),
+                        "x": round(at.x, 2), "y": round(at.y, 2), "z": round(at.z, 2),
                     })
             print("  %-6s %s %d chain(s): %s"
                   % (gene, pdb_id.upper(), len(best),

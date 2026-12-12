@@ -1,2 +1,2 @@
-interface_residues	observed_auroc	random_patches	null_mean	null_p95	empirical_p	h3_auroc	interface_mean_rsa	random_patch_mean_rsa	beats_random_patches	h3_below_interface	h3_within_patch_null
-103	0.6479381443298969	1000	0.6258134020618557	0.7492525773195876	0.37962037962037964	0.5	0.4481677700988248	0.44601366952535054	False	True	True
+interface_residues	observed_auroc	random_patches	null_mean	null_p95	empirical_p	h3_auroc	patches_within_exposure_tolerance	scattered_null_mean	scattered_null_p95	scattered_empirical_p	interface_mean_rsa	scattered_mean_rsa	beats_random_patches	h3_below_interface	h3_within_patch_null
+103	0.6479381443298969	1000	0.6390889175257732	0.8018427835051546	0.4985014985014985	0.5	3000 of 4000	0.6258134020618557	0.7492525773195876	0.37962037962037964	0.4481677700988248	0.44601366952535054	False	True	True

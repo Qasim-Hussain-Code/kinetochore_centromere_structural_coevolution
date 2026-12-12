@@ -7,7 +7,7 @@ control1 all transfer species	117	20	0.547938144329897	0.402048969072165	0.69846
 control2 naive tip shuffle	117	20	0.547938144329897									null mean 0.500, empirical p 0.2587 over 1000 permutations
 control2 sister clade swap	117	20	0.547938144329897									null mean 0.515, empirical p 0.4126 over 1000 permutations
 control2 shuffle inside each genus	117	20	0.547938144329897									null mean 0.548, empirical p 0.5055 over 1000 permutations
-control3 real interface	117	20	0.6479381443298969									random patch 95th 0.749, p 0.3796, H3 0.500
+control3 real interface	117	20	0.6479381443298969									random patch 95th 0.802, p 0.4985, H3 0.500
 control4 baseline on transfer species	117	20	0.6283505154639175	0.512860824742268	0.743311855670103	0.22081704470487598	0.17342064381035144	0.299322757028314	0.16972912298622683	0.0242714156989133	0.27941163102637356	
 control4 delta against baseline	117	20	-0.08041237113402055	-0.21134020618556698	0.04742268041237108				-0.05732704138623887	-0.2890975287775502	0.1936076096405711	paired difference, structural minus plain baseline
 control5 phylogenetic leakage	124	21	0.5780075187969925									random split 0.578 against clade split 0.548, inflation +0.030

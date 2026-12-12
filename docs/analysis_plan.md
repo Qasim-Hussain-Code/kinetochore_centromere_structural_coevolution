@@ -1111,12 +1111,12 @@ significant in all four fits of each:
 
 | branch | one thread | range over four fits | paper |
 | --- | --- | --- | --- |
-| Cbf1, J. spencerorum | 3.2e-9 | 2.9e-9 to 0.0040 | 1.4e-6 |
+| Cbf1, J. spencerorum | 3.2e-9 | 2.9e-9 to 0.0032 | 1.4e-6 |
 | Cbf1, above J. gamospora and J. hellenica | 0.0098 | 2.6e-10 to 0.0098 | 0.12 |
 | Cbf1, above J. jinghongensis and J. spencerorum | 0.030 | 0.030 to 0.030 | 0.031 |
 | Ndc10, J. gamospora | 0.00046 | 0.00046 to 0.00060 | 0.12 |
-| Ndc10, J. hellenica | 0.00097 | 0.00097 to 0.0012 | 0.0088 |
-| Ndc10, above J. gamospora and J. hellenica | 0.011 | 0.011 to 0.017 | 0.18 |
+| Ndc10, J. hellenica | 0.00097 | 0.00063 to 0.0012 | 0.0088 |
+| Ndc10, above J. gamospora and J. hellenica | 0.011 | 0.0034 to 0.017 | 0.18 |
 
 No call depends on the number of threads. The size of a P value does, by up to six orders of
 magnitude on the J. spencerorum branch, so a single aBSREL P value is best read as a call and
@@ -1140,3 +1140,13 @@ The radical fraction of the real interface, 0.648, sits below the 95th percentil
 connected patches, 0.802, at p = 0.499, and below that of the scattered draws, 0.749, at
 p = 0.380. Canonical H3, at 0.500, stays inside both. Control 3 fails either way, and the
 checks passed stay at 1 of 6.
+
+#### A clean run of all of it
+
+The repository was cloned afresh at commit a9e879d and run from start to finish with
+`--jobs 6 --threads 8`. It took 1 h 49 min on our laptop, 1 h 5 min of it the species tree,
+and used at most 1.2 GB of memory. It gave back every committed file byte for byte except
+three kinds: the step times, the fits on 2, 4 and 8 threads, whose P values move from run to
+run as described above, and the aBSREL output files, which record their own run times and the
+path of the alignment. The single thread P values came back the same to the last digit. The
+ranges in the table above are those of this run, and the committed files come from it.

@@ -101,8 +101,9 @@ run_step 01 scripts/01_fetch_data.py
 
 # the long one, it searches every genome, builds the alignments and the tree
 # and runs the selection tests on the discovery genus
-# on our laptop the search took 14 min with its scratch folder on a USB drive, collecting the
-# orthologues 4 min, the alignments 5 min, the tree 54 min and the selection tests 4 min
+# on our laptop the search took 10 min with its scratch folder on a USB drive, collecting the
+# orthologues 5 min, the alignments 6 min, the tree 65 min, the selection tests 4 min, their
+# check on more threads 12 min and the second search 3 min
 run_step 02 scripts/02_orthologs_and_selection.py --stage queries
 run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage collect

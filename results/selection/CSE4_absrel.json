@@ -404,7 +404,7 @@
     }
   },
  "input":{
-   "file name":"/mnt/c/Users/User/Documents/yeast_kinetochore_interface_coevolution/data/interim/selection/CSE4.trim.fna",
+   "file name":"/home/qasim/kcsc_check/clone/data/interim/selection/CSE4.trim.fna",
    "number of sequences":7,
    "number of sites":233,
    "partition count":1,
@@ -1926,19 +1926,19 @@
  "timers":{
    "Baseline model fitting":{
      "order":2,
-     "timer":0
+     "timer":1
     },
    "Complexity analysis":{
      "order":3,
-     "timer":1797037748
+     "timer":1797044238
     },
    "Full adaptive model fitting":{
      "order":4,
-     "timer":8
+     "timer":12
     },
    "Overall":{
      "order":0,
-     "timer":42
+     "timer":67
     },
    "Preliminary model fitting":{
      "order":1,
@@ -1946,7 +1946,7 @@
     },
    "Testing for selection":{
      "order":5,
-     "timer":19
+     "timer":26
     }
   }
 }

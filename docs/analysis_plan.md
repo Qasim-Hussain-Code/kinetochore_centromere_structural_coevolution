@@ -1059,3 +1059,84 @@ and 0.407 (0.218 to 0.612). The secondary analyses of amendment 10 give 0.473 (0
 for A, 0.408 (0.298 to 0.527) for B and 0.575 (0.420 to 0.736) for C, whose gain over the
 plain baseline is 0.105 with a lower bound of -0.086. None clears chance, and none beats the
 sister clade null.
+
+### 2026-12-12, amendment 15: a second search, steadier selection tests and connected patches
+
+Three more changes, all made with the results known. The first is a sensitivity analysis and
+moves no number of the main result. The second changes the selection P values but not one
+significance call. The third changes the null of control 3, which fails with either null.
+
+#### A second search for the proteins the first one missed
+
+Step 02 has a new stage, `recover`, which looks again in every labelled species that lacks one
+of the five proteins: nine species, ten proteins. Every orthologue already found is used as a
+tblastn query, the loci are grouped as in the first search, and a candidate is accepted when
+blastp, run without the composition based adjustment against the S. cerevisiae proteome and the
+orthologues already found, puts it closest to the same protein. Nothing it finds enters the
+orthologue files, the alignments, the tree or the features of the main result. The genes that
+gain sequences are aligned again in a folder of their own, and analysis E of step 08 builds
+the features from those alignments and scores them with the frozen model as it is.
+
+Eight of the ten proteins come back: Cbf1 of T. delbrueckii, T. maleeae, T. sp. 2017 38-3 and
+Y. sp. yHKB289, Cep3 of all three Yueomyces species, found through the Cep3 of Henningerozyma
+blattae, and Mif2 of J. gamospora. All eight are identical to the sequences Helsen et al.
+deposited (`results/recovered_vs_paper.tsv`). Two are not found. The only candidates for
+L. cidri Cep3 sit closest to other zinc cluster proteins, as expected for a gene that is not
+in the assembly searched, and the only candidates for K. viticola Cse4 sit closest to H3, a
+protein the paper's sets lack too.
+
+The new alignments move the discovery features by at most 0.019 of their spread in the frozen
+model and the discovery scores by at most 0.001. Six species are back in the held out set,
+which then holds 123 species with 23 positives. The AUROC is 0.541 (0.391 to 0.680) against
+0.548 without them, the sister clade p is 0.408, and the gain over the plain baseline is
+-0.066 with a lower bound of -0.208. With a real Cep3 the three Yueomyces species, which took
+ranks 1, 2 and 4 when their features were averaged over the other proteins, rank 64, 68 and
+116 of 123. Their high scores came from the missing protein, and the main result stands.
+
+#### aBSREL on one thread
+
+Amendments 11 to 14 put the run to run changes in the aBSREL P values down to random starting
+points. The cause is the threads. On one thread aBSREL gives the same answer every time. On
+eight, the sums come out in a different order from one run to the next and the fit lands on a
+slightly different optimum: for Cbf1 the log likelihood of the full model was -5357.7198 on one
+thread and -5357.7208 and -5357.7203 in two runs on eight, and the Cbf1 branch of
+J. spencerorum came out at 3.2e-9, 0.0032 and 0.0040. Setting HyPhy's RANDOM_SEED changed
+nothing.
+
+The selection stage now fits every gene on one thread, the five genes side by side, so the
+result is the same on every run. A new stage, `selection_check`, fits each gene again on 2, 4
+and 8 threads, `results/selection_thread_check.tsv` holds every fit, and step 07 reports the
+range next to the single thread value. The six branches that were significant before are
+significant in all four fits of each:
+
+| branch | one thread | range over four fits | paper |
+| --- | --- | --- | --- |
+| Cbf1, J. spencerorum | 3.2e-9 | 2.9e-9 to 0.0040 | 1.4e-6 |
+| Cbf1, above J. gamospora and J. hellenica | 0.0098 | 2.6e-10 to 0.0098 | 0.12 |
+| Cbf1, above J. jinghongensis and J. spencerorum | 0.030 | 0.030 to 0.030 | 0.031 |
+| Ndc10, J. gamospora | 0.00046 | 0.00046 to 0.00060 | 0.12 |
+| Ndc10, J. hellenica | 0.00097 | 0.00097 to 0.0012 | 0.0088 |
+| Ndc10, above J. gamospora and J. hellenica | 0.011 | 0.011 to 0.017 | 0.18 |
+
+No call depends on the number of threads. The size of a P value does, by up to six orders of
+magnitude on the J. spencerorum branch, so a single aBSREL P value is best read as a call and
+not as a strength.
+
+#### Connected patches in control 3
+
+Section 10 asks for random surface patches matched to the interface in size and exposure. The
+code drew residues one at a time, each matched in exposure to one interface residue, from
+anywhere on the protein, so a patch was spread over the whole surface. Control 3 now draws
+connected patches. For each protein it uses the chain copy that holds the most DNA contacts,
+8OVW chain B for Cbf1, 6GYS chain C for Cep3, 6QLD chain e for Cse4 and 6GYS chain E for
+Ndc10. A patch starts at a random exposed residue that touches DNA in no template and takes in
+its nearest exposed neighbours, by alpha carbon distance, until it is as large as the
+protein's interface. A patch is kept when its mean exposure is within 0.05 of the interface's,
+and after 200 tries the closest one is taken. No Cse4 patch comes that close: its DNA contacts
+average 0.50 and the rest of its exposed surface 0.42, so its patches are all the closest of
+200 tries. The scattered draws are kept as a second null.
+
+The radical fraction of the real interface, 0.648, sits below the 95th percentile of the
+connected patches, 0.802, at p = 0.499, and below that of the scattered draws, 0.749, at
+p = 0.380. Canonical H3, at 0.500, stays inside both. Control 3 fails either way, and the
+checks passed stay at 1 of 6.

@@ -652,6 +652,31 @@ def branch_species(newick):
     return out
 
 
+# aBSREL gives the same answer every time it runs on one thread. on several threads the sums
+# come out in a different order from one run to the next, the fit lands on a slightly
+# different optimum, and the P value of a branch can move by orders of magnitude: Cbf1 of
+# J. spencerorum came out at 3.2e-9 on one thread and at 0.0032 and 0.0040 in two runs on
+# eight. so every fit here runs on one thread, the five genes side by side, and the check
+# stage below fits each gene again on more threads to show how far the answers move
+CHECK_THREADS = (2, 4, 8)
+
+
+def run_absrel(job):
+    # one aBSREL fit, in a folder of its own, so its errors.log stays out of the repository
+    # and two fits running at once never write to the same place
+    gene, aln_file, tree_file, out_json, cpu, work = job
+    ensure_dir(work)
+    try:
+        txt = run([shutil.which("hyphy"), "CPU=%d" % cpu, "absrel", "--alignment", aln_file,
+                   "--tree", tree_file, "--output", out_json, "--branches", "All"],
+                  quiet=True, cwd=work)
+    except RuntimeError as err:
+        return gene, cpu, "aBSREL did not finish: %s" % str(err)[:80]
+    with open(os.path.join(work, "%s_absrel.log" % gene), "w") as fh:
+        fh.write(txt)
+    return gene, cpu, "done"
+
+
 def stage_selection(threads):
     # aBSREL asks whether any branch shows episodic diversifying selection
     # Helsen et al. ran it on each inner kinetochore protein in the Jamesozyma genus
@@ -662,8 +687,7 @@ def stage_selection(threads):
     # nothing from this stage goes into the frozen model
     print("")
     print("################## selection tests on the discovery clade ##################")
-    hyphy = shutil.which("hyphy")
-    if hyphy is None:
+    if shutil.which("hyphy") is None:
         print("  hyphy is not on the path, so the selection tests are skipped")
         print("  everything else in this step still runs")
         return
@@ -675,7 +699,7 @@ def stage_selection(threads):
 
     work = ensure_dir(path("data", "interim", "selection"))
     ensure_dir(path("results", "selection"))
-    rows, branch_rows = [], []
+    jobs, ready = [], {}
     for gene in sorted(TARGETS):
         faa = path("data", "interim", "orthologs", "%s.faa" % gene)
         if not os.path.exists(faa):
@@ -695,21 +719,23 @@ def stage_selection(threads):
         aln_file = os.path.join(work, "%s.trim.fna" % gene)
         tree_file = os.path.join(work, "%s.tree" % gene)
         prune_species_tree(sorted(prot), tree_file)
-
         out_json = path("results", "selection", "%s_absrel.json" % gene)
-        # hyphy runs inside the work folder, so its errors.log does not land in the repository
-        # what it prints is kept next to the alignment
-        try:
-            txt = run([hyphy, "CPU=%d" % threads, "absrel", "--alignment", aln_file,
-                       "--tree", tree_file, "--output", out_json, "--branches", "All"],
-                      quiet=True, cwd=work)
-        except RuntimeError as err:
-            print("  %-6s aBSREL did not finish: %s" % (gene, str(err)[:80]))
-            continue
-        with open(os.path.join(work, "%s_absrel.log" % gene), "w") as fh:
-            fh.write(txt)
+        jobs.append((gene, aln_file, tree_file, out_json, 1, os.path.join(work, "run_" + gene)))
+        ready[gene] = (prot, aln)
 
-        with open(out_json) as fh:
+    # one thread each, the genes side by side
+    done = set()
+    with mp.Pool(max(1, min(threads, len(jobs)))) as pool:
+        for gene, _cpu, msg in pool.imap_unordered(run_absrel, jobs):
+            if msg == "done":
+                done.add(gene)
+            else:
+                print("  %-6s %s" % (gene, msg))
+
+    rows, branch_rows = [], []
+    for gene in sorted(done):
+        prot, aln = ready[gene]
+        with open(path("results", "selection", "%s_absrel.json" % gene)) as fh:
             res = json.load(fh)
         tested = res.get("branch attributes", {}).get("0", {})
         below = branch_species(res["input"]["trees"]["0"])
@@ -745,6 +771,61 @@ def stage_selection(threads):
         pd.DataFrame(branch_rows).to_csv(path("results", "selection_branches.tsv"), sep="\t",
                                          index=False)
         print("  written to results/selection_summary.tsv and results/selection_branches.tsv")
+
+
+def stage_selection_check():
+    # the same fits again on 2, 4 and 8 threads, which is what aBSREL does by default on a
+    # bigger machine. the single thread result stays the one reported, and the spread of the
+    # four goes into results/selection_thread_check.tsv, which step 07 reads
+    print("")
+    print("################## the selection tests again, on more threads ##################")
+    if shutil.which("hyphy") is None:
+        print("  hyphy is not on the path, so this check is skipped")
+        return
+    work = path("data", "interim", "selection")
+    check_dir = ensure_dir(os.path.join(work, "thread_check"))
+    jobs = []
+    for gene in sorted(TARGETS):
+        aln_file = os.path.join(work, "%s.trim.fna" % gene)
+        tree_file = os.path.join(work, "%s.tree" % gene)
+        if not (os.path.exists(aln_file) and os.path.exists(tree_file)
+                and os.path.exists(path("results", "selection", "%s_absrel.json" % gene))):
+            continue
+        for cpu in CHECK_THREADS:
+            out = os.path.join(check_dir, "%s_cpu%d.json" % (gene, cpu))
+            jobs.append((gene, aln_file, tree_file, out, cpu,
+                         os.path.join(check_dir, "run_%s_cpu%d" % (gene, cpu))))
+    print("  %d more fits, two at a time" % len(jobs))
+    with mp.Pool(2) as pool:
+        for gene, cpu, msg in pool.imap_unordered(run_absrel, jobs):
+            print("  %-6s on %d threads: %s" % (gene, cpu, msg))
+
+    rows = []
+    for gene in sorted(TARGETS):
+        fits = [(1, path("results", "selection", "%s_absrel.json" % gene))]
+        fits += [(c, os.path.join(check_dir, "%s_cpu%d.json" % (gene, c))) for c in CHECK_THREADS]
+        for cpu, f in fits:
+            if not os.path.exists(f):
+                continue
+            res = json.load(open(f))
+            below = branch_species(res["input"]["trees"]["0"])
+            for branch, attrs in res.get("branch attributes", {}).get("0", {}).items():
+                rows.append({"gene": gene, "threads": cpu, "branch": branch,
+                             "species_below": below.get(branch, branch),
+                             "corrected_p": attrs.get("Corrected P-value"),
+                             "log_likelihood": res["fits"]["Full adaptive model"]["Log Likelihood"]})
+    if not rows:
+        return
+    d = pd.DataFrame(rows)
+    d.to_csv(path("results", "selection_thread_check.tsv"), sep="\t", index=False)
+    s = d.groupby(["gene", "species_below"]).agg(
+        fits=("corrected_p", "size"), lowest=("corrected_p", "min"),
+        highest=("corrected_p", "max"),
+        significant_in=("corrected_p", lambda v: int((v < 0.05).sum()))).reset_index()
+    for r in s[(s["lowest"] < 0.05)].itertuples():
+        print("  %-6s %-60s p from %.2g to %.2g, below 0.05 in %d of %d fits"
+              % (r.gene, r.species_below[:60], r.lowest, r.highest, r.significant_in, r.fits))
+    print("  written to results/selection_thread_check.tsv")
 
 
 ################## a second search, for a sensitivity analysis only ##################
@@ -943,9 +1024,10 @@ def main():
     ap = argparse.ArgumentParser(description="find the kinetochore orthologues, align them and test for selection")
     ap.add_argument("--stage", default="all",
                     choices=["all", "queries", "search", "collect", "align", "tree", "selection",
-                             "recover"])
+                             "selection_check", "recover"])
     ap.add_argument("--jobs", type=int, default=4, help="how many genomes to search at once")
-    ap.add_argument("--threads", type=int, default=4, help="threads for iqtree")
+    ap.add_argument("--threads", type=int, default=4,
+                    help="threads for iqtree, and how many selection tests run at once")
     ap.add_argument("--limit", type=int, default=0, help="only the first N genomes, for a quick test")
     ap.add_argument("--force", action="store_true", help="search genomes again even if a hit table exists")
     args = ap.parse_args()
@@ -964,6 +1046,8 @@ def main():
         stage_tree(args.threads)
     if args.stage in ("all", "selection"):
         stage_selection(args.threads)
+    if args.stage in ("all", "selection_check"):
+        stage_selection_check()
     if args.stage in ("all", "recover"):
         stage_recover(args.jobs)
     log_resources("02_orthologs_and_selection", started, "stage %s" % args.stage)

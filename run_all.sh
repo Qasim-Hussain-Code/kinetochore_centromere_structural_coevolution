@@ -6,7 +6,7 @@
 #   ./run_all.sh --from 04       from step 04 onwards
 #   ./run_all.sh --only 03       just step 03
 #   ./run_all.sh --jobs 6        how many genomes or genes to work on at once
-#   ./run_all.sh --threads 8     how many threads the tree and the selection tests use
+#   ./run_all.sh --threads 8     how many threads the tree uses, and how many selection tests run at once
 #   ./run_all.sh --help
 
 set -euo pipefail
@@ -109,6 +109,8 @@ run_step 02 scripts/02_orthologs_and_selection.py --stage collect
 run_step 02 scripts/02_orthologs_and_selection.py --stage align --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage tree --threads "$THREADS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage selection --threads "$THREADS"
+# the same selection tests on 2, 4 and 8 threads, to show how far the P values move
+run_step 02 scripts/02_orthologs_and_selection.py --stage selection_check
 # a second search for the proteins the first one missed, used by analysis E of step 08 only
 run_step 02 scripts/02_orthologs_and_selection.py --stage recover --jobs "$JOBS"
 

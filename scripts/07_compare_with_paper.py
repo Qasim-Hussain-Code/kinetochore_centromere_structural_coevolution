@@ -18,6 +18,7 @@
 #   python scripts/07_compare_with_paper.py
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -385,14 +386,24 @@ def compare_selection(labels, summary):
         clade = leaves[0] & leaves[1]
         p_by_side = corrected_p_by_side(paper, clade)
         m_by_side = corrected_p_by_side(mine, clade)
+        # the same fits on 2, 4 and 8 threads, when step 02 has run its check
+        checks = []
+        for f in sorted(glob.glob(path("data", "interim", "selection", "thread_check",
+                                       "%s_cpu*.json" % gene))):
+            checks.append(corrected_p_by_side(json.load(open(f)), clade))
         for side in sorted(set(p_by_side) | set(m_by_side), key=lambda s: (len(s), sorted(s))):
             pp, mp = p_by_side.get(side), m_by_side.get(side)
+            every = [v for v in [mp] + [c.get(side) for c in checks] if v is not None]
             rows.append({
                 "gene": gene,
                 "branch": ", ".join(sorted(shown_as.get(n, n) for n in side)),
                 "corrected_p_ours": mp, "corrected_p_paper": pp,
                 "significant_ours": mp is not None and mp < 0.05,
                 "significant_paper": pp is not None and pp < 0.05,
+                "fits_ours": len(every),
+                "lowest_p_ours": min(every) if every else None,
+                "highest_p_ours": max(every) if every else None,
+                "significant_in_fits_ours": sum(v < 0.05 for v in every),
             })
         rows_g = [r for r in rows if r["gene"] == gene]
         both = sum(1 for r in rows_g if r["significant_ours"] and r["significant_paper"])
@@ -410,10 +421,20 @@ def compare_selection(labels, summary):
     def shown(p):
         return "%.2g" % p if p == p else "no such branch"
 
-    for r in d[d["significant_ours"] | d["significant_paper"]].itertuples():
-        print("    %-6s %-52s here %s, there %s"
-              % (r.gene, r.branch[:52], shown(r.corrected_p_ours), shown(r.corrected_p_paper)))
+    for r in d[d["significant_ours"] | d["significant_paper"]
+               | (d["significant_in_fits_ours"] > 0)].itertuples():
+        spread = ""
+        if r.fits_ours > 1:
+            spread = " (%s to %s over %d fits, below 0.05 in %d)" % (
+                shown(r.lowest_p_ours), shown(r.highest_p_ours), r.fits_ours,
+                r.significant_in_fits_ours)
+        print("    %-6s %-52s here %s%s, there %s"
+              % (r.gene, r.branch[:52], shown(r.corrected_p_ours), spread,
+                 shown(r.corrected_p_paper)))
     summary += [
+        {"measure": "aBSREL branches significant in every one of our fits",
+         "value": int(((d["significant_in_fits_ours"] == d["fits_ours"])
+                       & (d["fits_ours"] > 0)).sum())},
         {"measure": "significant aBSREL branches, ours", "value": int(d["significant_ours"].sum())},
         {"measure": "significant aBSREL branches, paper",
          "value": int(d["significant_paper"].sum())},

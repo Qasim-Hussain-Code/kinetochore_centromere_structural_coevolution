@@ -36,6 +36,7 @@ MIF2 found only here	0.0
 MIF2 found only in theirs	2.0	Jamesozyma gamospora, Maudiozyma bulderi
 MIF2 identity where both found, median	1.0	129 of 131 at 0.99 or more
 proteins recovered by the second search	8.0	8 of them at 0.99 identity or more with theirs
+aBSREL branches significant in every one of our fits	6.0	
 significant aBSREL branches, ours	6.0	
 significant aBSREL branches, paper	3.0	
 significant in both	3.0	

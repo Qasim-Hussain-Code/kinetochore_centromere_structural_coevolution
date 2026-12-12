@@ -85,3 +85,81 @@ Every test, its statistic, its P value before and after correction, and whether 
 holds, in `results/cdei_tests.tsv`, whatever the outcome. The position by position conservation
 of Cbf1 and the entropies behind H2 and H4 go into their own tables, and one figure shows the
 readers and the two DNA sites. Nothing here changes the benchmark or its frozen model.
+
+## Results, 2026-12-12
+
+All four predictions hold. The tests are in `results/cdei_tests.tsv`, written by
+`scripts/10_cdei_readers.py`, which takes about 7 s and 259 MB of memory on our laptop, and the
+figure is `figures/figure6_cdei_readers.png`.
+
+| test | observed | expected by chance | P | P after Holm |
+| --- | --- | --- | --- | --- |
+| H1, readers unchanged | 0.00 species differ at a reader | 28.95 | 0.0029 | 0.0029 |
+| H2, CDEI changes at its centre | 23 of 23 genera | 12.7 | 0.0001 | 0.0004 |
+| H3, CDEI composition follows the tree | 0.090 between sister species, 45 pairs | 0.316 | 0.0001 | 0.0004 |
+| H4, the CCG core is held | 23 of 24 genera | 11.2 | 0.0001 | 0.0004 |
+
+P values of 0.0001 are the smallest that 10,000 draws can give.
+
+H1. His227, Glu231, Arg234 and Arg235 are the same in all 132 atlas species with a Cbf1, while
+the other resolved positions differ in a median of 16.5 species. The test is weaker than its P
+value suggests. Of the 116 resolved positions, 28 are invariant, among them the whole stretch
+from 226 to 235, so the readers sit in an unchanging part of the basic region, but they are not
+singled out within it.
+
+H2. Averaged over the 23 genera, the two central E-box positions carry 1.00 bits of entropy and
+the four outer ones 0.11, and the smallest gap in any genus is 0.48 bits. This follows to a
+large extent from the three cores seen before the plan, which differ from each other only at the
+centre. What the test adds is that it holds in every genus and is not carried by a few.
+
+H3. Over the 130 species with an annotated CDEI, sister species differ in their share of CACGTG
+by 0.090, against 0.316 for random pairs. Any trait passed down a tree would show this, so the
+test says that a species' mix of E-boxes belongs to its lineage and is not noise among its
+centromeres, of which the atlas annotates 6 to 19 per species. It does not say why lineages
+differ.
+
+H4. Averaged over the 24 genera, the CCG core carries 0.13 bits of entropy and its six
+neighbours 0.74. The exception is Huiozyma, where the core carries 1.58 bits and the flanks
+1.18. Only 2 of its 26 centromeres have CCG at positions 13 to 15, and the other 24 have no CCG
+anywhere in CDEIII, while the left half of the element is kept: the commonest sequence starts
+TGTTTATG, against TGTTTTTG in Saccharomyces.
+
+Taken together, the residues of Cbf1 that read the E-box have not changed in any of these
+species, and the E-box has changed under them at the two central bases, the ones Arg235
+touches. Cbf1 binds CACGTG best (Wilmen et al. 1994), and the share of CACGTG per genus runs
+from 0.00 in Cylindricascospora and 0.01 in Monosporozyma and Nakaseomyces to 0.75 in
+Kluyveromyces. With the readers the same, the centromeres of the first three genera would be
+expected to bind Cbf1 more weakly, if the S. cerevisiae measurements carry over, which has not
+been tested. This is the pattern Henikoff et al. (2001) describe, fast centromeric DNA on
+conserved machinery, here at the level of single contacts. The Huiozyma CDEIII without its CCG
+recalls Naumovozyma castellii, whose point centromere elements have different sequences from
+those of other species and are still bound by the CBF3 orthologue (Kobayashi et al. 2015, Curr
+Biol 25:2026-2033, doi:10.1016/j.cub.2015.06.023). Naumovozyma is not in the atlas.
+
+### Seen after the tests, and not tested
+
+Two things were noticed while the results were checked. Both came from looking at the data
+after the tests, so they are leads for new data, not results.
+
+- CATGTG is the reverse complement of CACATG. The 1,092 CDEI with one of the three cores carry
+  either the palindrome CACGTG or one asymmetric site, CACATG, in one of two orientations; the
+  other 385 carry another core. The consensus CACRTG of Niedenthal et al. (1991) fits only one
+  of the two orientations. The share of the other orientation, CATGTG, is 0.01 or less in
+  Henningerozyma, Oligophagozyma and Saccharomyces, and 0.42 in Huiozyma and 0.44 in
+  Nakaseomyces, as a genus mean (`results/cdei_shares.tsv`).
+- Cep3 carries lysine at both 20 and 36, two of the residues whose side chains touch CDEIII
+  bases, in 12 species, and arginine at both in 104. The mean share of centromeres with CCG at
+  13 to 15 is 0.72 in the first group, from 0.00 to 1.00, and 0.97 in the second. The 12 are
+  two Huiozyma, three Grigorovia, four Arxiozyma and three Vanderwaltozyma, and the
+  Vanderwaltozyma species keep their CCG in every centromere. Four related genera are not
+  independent, and an arginine to lysine change keeps the charge, so this is a lead at most.
+
+Neither changes the four tests, and neither is connected here to the CDEII transitions of the
+benchmark.
+
+### What this does not show
+
+Everything here is descriptive. No binding was measured, and the entropies pool the species of
+a genus, so they mix change within a species with change between species. H1 and H4 put numbers
+on patterns seen before the plan was written, and H2 follows largely from them. Nothing links
+the drift of CDEI or CDEIII to the CDEII length transitions the benchmark tried to predict.

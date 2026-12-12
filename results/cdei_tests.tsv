@@ -1,0 +1,5 @@
+test	prediction	statistic	observed	null_mean	p	p_holm	holds
+H1	the Cbf1 residues that touch E-box bases are more conserved than the rest of Cbf1	mean species differing at a reader	0.0	28.94805	0.0028997100289971	0.0028997100289971	True
+H2	CDEI changes at the two central E-box positions more than at the outer four	genera with higher central entropy, of 23	23.0	12.6865	9.999000099990002e-05	0.00039996000399960006	True
+H3	the share of CACGTG among a species' CDEI follows the tree	mean difference between sister species, 45 pairs	0.09028856620961884	0.3159575337472793	9.999000099990002e-05	0.00039996000399960006	True
+H4	the CCG core of CDEIII changes less than its six neighbours	genera with lower core entropy, of 24	23.0	11.21	9.999000099990002e-05	0.00039996000399960006	True

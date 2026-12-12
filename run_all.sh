@@ -33,7 +33,7 @@ done
 # the steps are compared as text, so a 4 has to become 04 or no step would match
 pad_step () {
     case "$1" in
-        ''|*[!0-9]*) echo "run_all.sh: $2 needs a step number from 01 to 09, not '$1'" >&2; exit 1 ;;
+        ''|*[!0-9]*) echo "run_all.sh: $2 needs a step number from 01 to 10, not '$1'" >&2; exit 1 ;;
     esac
     printf "%02d" "$((10#$1))"
 }
@@ -136,8 +136,11 @@ run_step 07 scripts/07_compare_with_paper.py
 # from the other ancestral states and the proteins the second search recovered
 run_step 08 scripts/08_secondary_analyses.py
 
-# the five figures, last because they draw on all of the above
+# the five figures of the benchmark, which draw on all of the above
 run_step 09 scripts/09_generate_figures.py
+
+# the CDEI and CDEIII readers and how their sites have drifted, the study of docs/cdei_plan.md
+run_step 10 scripts/10_cdei_readers.py
 
 echo ""
 echo "=============== done ==============="

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# five further analyses, about 10 s on our laptop
+# seven further analyses, about 20 s on our laptop
 #
 # none of these replaces the main result in results/benchmark_summary.tsv, and none of
 # them was run until that result was already written down. each is labelled for what it is
@@ -12,13 +12,17 @@
 #   C  exploratory. the discovery clade is widened, because seven species with two
 #      positives is too thin to fit on. the clade is picked by a rule fixed below and not
 #      by trying clades until one works
-#   D  sensitivity. the frozen scores, unchanged, measured against the labels the other two
+#   D  sensitivity. the frozen scores, unchanged, measured against the labels the other
 #      ancestral states give, and against the main label worked out on the published tree.
 #      in Lachancea the main one sits between the 94 and 163 bp groups and makes all 13
 #      species positive, the other two do not
 #   E  sensitivity. the frozen model, unchanged, on features built from the alignments with
 #      the proteins a second search in step 02 recovered, so the species the first search
 #      left incomplete can be scored
+#   G  exploratory. the same model fitted on every genus but one, scoring the one left out,
+#      to see whether the features carry any signal across genera at all
+#   H  exploratory. the Cbf1 tail, where Helsen et al. place their selection signal, scored
+#      as it is with nothing fitted
 #
 # the same discipline holds throughout: fit on the discovery clade, freeze, never refit,
 # score the species that were held out
@@ -39,6 +43,7 @@ from lib_kcsc import (
     BOOTSTRAPS,
     RANDOM_SEED,
     TARGETS,
+    read_fasta,
     auroc,
     bootstrap_ci,
     ensure_dir,
@@ -338,7 +343,7 @@ def analysis_d(rows):
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
     labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
     alt = ["transition_state_whole_tree", "transition_state_genus_median",
-           "transition_state_genus_root_without_self"]
+           "transition_state_genus_root_without_self", "transition_state_discrete_model"]
     if not set(alt) <= set(labels.columns):
         print("  results/labels.tsv has no alternative labels yet, run step 03 again")
         return
@@ -352,6 +357,8 @@ def analysis_d(rows):
              "the main label, ancestral length at each genus root"),
             ("transition_state_genus_root_without_self", "D genus root, species left out",
              "the genus root worked out without the species being labelled"),
+            ("transition_state_discrete_model", "D 10 bp classes",
+             "the genus root as a 10 bp length class reconstructed on the whole tree"),
             ("transition_state_whole_tree", "D whole tree",
              "ancestral length from the whole tree, the species left out"),
             ("transition_state_genus_median", "D genus median",
@@ -442,6 +449,201 @@ def analysis_e(rows):
            scored, "transition_state", rows, plain_baseline_scores())
 
 
+################## G, every genus left out in turn ##################
+# the frozen model was fitted on seven species with one or two positives, so its failure could
+# come from that thin start rather than from the features. here the same kind of model is fitted
+# on every genus but one and scores the genus left out, for every genus in turn, and the plain
+# baseline is treated the same way. no model sees the genus it scores, so none can learn a
+# genus by name. this is exploratory, nothing like it is in the plan
+def leave_one_genus_out(data, features):
+    from sklearn.linear_model import LogisticRegression
+
+    out = np.full(len(data), np.nan)
+    for g in sorted(data["genus"].unique()):
+        test = (data["genus"] == g).values
+        train = data[~test]
+        if train["transition_state"].nunique() < 2:
+            continue
+        X = train[features].astype(float)
+        fill = X.mean()
+        X = X.fillna(fill)
+        mean, sd = X.mean(), X.std(ddof=0).replace(0, 1.0)
+        model = LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000,
+                                   random_state=RANDOM_SEED)
+        model.fit((X - mean) / sd, train["transition_state"].values)
+        Xt = data.loc[test, features].astype(float).fillna(fill)
+        out[test] = model.predict_proba((Xt - mean) / sd)[:, 1]
+    return out
+
+
+def analysis_g(data, rows):
+    print("")
+    print("################## G, every genus left out in turn ##################")
+    d = data.copy()
+    d["score"] = leave_one_genus_out(d, FEATURES)
+    d["call"] = (d["score"] >= 0.5).astype(int)
+    # every species is scored by a model that never saw its genus, so all of them count
+    d["in_discovery"] = False
+    base = d[["species"]].copy()
+    base["score"] = leave_one_genus_out(d, BASELINE_FEATURES)
+    base["in_discovery"] = False
+    print("  %d species in %d genera, %d of them positive"
+          % (len(d), d["genus"].nunique(), int(d["transition_state"].sum())))
+    report("G every genus left out", "exploratory",
+           "do the five features predict a transition in a genus no model has seen",
+           d, "transition_state", rows, base)
+    b = base.copy()
+    b["genus"], b["transition_state"] = d["genus"].values, d["transition_state"].values
+    b["call"] = (b["score"] >= 0.5).astype(int)
+    report("G every genus left out, plain baseline", "exploratory",
+           "does the plain baseline predict a transition in a genus no model has seen",
+           b, "transition_state", rows)
+
+
+################## H, the Cbf1 tail where Helsen et al. place their signal ##################
+# the five features measure change at residues that touch DNA, and Helsen et al. place most
+# of the Cbf1 signal in its N-terminal tail, with a new acidic patch in J. spencerorum. so two
+# measures of that tail are scored here as they are, with nothing fitted, an acidic gain
+# counting as a transition
+#   the whole tail before the DNA contacts, S. cerevisiae residues 1 to 218, from the paper's
+#   description alone
+#   the sites where aBSREL finds the most evidence of selection on the J. spencerorum branch,
+#   an evidence ratio of at least 10, picked from the discovery genus alone
+#   the net charge of the 40 residues just before the DNA contacts, against the rest of the
+#   genus. the first two compare column by column, and in J. spencerorum the patch sits where
+#   the alignment is full of gaps, so the first two cannot see it, this one reads the sequence
+# all three were fixed after the discovery genus was looked at and before any held out species
+# was scored. this is exploratory, nothing like it is in the plan
+TAIL_END = 218
+EVIDENCE_RATIO_MIN = 10.0
+WINDOW = 40
+
+
+def cbf1_columns():
+    # the tail and the high evidence sites, as columns of the alignment of all species
+    import math
+    import subprocess
+
+    aln = read_fasta(path("data", "interim", "alignments", "CBF1.aln.faa"))
+    sc = aln["Saccharomyces_cerevisiae"]
+    pos, tail = 0, []
+    for col, ch in enumerate(sc):
+        if ch != "-":
+            pos += 1
+            if pos <= TAIL_END:
+                tail.append(col)
+
+    # the evidence ratio of each site is the ratio of its likelihood with the branch free to
+    # the likelihood with the branch held to neutral, as in Fig. 4e of the paper
+    res = json.load(open(path("results", "selection", "CBF1_absrel.json")))
+    free = res["Site Log Likelihood"]["unconstrained"][0]
+    held = res["Site Log Likelihood"]["tested"]["Jamesozyma_spencerorum"][0]
+    ratio = [math.exp(min(a - b, 700)) for a, b in zip(free, held)]
+    # which codons of the genus alignment trimAl kept, so a site can be traced back
+    out = subprocess.run(["trimal", "-in", path("data", "interim", "selection", "CBF1.aln.fna"),
+                          "-gappyout", "-colnumbering"], capture_output=True, text=True).stdout
+    kept = sorted({int(x) // 3 for x in out.split("#ColumnsMap")[1].replace(",", " ").split()})
+    genus_sp = read_fasta(path("data", "interim", "selection", "CBF1.aln.faa"))["Jamesozyma_spencerorum"]
+    residue_of, k = {}, 0
+    for col, ch in enumerate(genus_sp):
+        if ch != "-":
+            residue_of[col] = k
+            k += 1
+    column_of, k = {}, 0
+    for col, ch in enumerate(aln["Jamesozyma_spencerorum"]):
+        if ch != "-":
+            column_of[k] = col
+            k += 1
+    strong = sorted({column_of[residue_of[g]] for g, r in zip(kept, ratio)
+                     if r >= EVIDENCE_RATIO_MIN and g in residue_of})
+    return aln, tail, strong
+
+
+def charge_shift(aln, cols):
+    # the net change in side chain charge over the given columns against the commonest residue
+    # of the rest of the genus, the rule step 03 uses for net_charge_shift
+    from lib_kcsc import CHARGE, commonest
+
+    names = list(aln)
+    genus = {n: n.split("_")[0] for n in names}
+    family = {c: commonest([aln[n][c] for n in names]) for c in cols}
+    out = {}
+    for n in names:
+        mates = [m for m in names if genus[m] == genus[n] and m != n]
+        total = 0.0
+        for c in cols:
+            here = aln[n][c]
+            if here == "-":
+                continue
+            anc = commonest([aln[m][c] for m in mates]) if len(mates) >= 2 else family[c]
+            if anc == "-":
+                anc = family[c]
+            if here != anc:
+                total += CHARGE.get(here, 0) - CHARGE.get(anc, 0)
+        out[n] = total
+    return out
+
+
+def window_charge(aln):
+    # the net charge of the last WINDOW residues before the column of S. cerevisiae residue
+    # TAIL_END + 1, the first that touches DNA, minus the median of the rest of the genus
+    import statistics
+    from lib_kcsc import CHARGE
+
+    sc = aln["Saccharomyces_cerevisiae"]
+    pos, start = 0, None
+    for col, ch in enumerate(sc):
+        if ch != "-":
+            pos += 1
+            if pos == TAIL_END + 1:
+                start = col
+                break
+    own = {}
+    for n, seq in aln.items():
+        before = seq[:start].replace("-", "")[-WINDOW:]
+        if len(before) == WINDOW:
+            own[n] = sum(CHARGE.get(ch, 0) for ch in before)
+    genus = {}
+    for n in own:
+        genus.setdefault(n.split("_")[0], []).append(n)
+    out = {}
+    for n, v in own.items():
+        others = [own[m] for m in genus[n.split("_")[0]] if m != n]
+        if others:
+            out[n] = v - statistics.median(others)
+    return out
+
+
+def analysis_h(rows):
+    print("")
+    print("################## H, the Cbf1 tail where Helsen et al. place their signal ##################")
+    if not os.path.exists(path("results", "selection", "CBF1_absrel.json")):
+        print("  there are no selection results yet, run step 02 first")
+        return
+    aln, tail, strong = cbf1_columns()
+    scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
+    d = scores[scores["split"].isin(["discovery", "held_out_budding_yeast"])][
+        ["species", "genus", "transition_state", "split"]].copy()
+    d["in_discovery"] = d["split"] == "discovery"
+    key = d["species"].str.replace(" ", "_")
+    print("  the tail is %d alignment columns, and %d sites have an evidence ratio of %.0f or more"
+          % (len(tail), len(strong), EVIDENCE_RATIO_MIN))
+    for tag, cols, question in (
+            ("H Cbf1 tail", tail, "does an acidic shift in the Cbf1 tail predict a transition"),
+            ("H Cbf1 selected sites", strong,
+             "does an acidic shift at the Cbf1 sites under selection in J. spencerorum predict a transition"),
+            ("H Cbf1 next to the bHLH", None,
+             "is the stretch just before the Cbf1 DNA contacts more acidic than in the rest of the genus")):
+        shift = charge_shift(aln, cols) if cols is not None else window_charge(aln)
+        d["score"] = [-shift.get(k, np.nan) for k in key]
+        # an acidic gain of any size is called a transition, these are rankings and not a model
+        d["call"] = (d["score"] > 0).astype(int)
+        disc = d[d["in_discovery"]].set_index("species")["score"]
+        print("  %-22s in Jamesozyma, acidic shift per species: %s"
+              % (tag[2:], ", ".join("%s %+.1f" % (n.split()[1], v) for n, v in disc.items())))
+        report(tag, "exploratory", question, d.dropna(subset=["score"]), "transition_state", rows)
+
+
 ################## how much of this is one genus ##################
 def lachancea_check(rows):
     # half the positives of the main endpoint are Lachancea, and every species of that
@@ -494,8 +696,8 @@ def lachancea_check(rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="the five further analyses")
-    ap.add_argument("--only", choices=["A", "B", "C", "D", "E"], default=None)
+    ap = argparse.ArgumentParser(description="the seven further analyses")
+    ap.add_argument("--only", choices=["A", "B", "C", "D", "E", "G", "H"], default=None)
     args = ap.parse_args()
     started = time.time()
 
@@ -524,6 +726,10 @@ def main():
         analysis_d(rows)
     if args.only in (None, "E"):
         analysis_e(rows)
+    if args.only in (None, "G"):
+        analysis_g(data, rows)
+    if args.only in (None, "H"):
+        analysis_h(rows)
     if args.only is None:
         lachancea_check(rows)
 

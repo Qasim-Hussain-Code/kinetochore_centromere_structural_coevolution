@@ -736,6 +736,119 @@ def genus_root_without_self(tree, medians):
     return out
 
 
+def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
+    # the ancestral CDEII length at the root of each genus, as a length class reconstructed on
+    # the whole tree
+    #
+    # the brownian genus root averages the species of the genus, so in a genus with two length
+    # regimes it lands between them, 137 bp in Lachancea between groups near 94 and 163 bp.
+    # here length falls into classes `width` bp wide, and every species on the tree, the sister
+    # genera too, informs the class at each genus root, the way a discrete character is
+    # reconstructed on a tree
+    # with jumps=False a lineage steps from one class to the next, with jumps=True it may move
+    # from any class to any other in one change, which is what a jump looks like on a long branch
+    # medians maps a tip name to its median CDEII length in bp, tips without one count as unknown
+    # back come, for each genus, the most likely class as a length in bp and its probability,
+    # the fitted rate and the log likelihood. a genus of one species takes the node above it
+    import numpy as np
+    from scipy.optimize import minimize_scalar
+
+    idx = {k: int(round(v / width)) for k, v in medians.items()}
+    lo, hi = min(idx.values()) - 1, max(idx.values()) + 1
+    n = hi - lo + 1
+    # one rate for every change, between neighbouring classes or between any two
+    Q = np.zeros((n, n))
+    if jumps:
+        Q[:, :] = 1.0 / (n - 1)
+        np.fill_diagonal(Q, 0.0)
+    for i in range(n - 1):
+        if not jumps:
+            Q[i, i + 1] = Q[i + 1, i] = 1.0
+    Q -= np.diag(Q.sum(axis=1))
+    lam, V = np.linalg.eigh(Q)
+
+    nodes, parent = [], {}
+
+    def walk(node, up):
+        nodes.append(node)
+        parent[id(node)] = up
+        for ch in node["children"]:
+            walk(ch, node)
+
+    walk(tree, None)
+
+    def leaf_vector(node):
+        if node["name"] in idx:
+            v = np.zeros(n)
+            v[idx[node["name"]] - lo] = 1.0
+            return v
+        return np.ones(n)
+
+    def transition(t, rate):
+        return (V * np.exp(lam * rate * max(t, 0.0))) @ V.T
+
+    def inside(rate):
+        # the likelihood of what lies below each node, scaled at every node against underflow
+        L, logscale = {}, 0.0
+        for node in reversed(nodes):
+            if not node["children"]:
+                L[id(node)] = leaf_vector(node)
+                continue
+            v = np.ones(n)
+            for ch in node["children"]:
+                v = v * (transition(ch["length"], rate) @ L[id(ch)])
+            m = v.max()
+            L[id(node)] = v / m
+            logscale += np.log(m)
+        return L, logscale + np.log(L[id(tree)].mean())
+
+    best = minimize_scalar(lambda x: -inside(10.0 ** x)[1], bounds=(-3, 4), method="bounded")
+    rate = 10.0 ** best.x
+    L, loglik = inside(rate)
+
+    # the outside pass gives the probability of each class at every node given all the data
+    O = {id(tree): np.ones(n) / n}
+    for node in nodes:
+        kids = node["children"]
+        if not kids:
+            continue
+        msgs = [transition(ch["length"], rate) @ L[id(ch)] for ch in kids]
+        for i, ch in enumerate(kids):
+            v = O[id(node)].copy()
+            for j, m in enumerate(msgs):
+                if j != i:
+                    v = v * m
+            o = transition(ch["length"], rate).T @ v
+            O[id(ch)] = o / o.sum()
+
+    def tips_below(node):
+        if not node["children"]:
+            return {node["name"]}
+        out = set()
+        for ch in node["children"]:
+            out |= tips_below(ch)
+        return out
+
+    below = {id(node): tips_below(node) for node in nodes}
+    by_genus = {}
+    for k in medians:
+        by_genus.setdefault(k.split("_")[0], set()).add(k)
+    roots = {}
+    for genus, tips in by_genus.items():
+        on_tree = tips & below[id(tree)]
+        if not on_tree:
+            continue
+        # the smallest node that holds every species of the genus on the tree
+        node = min((nd for nd in nodes if on_tree <= below[id(nd)]), key=lambda nd: len(below[id(nd)]))
+        if not node["children"]:
+            node = parent[id(node)]
+        post = L[id(node)] * O[id(node)]
+        post = post / post.sum()
+        k = int(np.argmax(post))
+        roots[genus] = ((k + lo) * width, float(post[k]))
+    return roots, rate, float(loglik)
+
+
 def root_newick(tree_in, tree_out, is_outgroup):
     # roots a tree on the common ancestor of the tips is_outgroup picks out
     # iqtree hangs its trees from the first species in the file, which is not a root

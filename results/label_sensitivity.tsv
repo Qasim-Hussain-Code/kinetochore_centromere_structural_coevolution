@@ -2,4 +2,5 @@ ancestral_state	species_shifted	species_bimodal	species_positive	positive_in_dis
 genus root, used for the label	20	8	25	1
 whole tree, species left out	11	8	17	1
 genus root, species left out	21	8	26	2
+genus root, 10 bp classes on the whole tree	14	8	20	2
 plain genus median	7	8	12	2

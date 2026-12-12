@@ -104,6 +104,7 @@ def figure_one(summary, secondary):
             "D whole tree": "labels from the\nwhole tree estimate",
             "D genus median": "labels from the\ngenus median",
             "D their tree": "labels from the\npublished tree",
+            "D 10 bp classes": "labels from 10 bp\nclasses on the tree",
             "E second search": "with the proteins\na second search found",
         }
         d = secondary[secondary["analysis"].isin(other)].copy()
@@ -119,7 +120,7 @@ def figure_one(summary, secondary):
              "control1 held_out_budding_yeast, genera resampled",
              "control1 held_out_budding_yeast, missing proteins pooled",
              "control1 cross_clade", "E second search", "D whole tree", "D genus median",
-             "D their tree"]
+             "D 10 bp classes", "D their tree"]
     rows["rank"] = rows["analysis"].map({a: i for i, a in enumerate(order)})
     rows = rows.sort_values("rank", ascending=False).reset_index(drop=True)
     colour_of = {"fitted": ORANGE, "held": BLUE, "pooled": BLUE, "relabelled": INK_SOFT}

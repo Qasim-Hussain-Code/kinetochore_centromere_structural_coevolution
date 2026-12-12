@@ -30,6 +30,7 @@ from lib_kcsc import (
     RADICAL_CUTOFF,
     TARGETS,
     ancestral_lengths,
+    discrete_genus_roots,
     ensure_dir,
     genus_root_without_self,
     entropy_of,
@@ -369,6 +370,31 @@ def stage_labels():
         d["ancestral_from_genus_root_without_self"] = [
             without_self.get(k, w if r.only_species_in_genus else np.nan)
             for k, w, r in zip(key, whole, d.itertuples())]
+
+        # a second reading of the genus roots, for the sensitivity table only. CDEII length
+        # falls into 10 bp classes and the class at each genus root is reconstructed on the
+        # whole tree, once with lineages that step one class at a time and once with lineages
+        # that may jump to any class. the brownian root averages a genus, and in Lachancea it
+        # lands between the two regimes. the model that fits the data better is used
+        medians = dict(zip(key, d["cdeii_median"]))
+        fits = {}
+        for name, jumps in (("steps", False), ("jumps", True)):
+            fits[name] = discrete_genus_roots(tree, medians, jumps=jumps)
+        better = max(fits, key=lambda m: fits[m][2])
+        roots = fits[better][0]
+        d["ancestral_discrete_model"] = d["genus"].map(lambda g: roots.get(g, (np.nan, 0))[0])
+        # the brownian root the main label uses, the whole tree for a genus of one
+        brownian = {}
+        for g, r, w in zip(d["genus"], d["ancestral_from_genus_root"], whole):
+            brownian.setdefault(g, r if r == r else w)
+        pd.DataFrame([{"genus": g, "brownian_genus_root": brownian.get(g, np.nan),
+                       "steps_root": fits["steps"][0][g][0], "steps_probability": fits["steps"][0][g][1],
+                       "jumps_root": fits["jumps"][0][g][0], "jumps_probability": fits["jumps"][0][g][1]}
+                      for g in sorted(fits["jumps"][0])]).to_csv(
+            path("results", "genus_roots_discrete.tsv"), sep="\t", index=False)
+        print("  the discrete models fit with log likelihood %.1f in steps and %.1f with jumps,"
+              % (fits["steps"][2], fits["jumps"][2]))
+        print("  so the %s model gives the second set of genus roots" % better)
         outside = [r.ancestral_from_genus_root if r.ancestral_from_genus_root ==
                    r.ancestral_from_genus_root else w
                    for r, w in zip(d.itertuples(), whole)]
@@ -408,6 +434,8 @@ def stage_labels():
              "transition_state_whole_tree"),
             ("genus root, species left out", "ancestral_from_genus_root_without_self",
              "transition_state_genus_root_without_self"),
+            ("genus root, 10 bp classes on the whole tree", "ancestral_discrete_model",
+             "transition_state_discrete_model"),
             ("plain genus median", None, "transition_state_genus_median")):
         if col is None:
             anc = d.groupby("genus")["cdeii_median"].transform("median")

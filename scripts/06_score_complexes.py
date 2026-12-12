@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-# reads whatever the GPU runs sent back and turns it into one table
-#
-# it looks in data/predictions for one folder per bundle and understands both
-# the AlphaFold 3 output layout and the Boltz-1 one
-# what it pulls out is ipTM, pTM, the ranking score and the interface PAE,
-# which is the mean predicted aligned error between the protein chains and the DNA chains
-# that last number is the one that matters, it says how sure the model is about
-# where the DNA sits against the protein
-#
-# with no predictions in place the script says so and stops, it never invents a number
-#
-# usage:
-#   python scripts/06_score_complexes.py
-#   python scripts/06_score_complexes.py --predictions data/predictions
+# reads the AlphaFold 3 and Boltz-1 predictions in data/predictions into one table
 
 import argparse
 import glob
@@ -29,7 +16,6 @@ DNA_CHAIN_IDS = ["I", "J"]
 
 
 def mean_interface_pae(pae, chain_of_token, protein_ids, dna_ids):
-    # the mean error between every protein token and every DNA token, both ways round
     pae = np.asarray(pae, dtype=float)
     chains = np.asarray(chain_of_token)
     if pae.ndim != 2 or pae.shape[0] != len(chains):
@@ -43,7 +29,6 @@ def mean_interface_pae(pae, chain_of_token, protein_ids, dna_ids):
 
 
 def read_af3(folder):
-    # alphafold 3 writes a summary file and a full confidences file
     out = {}
     summary = None
     for pattern in ("*summary_confidences*.json", "*summary*.json"):
@@ -80,8 +65,6 @@ def read_af3(folder):
 
 
 def chains_from_yaml(yaml_file):
-    # boltz puts its tokens in the order the chains are listed in the input, one token per
-    # residue or base, so the chain of every token can be read back from the bundle itself
     chains, ids = [], None
     if not os.path.exists(yaml_file):
         return chains
@@ -112,7 +95,6 @@ def read_boltz(folder, chains):
         z = np.load(npz[0])
         pae = z[list(z.keys())[0]]
         prot = sorted({c0 for c0 in chains if c0 not in DNA_CHAIN_IDS})
-        # if the token count does not match the bundle, mean_interface_pae gives nan
         out["interface_pae"] = mean_interface_pae(pae, chains, prot, DNA_CHAIN_IDS)
         out["tokens"] = len(chains)
     return out
@@ -139,8 +121,7 @@ def main():
         log_resources("06_score_complexes", started, "no predictions present")
         return
 
-    # AlphaFold 3 names its output folder after the job name in lower case, so the folders
-    # are matched without regard to case
+    # AlphaFold 3 lower-cases the job name in its folder names
     folders = {f.lower(): os.path.join(pred_root, f) for f in os.listdir(pred_root)
                if os.path.isdir(os.path.join(pred_root, f))}
     rows = []
@@ -170,7 +151,6 @@ def main():
     d.to_csv(path("results", "complex_scores.tsv"), sep="\t", index=False)
     print("  read %d predictions for %d species" % (len(d), d["species"].nunique()))
 
-    # the comparison the bundles were built for
     if "interface_pae" in d.columns or "iptm" in d.columns:
         has_pae = "interface_pae" in d.columns and d["interface_pae"].notna().any()
         col = "interface_pae" if has_pae else "iptm"

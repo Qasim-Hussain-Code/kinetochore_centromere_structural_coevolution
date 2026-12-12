@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-# runs the controls the benchmark stands or falls on, about 20 s on our laptop
-#
-# the frozen model is only interesting if it survives all of these
-#   1  does it work at all on clades it was never fitted on
-#   2  label permutation, 1000 plain shuffles, 1000 sister clade swaps on the tree and
-#      1000 shuffles kept inside each genus
-#   3  1000 random surface patches of the same size, and canonical H3 for comparison
-#   4  a plain model built from divergence alone, protein length and GC content
-#   5  a leakage audit, one part phylogenetic and one part assembly quality
-#
-# nothing here refits the frozen model, it is loaded from models/frozen_signature.json
-# the one model fitted in this script is the plain baseline of control 4, and it is
-# fitted on the same discovery clade and frozen the same way
-#
-# usage:
-#   python scripts/04_run_control_suite.py
-#   python scripts/04_run_control_suite.py --permutations 1000 --patches 1000
+# the controls the frozen model is judged on
 
 import argparse
 import json
@@ -52,17 +36,10 @@ DISCOVERY_GENUS = "Jamesozyma"
 OUTGROUPS = {"Wickerhamomyces anomalus", "Candida albicans", "Pichia kudriavzevii",
              "Yarrowia lipolytica"}
 H3_GENES = ("HHT1", "HHT2")
-# the species the controls are measured on. a held out species that lacks one of the
-# interface proteins is marked missing_protein in step 03 and left out
 TRANSFER_SPLITS = ("held_out_budding_yeast", "cross_clade")
-# the labels the frozen model was fitted on. J. spencerorum came out ancestral once the
-# species tree was rebuilt, but the structural model is never refitted, so the baseline
-# is fitted on the same labels or the two would not be compared on the same footing
 FROZEN_TRAINING_POSITIVES = ("Jamesozyma jinghongensis", "Jamesozyma spencerorum")
 MIN_RSA = 0.20
-# how many similarly exposed pool residues a drawn residue is chosen from
 RSA_NEIGHBOURS = 10
-# a connected patch is kept when its mean exposure is this close to the interface's
 PATCH_RSA_TOLERANCE = 0.05
 PATCH_TRIES = 200
 
@@ -86,7 +63,6 @@ def describe(name, y, score, pred, rows, extra=""):
     return a, m, (lo, hi)
 
 
-################## control 1, does the frozen model transfer ##################
 def split_of(species, discovery):
     if species in discovery:
         return "discovery"
@@ -97,7 +73,6 @@ def split_of(species, discovery):
 
 
 def youden(y, scores):
-    # the cut on the scores that gives the highest sensitivity plus specificity, unrounded
     best_t, best_j = 0.5, -1.0
     for t in np.unique(scores):
         pred = scores >= t
@@ -117,8 +92,6 @@ def control_one(scores, frozen, rows):
     lacking = d["proteins_missing"].fillna("").ne("") & (d["split"] != "discovery") \
         if "proteins_missing" in d.columns else pd.Series(False, index=d.index)
     if lacking.any():
-        # what the score would have been with the features pooled over the proteins that
-        # are left, kept in the table so the change can be seen, never used for a verdict
         held_all = d[d["split"].isin(TRANSFER_SPLITS)]
         describe("control1 held_out_budding_yeast, missing proteins pooled",
                  held_all["transition_state"].values, held_all["frozen_score"].values,
@@ -138,15 +111,9 @@ def control_one(scores, frozen, rows):
         out[name] = describe("control1 " + name, g["transition_state"].values,
                              g["frozen_score"].values, g["frozen_call"].values, rows)
 
-    # two things the bootstrap above does not show, both reported next to it
-    # the frozen threshold was picked from scores rounded to four places, which skipped the
-    # best cut, so the calls are also made at the threshold the unrounded scores give
-    # and the species of one genus share their history, so the interval is also drawn
-    # by resampling whole genera
     disc = d[d["split"] == "discovery"]
     held = d[d["split"] == "held_out_budding_yeast"]
     if len(held) and held["transition_state"].nunique() > 1:
-        # on the labels the model was fitted with, as the frozen threshold was
         t = youden(disc["species"].isin(FROZEN_TRAINING_POSITIVES).astype(int).values,
                    disc["frozen_score"].values)
         y = held["transition_state"].values
@@ -173,7 +140,6 @@ def control_one(scores, frozen, rows):
     return d, out
 
 
-################## control 2, label permutation ##################
 def control_two(d, n_perm, rows):
     print("")
     print("################## control 2, label permutation ##################")
@@ -191,11 +157,7 @@ def control_two(d, n_perm, rows):
 
     nulls["naive tip shuffle"] = [measure(rng.permutation(y)) for _ in range(n_perm)]
 
-    # the null the plan asks for, labels moved only between sister clades
-    # the tree is spun at random, every inner node putting its two sides in a random order,
-    # and the labels go back onto the tips in their old order. a run of positive sister
-    # species stays a run, it only lands on another clade, so the clustering of the real
-    # labels on the tree is kept
+    # spin the tree at random, so a run of positive sister species moves as one
     tree = read_tree_newick(path("results", "species_tree.treefile"))
     tip = [sp.replace(" ", "_") for sp in transfer["species"]]
     on_tree = set(tip_names(tree)) & set(tip)
@@ -215,9 +177,6 @@ def control_two(d, n_perm, rows):
         print("  %d held out species are not on the tree and keep their own label in that null"
               % (len(tip) - len(on_tree)))
 
-    # a third null, labels moved only inside each genus
-    # only a few held out genera hold both a positive and a negative species, so this null
-    # barely moves the labels and its p value sits near one half whatever the scores are
     genus = transfer["genus"].values
     groups = {g: np.where(genus == g)[0] for g in np.unique(genus)}
     within = []
@@ -232,7 +191,6 @@ def control_two(d, n_perm, rows):
     print("  %d of %d held out genera hold both a positive and a negative species"
           % (mixed, len(groups)))
 
-    # the individual draws are kept so that the figures can show the whole null, not a summary
     keep = []
     for name, null in nulls.items():
         for a, p, m in null:
@@ -265,9 +223,7 @@ def control_two(d, n_perm, rows):
     return res
 
 
-################## control 3, random surface patches and H3 ##################
 def alignment_matrix(gene):
-    # the alignment as a plain character array, plus where each reference position sits
     faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
     if not os.path.exists(faa):
         return None
@@ -286,17 +242,12 @@ def alignment_matrix(gene):
 
 
 def radical_matrix(info):
-    # a yes or no for every species and every column, is this a radical change
-    # away from what the rest of its own genus carries
-    # the ancestral residue is found exactly as step 03 finds it for the radical fraction
-    # feature, gaps counted, so the real interface here scores what the frozen model saw
     names, mat = info["names"], info["mat"]
     genus = np.array([n.split()[0] for n in names])
     n_sp, n_col = mat.shape
     out = np.zeros((n_sp, n_col), dtype=bool)
     usable = np.zeros((n_sp, n_col), dtype=bool)
     cache = {}
-    # who belongs to which genus, worked out once rather than for every column
     members = {}
     for i in range(n_sp):
         members.setdefault(genus[i], []).append(i)
@@ -323,7 +274,6 @@ def radical_matrix(info):
 
 
 def patch_scores(genes_info, cols_per_gene, species_order):
-    # the pooled fraction of radical changes over a given set of columns
     per_gene = []
     for gene, cols in cols_per_gene.items():
         info = genes_info.get(gene)
@@ -342,8 +292,6 @@ def patch_scores(genes_info, cols_per_gene, species_order):
 
 
 def patch_pools(sres, genes, interface_of, col_of_ref_of):
-    # for each protein, the chain copy that holds the most DNA contacts, and on it the
-    # exposed residues that do not touch DNA in any template and sit in the alignment
     pools = {}
     for gene in genes:
         g = sres[sres["gene"] == gene]
@@ -361,9 +309,6 @@ def patch_pools(sres, genes, interface_of, col_of_ref_of):
 
 
 def draw_connected(pool, size, target_rsa, rsa_of, rng):
-    # a random exposed residue and its size - 1 nearest exposed neighbours
-    # redrawn until the mean exposure is close to the interface's, or the closest of the
-    # tries is taken
     if len(pool["pos"]) < size:
         return None, False
     best = None
@@ -384,8 +329,6 @@ def control_three(d, n_patches, rows):
     print("################## control 3, random surface patches and H3 ##################")
     sres = pd.read_csv(path("data", "interim", "structure_residues.tsv"), sep="\t")
     transfer = d[d["split"].isin(TRANSFER_SPLITS)].reset_index(drop=True)
-    # alignment_matrix turns every underscore in a name into a space, so the species names
-    # go through the same change before they are looked up, or Arxiozyma sp. VP_05 is lost
     species_order = [s.replace("_", " ") for s in transfer["species"]]
     y = transfer["transition_state"].values
 
@@ -399,11 +342,6 @@ def control_three(d, n_patches, rows):
         genes_info[gene] = info
     print("  alignments ready for %s" % ", ".join(sorted(genes_info)))
 
-    # the real interface, scored through exactly the same code as every random patch
-    # a residue that touches DNA sits further out of the fold than an average surface
-    # residue, so a patch drawn at random would be less exposed and the comparison would
-    # be unfair. every drawn residue is therefore matched to a contacting residue of
-    # similar exposure, picked from the ten closest in the pool
     real_cols, sizes, candidates, exposure = {}, {}, {}, {}
     for gene in TARGETS:
         if gene not in genes_info:
@@ -417,8 +355,6 @@ def control_three(d, n_patches, rows):
         sizes[gene] = len(contact)
         if not contact:
             continue
-        # a residue that touches DNA in one template or chain and not in another is
-        # still an interface residue, so it is kept out of the pool
         far = g[(g["min_dna_distance"] > 5.0) & (g["rsa"] >= MIN_RSA)
                 & ~g["ref_pos"].astype(int).isin(contact)]
         pool = [int(p) for p in sorted({int(p) for p in far["ref_pos"]}) if p in col_of_ref]
@@ -426,7 +362,6 @@ def control_three(d, n_patches, rows):
         keep = ~np.isnan(pool_rsa)
         pool = [p for p, k in zip(pool, keep) if k]
         pool_rsa = pool_rsa[keep]
-        # for each contacting residue, the pool residues closest to it in exposure
         per_residue = []
         for p in contact:
             target = rsa_of.get(p, np.nan)
@@ -494,9 +429,6 @@ def control_three(d, n_patches, rows):
     print("  %d scattered draws, null mean %.3f, 95th percentile %.3f, p = %.4f"
           % (len(null), null.mean() if len(null) else np.nan, p95, p_emp))
 
-    # the null the plan describes, connected patches on the surface of each protein
-    # the scattered draws above match exposure residue by residue but are spread over the
-    # whole protein, these are one piece of surface each, as the real interface is
     interface_of = {gene: set() for gene in candidates}
     col_of_ref_of = {gene: genes_info[gene]["col_of_ref"] for gene in candidates}
     rsa_of_gene = {}
@@ -534,8 +466,6 @@ def control_three(d, n_patches, rows):
           % (len(null), matched, tried, PATCH_RSA_TOLERANCE))
     for gene in sorted(matched_by):
         if matched_by[gene] < n_patches:
-            # the closest of the tries is used for those, so exposure is matched as far as
-            # that protein's surface allows
             print("    %-6s %d of %d patches within it, the rest are the closest of %d tries"
                   % (gene, matched_by[gene], n_patches, PATCH_TRIES))
     print("  null mean %.3f, 95th percentile %.3f, p = %.4f"
@@ -544,7 +474,6 @@ def control_three(d, n_patches, rows):
                pd.DataFrame({"null_type": "scattered residues", "auroc": scattered[0]})]).to_csv(
         path("results", "null_patch_draws.tsv"), sep="\t", index=False)
 
-    # the negative control protein, canonical H3, through the same code
     h3_auroc = np.nan
     h3_cols = {}
     for gene in H3_GENES:
@@ -572,7 +501,6 @@ def control_three(d, n_patches, rows):
         "scattered_mean_rsa": float(np.mean(drawn_rsa)) if drawn_rsa else np.nan,
         "beats_random_patches": bool(observed > p95) if p95 == p95 else False,
         "h3_below_interface": bool(h3_auroc < observed) if h3_auroc == h3_auroc else None,
-        # the plan's rule: H3 must not clear the same 95th percentile the interface has to
         "h3_within_patch_null": bool(h3_auroc <= p95) if h3_auroc == h3_auroc else None,
     }]).to_csv(path("results", "control_random_modules.tsv"), sep="\t", index=False)
     rows.append({"analysis": "control3 real interface", "n_species": len(y),
@@ -583,15 +511,11 @@ def control_three(d, n_patches, rows):
     return {"observed": observed, "p95": p95, "p": p_emp, "h3": h3_auroc}
 
 
-################## control 4, the plain baseline ##################
 def build_baseline_features(d):
     print("  building the plain features, divergence and composition only")
     feat = d[["species", "genus", "transition_state", "split"]].copy()
-    # file names have underscores for spaces, and a few species names carry an underscore
-    # of their own, so names are turned back through this table and not by a plain replace
     back = {s.replace(" ", "_"): s for s in feat["species"]}
 
-    # how far each species sits from S. cerevisiae along the tree
     tree_file = path("results", "species_tree.treefile")
     dist = {}
     if os.path.exists(tree_file):
@@ -599,7 +523,6 @@ def build_baseline_features(d):
         dist = patristic_to(tree, "Saccharomyces_cerevisiae")
     feat["phylo_distance"] = [dist.get(s.replace(" ", "_"), np.nan) for s in feat["species"]]
 
-    # dN/dS over the marker genes, which have nothing to do with the kinetochore
     cat = path("data", "interim", "alignments", "markers_concat.fna")
     gw = {}
     if os.path.exists(cat):
@@ -611,7 +534,6 @@ def build_baseline_features(d):
                 gw[back.get(name, name)] = (pn / ps) if (ps and ps > 0 and pn == pn) else np.nan
     feat["genome_wide_dnds"] = [gw.get(s, np.nan) for s in feat["species"]]
 
-    # the mean length of the five kinetochore proteins in that species
     lengths = {}
     for gene in TARGETS:
         f = path("data", "interim", "orthologs", "%s.faa" % gene)
@@ -622,12 +544,10 @@ def build_baseline_features(d):
     feat["protein_length"] = [float(np.mean(lengths[s])) if s in lengths else np.nan
                               for s in feat["species"]]
 
-    # the GC content of the genome, straight from the NCBI assembly record
     sp = pd.read_csv(path("data", "interim", "species.tsv"), sep="\t")
     rep = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
     gc = sp.merge(rep, on="accession", how="left").set_index("species")["gc_percent"].to_dict()
     feat["genomic_gc"] = [gc.get(s, np.nan) for s in feat["species"]]
-    # kept on disk so the later analyses use the same four numbers rather than rebuilding them
     feat.to_csv(path("results", "baseline_features.tsv"), sep="	", index=False)
     return feat
 
@@ -644,8 +564,6 @@ def control_four(d, frozen, rows):
     train = feat[feat["genus"] == DISCOVERY_GENUS]
     y_train = train["species"].isin(FROZEN_TRAINING_POSITIVES).astype(int).values
 
-    # check that these really are the labels the frozen model was fitted on, by fitting the
-    # structural model on them again and comparing the coefficients with the frozen ones
     disc = d[d["split"] == "discovery"].set_index("species").loc[train["species"]]
     Xs = disc[frozen["features"]].astype(float)
     Xs = Xs.fillna(Xs.mean())
@@ -668,8 +586,6 @@ def control_four(d, frozen, rows):
                                random_state=RANDOM_SEED)
     model.fit((X - mean) / sd, y_train)
 
-    # this model is fitted again on every run, so it carries no date
-    # and a run on the same data writes the same file
     base = {
         "features": BASELINE_FEATURES,
         "scaler_mean": {k: float(v) for k, v in mean.items()},
@@ -685,7 +601,6 @@ def control_four(d, frozen, rows):
     Za = (Xa - pd.Series(base["scaler_mean"])) / pd.Series(base["scaler_sd"])
     lin = base["intercept"] + sum(Za[f] * base["coefficients"][f] for f in BASELINE_FEATURES)
     feat["baseline_score"] = 1.0 / (1.0 + np.exp(-lin))
-    # the same kind of threshold the structural model has, Youden's J on the discovery clade
     is_disc = (feat["genus"] == DISCOVERY_GENUS).values
     base["threshold"] = youden(feat.loc[is_disc, "species"].isin(FROZEN_TRAINING_POSITIVES)
                                .astype(int).values,
@@ -700,7 +615,6 @@ def control_four(d, frozen, rows):
     describe("control4 baseline on transfer species", y, transfer["baseline_score"].values,
              transfer["baseline_call"].values, rows)
 
-    # the two models compared on the same resampled species, so the difference is paired
     rng = np.random.default_rng(RANDOM_SEED)
     idx_pos = np.where(y == 1)[0]
     idx_neg = np.where(y == 0)[0]
@@ -720,7 +634,6 @@ def control_four(d, frozen, rows):
     d_mcc = mcc(y, transfer["frozen_call"].values) - mcc(y, transfer["baseline_call"].values)
     ci_a = (float(np.percentile(da, 2.5)), float(np.percentile(da, 97.5)))
     ci_m = (float(np.percentile(dm, 2.5)), float(np.percentile(dm, 97.5)))
-    # the plan asks for both intervals to clear zero in favour of the structural model
     adds_value = ci_a[0] > 0 and ci_m[0] > 0
     print("  delta AUROC %+.3f [%+.3f, %+.3f]" % (d_auroc, ci_a[0], ci_a[1]))
     print("  delta MCC   %+.3f [%+.3f, %+.3f]" % (d_mcc, ci_m[0], ci_m[1]))
@@ -740,7 +653,6 @@ def control_four(d, frozen, rows):
             "features": feat}
 
 
-################## control 5, the leakage audit ##################
 def control_five(d, frozen, rows, n_splits=200):
     print("")
     print("################## control 5, the leakage audit ##################")
@@ -750,8 +662,6 @@ def control_five(d, frozen, rows, n_splits=200):
     full = d[d["split"].isin(("discovery",) + TRANSFER_SPLITS)]
     full = full.dropna(subset=["transition_state"]).reset_index(drop=True)
 
-    # part one, what a careless random split would have told us
-    # the discovery clade has seven species, so each random training set gets seven too
     rng = np.random.default_rng(RANDOM_SEED)
     k = len(frozen["discovery_species"])
     naive_aurocs = []
@@ -784,7 +694,6 @@ def control_five(d, frozen, rows, n_splits=200):
     print("  strict clade split, the one the benchmark reports: %.3f" % clade_auroc)
     print("  inflation from ignoring shared ancestry: %+.3f" % (naive_mean - clade_auroc))
 
-    # part two, can assembly quality predict the label on its own
     sp = pd.read_csv(path("data", "interim", "species.tsv"), sep="\t")
     rep = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
     qual = sp.merge(rep, on="accession", how="left")
@@ -806,7 +715,6 @@ def control_five(d, frozen, rows, n_splits=200):
     q_auroc = auroc(q["transition_state"].values, mod.predict_proba((Xq - mq) / sq)[:, 1])
     print("  a model built only from assembly quality reaches AUROC %.3f in sample" % q_auroc)
 
-    # and does any feature track assembly quality more than it tracks the label
     from scipy.stats import spearmanr
 
     audit = []
@@ -830,7 +738,6 @@ def control_five(d, frozen, rows, n_splits=200):
     a.to_csv(path("results", "control_leakage.tsv"), sep="\t", index=False)
     pd.DataFrame([{
         "naive_random_split_auroc": naive_mean,
-        # the middle 95 per cent of the 200 random splits, a spread and not a confidence interval
         "naive_split_auroc_p2_5": float(naive_lo), "naive_split_auroc_p97_5": float(naive_hi),
         "clade_split_auroc": clade_auroc,
         "phylogenetic_inflation": naive_mean - clade_auroc,
@@ -855,18 +762,15 @@ def control_five(d, frozen, rows, n_splits=200):
             "flagged": int(a["fail_flagged"].sum())}
 
 
-################## the verdict ##################
 def verdict(c1, c2, c3, c4, c5):
     print("")
     print("################## what the controls say ##################")
     tests = []
     a = c1.get("transfer")
     if a is not None:
-        # the whole interval has to clear chance, the single number on its own is no use
         lo, hi = a[2]
         tests.append(("transfer AUROC interval clears chance", lo > 0.5,
                       "AUROC %.3f, interval %.3f to %.3f" % (a[0], lo, hi)))
-    # the plan's phylogeny aware null is the sister clade one
     strict = [r for r in c2 if r["null"] == "sister clade swap"]
     if strict:
         tests.append(("beats the sister clade permutation null", strict[0]["empirical_p"] < 0.05,

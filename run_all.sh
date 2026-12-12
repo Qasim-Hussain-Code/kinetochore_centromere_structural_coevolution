@@ -16,7 +16,6 @@ THREADS=4
 FROM="01"
 ONLY=""
 
-################## read the options ##################
 while [ $# -gt 0 ]; do
     case "$1" in
         --from) FROM="$2"; shift 2 ;;
@@ -30,7 +29,6 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# the steps are compared as text, so a 4 has to become 04 or no step would match
 pad_step () {
     case "$1" in
         ''|*[!0-9]*) echo "run_all.sh: $2 needs a step number from 01 to 10, not '$1'" >&2; exit 1 ;;
@@ -40,7 +38,6 @@ pad_step () {
 FROM=$(pad_step "$FROM" --from)
 if [ -n "$ONLY" ]; then ONLY=$(pad_step "$ONLY" --only); fi
 
-################## check this computer ##################
 PY="${KCSC_PYTHON:-python}"
 if ! command -v "$PY" > /dev/null; then
     echo "run_all.sh: python is not on the path"
@@ -59,13 +56,10 @@ if ! command -v hyphy > /dev/null; then
     echo "everything else still runs"
 fi
 
-# mafft and the blast databases write a lot of small files
-# they go to the scratch folder, not into the repository
 export KCSC_SCRATCH="${KCSC_SCRATCH:-${TMPDIR:-/tmp}/kcsc_scratch}"
 mkdir -p "$KCSC_SCRATCH"
 echo "scratch folder: $KCSC_SCRATCH"
 
-# write down the version of every program, so a run can be compared with ours
 mkdir -p logs
 {
     printf "program\tversion\n"
@@ -95,51 +89,32 @@ run_step () {
     "$PY" "$@"
 }
 
-# the small checks on the core functions first, a second or two, a failure stops the run here
 "$PY" -m unittest discover -s tests -q
 
-################## the steps ##################
-# the tables, the assembly records and the structures
 run_step 01 scripts/01_fetch_data.py
 
-# the long one, it searches every genome, builds the alignments and the tree
-# and runs the selection tests on the discovery genus
-# on our laptop the search took 10 min with its scratch folder on a USB drive, collecting the
-# orthologues 5 min, the alignments 6 min, the tree 70 min, the selection tests 4 min, their
-# check on more threads 13 min and the second search 3 min
-# the tree took between 54 and 82 min over our last five runs, depending on what else ran
 run_step 02 scripts/02_orthologs_and_selection.py --stage queries
 run_step 02 scripts/02_orthologs_and_selection.py --stage search --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage collect
 run_step 02 scripts/02_orthologs_and_selection.py --stage align --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage tree --threads "$THREADS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage selection --threads "$THREADS"
-# the same selection tests on 2, 4 and 8 threads, to show how far the P values move
 run_step 02 scripts/02_orthologs_and_selection.py --stage selection_check
-# a second search for the proteins the first one missed, used by analysis E of step 08 only
 run_step 02 scripts/02_orthologs_and_selection.py --stage recover --jobs "$JOBS"
 
-# the DNA contacts, the labels, the features, then the model is fitted once and frozen
 run_step 03 scripts/03_interface_and_frozen_model.py --stage all
 
-# the controls, this is the part that can refute the whole thing
 run_step 04 scripts/04_run_control_suite.py
 
-# the input bundles for the GPU runs, and the reader for whatever comes back
 run_step 05 scripts/05_prepare_af3_boltz_inputs.py
 run_step 06 scripts/06_score_complexes.py
 
-# our tree, labels and selection tests set against the ones Helsen et al. published
 run_step 07 scripts/07_compare_with_paper.py
 
-# the second endpoint, the assembly sensitivity check, the wider discovery clade, the labels
-# from the other ancestral states and the proteins the second search recovered
 run_step 08 scripts/08_secondary_analyses.py
 
-# the five figures of the benchmark, which draw on all of the above
 run_step 09 scripts/09_generate_figures.py
 
-# the CDEI and CDEIII readers and how their sites have drifted, the study of docs/cdei_plan.md
 run_step 10 scripts/10_cdei_readers.py
 
 echo ""

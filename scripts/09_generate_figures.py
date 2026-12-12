@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-# draws the five figures, a few seconds
-#   figure 1  how the frozen model does on the species it never saw, against the genus it
-#             was fitted on, and how that moves when the labels are worked out another way
-#   figure 2  the real interface against the permutation and random patch nulls
-#   figure 3  the structural model against the plain baseline, as a paired difference
-#   figure 4  the leakage audit, shared ancestry on one side and assembly quality on the other
-#   figure 5  every species on the tree, its centromeres and the label it was given
-#
-# everything is read from the results tables, nothing is recomputed here
-# figure 5 also reads the centromere table step 01 writes, for the single centromeres
-# a figure whose table is missing is skipped and said so, it is never drawn from nothing
-#
-# usage:
-#   python scripts/09_generate_figures.py
+# draws figures 1 to 5
 
 import argparse
 import os
@@ -29,7 +16,6 @@ import matplotlib.pyplot as plt
 from lib_kcsc import ensure_dir, log_resources, path
 
 DPI = 300
-# three hues that stay apart for a reader with colour blindness and in grey print
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK_SOFT, GRID = "#191919", "#666666", "#d9d9d9"
 FEATURE_NAMES = {
@@ -51,8 +37,7 @@ def house_style():
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
         "grid.alpha": 0.7, "legend.frameon": False, "savefig.bbox": "tight",
         "figure.facecolor": "white", "axes.facecolor": "white",
-        # matplotlib draws a minus as a unicode dash by default, and this repository
-        # keeps to plain ascii everywhere, figures included
+        # plain ascii minus signs
         "axes.unicode_minus": False,
     })
 
@@ -61,7 +46,7 @@ def save(fig, name):
     out = path("figures", name)
     ensure_dir(path("figures"))
     fig.savefig(out + ".png", dpi=DPI)
-    # no creation date in the pdf, so the same figure gives the same file on every run
+    # no creation date, so a rerun gives the same pdf
     fig.savefig(out + ".pdf", metadata={"CreationDate": None})
     plt.close(fig)
     print("  %s.png and %s.pdf" % (name, name))
@@ -77,7 +62,6 @@ def read(table):
         return None
 
 
-################## figure 1, transfer by clade ##################
 def figure_one(summary, secondary):
     rows = summary[summary["analysis"].str.startswith("control1")].copy()
     if rows.empty:
@@ -91,14 +75,11 @@ def figure_one(summary, secondary):
             "with the species\nlacking a protein",
         "control1 cross_clade": "distant fungi\n(never seen)",
     }
-    # the distant fungi carry no centromere label, so "all unseen species" is the same
-    # 123 species as the budding yeast row, and drawing it twice says nothing
     rows = rows[rows["analysis"].isin(pretty) & (rows["n_species"] > 0)].copy()
     rows["label"] = rows["analysis"].map(pretty)
     rows["kind"] = np.where(rows["analysis"] == "control1 discovery", "fitted", "held")
     rows.loc[rows["analysis"].str.endswith("missing proteins pooled"), "kind"] = "pooled"
 
-    # the same frozen scores against the labels the other ancestral states give
     if secondary is not None and "analysis" in secondary:
         other = {
             "D whole tree": "labels from the\nwhole tree estimate",
@@ -115,7 +96,6 @@ def figure_one(summary, secondary):
             d["n_positive"] = d["held_out_positive"]
             rows = pd.concat([rows, d[["analysis", "label", "kind", "n_species", "n_positive",
                                        "auroc", "auroc_lo", "auroc_hi"]]], ignore_index=True)
-    # top to bottom: the clade it was fitted on, the main result, then the variations
     order = ["control1 discovery", "control1 held_out_budding_yeast",
              "control1 held_out_budding_yeast, genera resampled",
              "control1 held_out_budding_yeast, missing proteins pooled",
@@ -132,8 +112,6 @@ def figure_one(summary, secondary):
         hi = r["auroc_hi"] if r["auroc_hi"] == r["auroc_hi"] else r["auroc"]
         ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round",
                 zorder=2)
-        # an open circle for the two rows that are not a fair test of transfer, the clade
-        # the model was fitted on and the scores that pool over missing proteins
         hollow = r["kind"] in ("fitted", "pooled")
         ax.plot([r["auroc"]], [i], "o", color=colour, markersize=9,
                 markerfacecolor="white" if hollow else colour,
@@ -163,13 +141,11 @@ def figure_one(summary, secondary):
                           markersize=8, label="held out, main labels"),
                plt.Line2D([], [], color=INK_SOFT, marker="o", linestyle="-", linewidth=2,
                           markersize=8, label="held out, other labels or a second search")]
-    # under the axis, where it cannot sit on a row
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3,
               fontsize=7.5)
     save(fig, "figure1_clade_transfer")
 
 
-################## figure 2, against the nulls ##################
 def figure_two(perm_draws, patch_draws, perm, patches):
     if perm_draws is None and patch_draws is None:
         print("  figure 2 skipped, the null draws have not been written")
@@ -177,8 +153,6 @@ def figure_two(perm_draws, patch_draws, perm, patches):
     fig = plt.figure(figsize=(9.2, 4.0))
     grid = fig.add_gridspec(3, 2, hspace=0.12, wspace=0.28)
 
-    # one small panel per null, stacked on the same x axis
-    # drawn on top of each other the three were hard to tell apart
     observed = float(perm["observed_auroc"].iloc[0]) if perm is not None and len(perm) else np.nan
     p_of = dict(zip(perm["null"], perm["empirical_p"])) if perm is not None else {}
     nulls = [("sister clade swap", "sister clade swap, the test"),
@@ -186,7 +160,6 @@ def figure_two(perm_draws, patch_draws, perm, patches):
              ("shuffle inside each genus", "shuffle inside each genus")]
     edges = None
     if perm_draws is not None:
-        # the same bin edges for every null, so the bars can be compared by eye
         edges = np.histogram_bin_edges(perm_draws["auroc"].dropna(), bins=36)
     first = None
     for row, (name, shown) in enumerate(nulls):
@@ -201,7 +174,6 @@ def figure_two(perm_draws, patch_draws, perm, patches):
         if observed == observed:
             ax.axvline(observed, color=ORANGE, linewidth=2.2, zorder=5)
         p = p_of.get(name, np.nan)
-        # two short lines in the top left corner, clear of the real AUROC near 0.63
         ax.text(0.01, 0.95, "%s\np = %.3f, n=%d" % (shown, p, len(v)), transform=ax.transAxes,
                 fontsize=7.5, va="top", color=INK, linespacing=1.3)
         ax.tick_params(axis="y", labelsize=7)
@@ -219,7 +191,6 @@ def figure_two(perm_draws, patch_draws, perm, patches):
 
     ax = fig.add_subplot(grid[:, 1])
     if patch_draws is not None and len(patch_draws):
-        # the connected patches are the test, the scattered draws are drawn as an outline
         kind = patch_draws["null_type"] if "null_type" in patch_draws else None
         v = patch_draws.loc[kind == "connected surface patch", "auroc"].dropna() \
             if kind is not None else patch_draws["auroc"].dropna()
@@ -236,11 +207,9 @@ def figure_two(perm_draws, patch_draws, perm, patches):
             p95 = float(patches["null_p95"].iloc[0])
             obs = float(patches["observed_auroc"].iloc[0])
             h3 = float(patches["h3_auroc"].iloc[0])
-            # the lines stop short of the legend instead of running through it
             ax.plot([p95, p95], [0, top * 1.06], color=INK_SOFT, linewidth=1.2,
                     linestyle=(0, (4, 3)), label="95th percentile %.2f" % p95)
             ax.plot([obs, obs], [0, top * 1.06], color=ORANGE, linewidth=2.2, zorder=5)
-            # this is the radical fraction alone, so it is not the 0.55 of the whole model
             ax.annotate("radical fraction at the\nreal DNA interface %.2f" % obs, (obs, top * 1.06),
                         xytext=(0, 2), textcoords="offset points", fontsize=8,
                         color=ORANGE, ha="center", va="bottom", fontweight="bold")
@@ -252,18 +221,15 @@ def figure_two(perm_draws, patch_draws, perm, patches):
     ax.set_xlabel("AUROC on the unseen species")
     ax.set_ylabel("random patches")
     ax.set_title("b  Same size surface patches away from the DNA", loc="left")
-    # under the axis, inside it the legend sat on the label of the real interface
     ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3,
               columnspacing=1.0, handlelength=1.6)
 
     fig.suptitle("The DNA contacting interface measured against its own null distributions",
                  x=0.005, ha="left", fontsize=10.5)
-    # tight_layout cannot handle the stacked panels, so the margins are set by hand
     fig.subplots_adjust(left=0.08, right=0.98, bottom=0.12, top=0.86)
     save(fig, "figure2_interface_against_nulls")
 
 
-################## figure 3, against the plain baseline ##################
 def figure_three(baseline, summary):
     if baseline is None or not len(baseline):
         print("  figure 3 skipped, control 4 has not been run")
@@ -307,7 +273,6 @@ def figure_three(baseline, summary):
         ax.plot([lo, hi], [i, i], color=colour, linewidth=2, solid_capstyle="round")
         ax.plot([val], [i], "o", color=colour, markersize=9, markeredgecolor="white",
                 markeredgewidth=1.6)
-        # to the right of the interval, where it cannot cross the zero line
         ax.annotate("%+.2f [%+.2f, %+.2f]" % (val, lo, hi), (hi, i), xytext=(7, 0),
                     textcoords="offset points", va="center", fontsize=8, color=INK)
     ax.axvline(0, color=INK, linewidth=1.1)
@@ -328,7 +293,6 @@ def figure_three(baseline, summary):
     save(fig, "figure3_structure_against_baseline")
 
 
-################## figure 4, the leakage audit ##################
 def figure_four(leak_summary, leak_features):
     if leak_summary is None or not len(leak_summary):
         print("  figure 4 skipped, control 5 has not been run")
@@ -338,8 +302,6 @@ def figure_four(leak_summary, leak_features):
                              gridspec_kw={"width_ratios": [1.0, 1.25]})
 
     ax = axes[0]
-    # the three are not alike, the first is a mean over 200 random training sets, the
-    # second the frozen model, and the third is fitted and scored on the same species
     bars = [
         ("fitted on 7 random species\n(mean and middle 95% of 200)", s["naive_random_split_auroc"], ORANGE),
         ("fitted on $\\it{Jamesozyma}$\n(the frozen model)", s["clade_split_auroc"], BLUE),
@@ -352,7 +314,6 @@ def figure_four(leak_summary, leak_features):
         ax.barh(i, val, height=0.52, color=colour, edgecolor="white", linewidth=1.4)
         right = val
         if i == 0 and "naive_split_auroc_p97_5" in s.index:
-            # the middle 95 per cent of the 200 random splits
             lo, hi = s["naive_split_auroc_p2_5"], s["naive_split_auroc_p97_5"]
             ax.plot([lo, hi], [i, i], color=INK, linewidth=1.2, zorder=4)
             right = max(val, hi)
@@ -368,7 +329,6 @@ def figure_four(leak_summary, leak_features):
     ax.set_xlabel("AUROC")
     ax.set_title("a  The frozen model against two other fits", loc="left")
     ax.grid(axis="y", visible=False)
-    # keep the grid lines behind the bars
     ax.set_axisbelow(True)
 
     ax = axes[1]
@@ -397,7 +357,6 @@ def figure_four(leak_summary, leak_features):
                               label="with the centromere label"),
                    plt.Line2D([], [], color=AQUA, marker="o", linestyle="", markersize=8,
                               label="with its worst assembly metric")]
-        # under the axis, inside it the legend sat on the last "flagged"
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
                   fontsize=7.5)
     ax.set_title("b  Does a feature track the assembly instead of the biology", loc="left")
@@ -409,10 +368,7 @@ def figure_four(leak_summary, leak_features):
     save(fig, "figure4_leakage_audit")
 
 
-################## figure 5, the labels on the tree ##################
 def tree_positions(tree):
-    # x is the distance from the root, each tip gets a row and an inner node sits
-    # half way between its outermost children
     depths = tree.depths()
     y = {t: i for i, t in enumerate(tree.get_terminals())}
 
@@ -437,14 +393,12 @@ def figure_five(labels):
 
     cens = pd.read_csv(cen_file, sep="\t")
     tree = Phylo.read(tree_file, "newick")
-    # the Mucorales genomes are the most distant ones searched, so the tree is rooted on them
     tree.root_with_outgroup([t for t in tree.get_terminals()
                              if t.name.startswith(("Mucor", "Parasitella"))])
     keep = set(labels["species"].str.replace(" ", "_"))
     for t in list(tree.get_terminals()):
         if t.name not in keep:
             tree.prune(t)
-    # pruning the outgroup leaves the old root as a long bare stem, which squeezes the tree
     while len(tree.root.clades) == 1:
         tree.root = tree.root.clades[0]
     tree.root.branch_length = 0
@@ -453,7 +407,6 @@ def figure_five(labels):
     depths, y = tree_positions(tree)
     tips = tree.get_terminals()
     lab = labels.set_index(labels["species"].str.replace(" ", "_"))
-    # the species step 03 could not score, because one of the interface proteins was not found
     unscored = set()
     scores_file = path("results", "frozen_scores.tsv")
     if os.path.exists(scores_file):
@@ -469,14 +422,11 @@ def figure_five(labels):
                      linewidth=0.5)
     deepest = max(depths[t] for t in tips)
     for t in tips:
-        # the name from the label table, so Arxiozyma sp. VP_05 keeps its underscore
         name = lab.loc[t.name, "species"]
         axt.text(deepest * 1.03, y[t], name, fontsize=4.6, va="center", style="italic",
                  color="#9a9a9a" if name in unscored else INK,
                  fontweight="bold" if lab.loc[t.name, "genus"] == "Jamesozyma" else "normal")
 
-    # the whole genome duplication sits on the stem of the clade that holds S. cerevisiae
-    # and V. polyspora, the two species usually taken to span the duplicated lineage
     pair = [t for t in tips if t.name in ("Saccharomyces_cerevisiae", "Vanderwaltozyma_polyspora")]
     if len(pair) == 2:
         wgd = tree.common_ancestor(pair)
@@ -486,7 +436,6 @@ def figure_five(labels):
         axt.plot([x_mid], [y[wgd]], "s", color=INK, markersize=3.2, zorder=5)
         axt.text(x_mid, y[wgd] - 0.9, "WGD", fontsize=5, ha="center", va="bottom", color=INK)
 
-    # a scale bar under the tree, 0.1 substitutions per site
     bar_y = len(tips) + 0.6
     axt.plot([0, 0.1], [bar_y, bar_y], color=INK, linewidth=0.8)
     axt.text(0.05, bar_y + 0.4, "0.1 substitutions per site", fontsize=5, ha="center", va="top")
@@ -504,21 +453,18 @@ def figure_five(labels):
         v = cens.loc[cens["Species"] == r["species"], "CDEII_Length"].dropna().values
         axd.plot(v, [y[t]] * len(v), "|", color="#9a9a9a", markersize=3.2,
                  markeredgewidth=0.6, zorder=2)
-        # a species alone in its genus is measured against the whole tree, drawn dotted
         alone = bool(r.get("only_species_in_genus", False))
         axd.plot([r["ancestral_median"]] * 2, [y[t] - 0.42, y[t] + 0.42], color=INK,
                  linewidth=0.9, zorder=3, linestyle=(0, (1, 1)) if alone else "-")
         axd.plot([r["cdeii_median"]], [y[t]], "o", color=colour[r["label_class"]],
                  markersize=3.4, markeredgecolor="white", markeredgewidth=0.4, zorder=4)
     axd.set_xlim(20, 205)
-    # room under the last species for the scale bar
     axd.set_ylim(len(tips) + 1.2, -0.7)
     axd.set_xlabel("CDEII length (bp)")
     axd.grid(axis="y", visible=False)
     axd.tick_params(axis="y", left=False, labelleft=False)
     axd.spines["left"].set_visible(False)
 
-    # counted over the species drawn, M. bulderi has no genome and is not on the tree
     drawn = lab.loc[[t.name for t in tips]]
     handles = [plt.Line2D([], [], color=colour[k], marker="o", linestyle="", markersize=5,
                           label="%s, species median (%d)"
@@ -539,7 +485,6 @@ def figure_five(labels):
                fontsize=6.0, frameon=False, columnspacing=1.2)
     fig.suptitle("CDEII length of every annotated centromere, on the species tree",
                  x=0.01, y=0.998, ha="left", fontsize=10.5)
-    # the legend has four rows now, so the plot starts lower
     fig.subplots_adjust(top=0.945)
     save(fig, "figure5_labels_on_tree")
 

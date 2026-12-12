@@ -1,36 +1,5 @@
 #!/usr/bin/env python3
-# writes the input files for AlphaFold 3 and Boltz-1, a few seconds
-#
-# these two programs need a GPU that this laptop does not have, so nothing is predicted here
-# what this script does is build the exact input bundles, so the predictions can be run
-# somewhere else and brought back for step 06 to read
-#
-# for every species we pair its own Cse4 nucleosome and its own Cbf1 dimer with three
-# pieces of DNA
-#   the ancestral centromere, meaning the shorter CDEII class
-#   the longer centromere, the one the lineage moved to
-#   the same longer sequence scrambled, keeping its length and its AT content
-# the scrambled one is the negative control, it should not form a proper complex
-# Cbf1 is in because it binds CDEI and is the protein Helsen et al. found under selection
-#
-# two limits to keep in mind when the predictions come back
-# the centromere sequences in the atlas run from CDEI to CDEIII and are 80 to 100 bp long
-# in Jamesozyma, well short of the 147 bp a nucleosome wraps
-# and the elongated DNA is longer than the ancestral one, which by itself can raise a score
-#
-# H2A and H2B are searched for in every genome like the other proteins
-# where a genome has no usable copy we use the S. cerevisiae one, and the bundle table
-# records which chains were substituted
-#
-# AlphaFold 3 refuses any top level key it does not know, so the json files hold only the
-# fields it reads, and the notes on each bundle are in results/prediction_bundles.tsv
-#
-# the species are the discovery genus plus every species whose label is not ancestral,
-# so step 03 has to have written results/labels.tsv first
-#
-# usage:
-#   python scripts/05_prepare_af3_boltz_inputs.py
-#   python scripts/05_prepare_af3_boltz_inputs.py --species "Jamesozyma spencerorum"
+# writes the AlphaFold 3 and Boltz-1 input bundles, which need a GPU to run
 
 import argparse
 import json
@@ -46,7 +15,6 @@ RANDOM_SEED = 20261206
 DISCOVERY_GENUS = "Jamesozyma"
 MODEL_SEEDS = [1]
 
-# the eight chains of a nucleosome, two copies of each histone, then the Cbf1 dimer
 CHAIN_IDS = {
     "CSE4": ["A", "E"],
     "HHF1": ["B", "F"],
@@ -63,7 +31,6 @@ def revcomp(dna):
 
 
 def scramble_keeping_at(seq, seed):
-    # a shuffle of the same letters, so length and base composition are untouched
     rng = np.random.default_rng(seed)
     letters = list(seq.upper())
     rng.shuffle(letters)
@@ -71,30 +38,19 @@ def scramble_keeping_at(seq, seed):
 
 
 def pick_clade_centromeres(atlas, genus):
-    # one ancestral and one elongated centromere for the whole genus, not one per species
-    # holding the DNA still and swapping the protein is the comparison Helsen et al. made
-    # when they put Jamesozyma Cbf1 variants into S. cerevisiae against a short and a long
-    # centromere, and it is the comparison this benchmark is about
     g = atlas[atlas["Species"].str.startswith(genus)].dropna(subset=["CDEII_Length"])
     if g.empty:
         return None
-    # the cut comes from one value per species, its median
-    # pooling every centromere of every species smears the boundary, because each species
-    # sits a base pair or two away from its neighbours, and the step between the two
-    # classes then looks smaller than it is
     medians = np.sort(g.groupby("Species")["CDEII_Length"].median().values)
     gaps = np.diff(medians)
     big = np.where(gaps >= 8)[0]
     if len(big) == 0:
         return None
     cut = medians[big[int(np.argmax(gaps[big]))]]
-    # individual centromeres are then sorted by that cut, so a genome carrying both
-    # classes contributes to both pools
     short_pool = g[g["CDEII_Length"] <= cut]
     long_pool = g[g["CDEII_Length"] > cut]
     if short_pool.empty or long_pool.empty:
         return None
-    # the one closest to the middle of its own class, so neither is an oddity
     def middle(pool):
         target = pool["CDEII_Length"].median()
         return pool.loc[(pool["CDEII_Length"] - target).abs().idxmin()]
@@ -112,9 +68,7 @@ def species_sequence(gene, species):
     if not os.path.exists(f):
         return None
     seq = read_fasta(f).get(species.replace(" ", "_"))
-    # an X comes from a run of N in the assembly, which the reading frame was read straight
-    # through, so the protein is pieced together across a gap and is treated as missing
-    # (J. rosinii H2A came out as two H2A halves with seven X between them)
+    # an X is a run of N in the assembly read straight through, so that protein counts as missing
     if seq is not None and "X" in seq:
         return None
     return seq
@@ -143,7 +97,6 @@ def build_bundle(species, variant, dna_seq, proteins, substituted):
 
 
 def write_boltz(name, af3, out_dir):
-    # boltz reads the same information as yaml, one entry per chain
     lines = ["version: 1", "sequences:"]
     for entry in af3["sequences"]:
         if "protein" in entry:
@@ -187,7 +140,6 @@ def main():
 
     af3_dir = ensure_dir(path("results", "af3_inputs"))
     boltz_dir = ensure_dir(path("results", "boltz_inputs"))
-    # the two real centromeres of the discovery genus, used for every species in it
     clade = pick_clade_centromeres(atlas, DISCOVERY_GENUS)
     if clade is None:
         raise SystemExit("the %s genus does not hold two CDEII length classes, so there is "

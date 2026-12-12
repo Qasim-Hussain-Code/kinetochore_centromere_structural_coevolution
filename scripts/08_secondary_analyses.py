@@ -1,35 +1,5 @@
 #!/usr/bin/env python3
-# seven further analyses, about 20 s on our laptop
-#
-# none of these replaces the main result in results/benchmark_summary.tsv, and none of
-# them was run until that result was already written down. each is labelled for what it is
-#
-#   A  confirmatory. the second endpoint, which was written into the plan before anything
-#      was fitted: does a genome carry more than one CDEII length class at all
-#   B  sensitivity. the leakage audit found four of five features tracking assembly quality
-#      more closely than the biology, so here each feature has the assembly numbers
-#      regressed out of it and the whole frozen pipeline is run again on what is left
-#   C  exploratory. the discovery clade is widened, because seven species with two
-#      positives is too thin to fit on. the clade is picked by a rule fixed below and not
-#      by trying clades until one works
-#   D  sensitivity. the frozen scores, unchanged, measured against the labels the other
-#      ancestral states give, and against the main label worked out on the published tree.
-#      in Lachancea the main one sits between the 94 and 163 bp groups and makes all 13
-#      species positive, the other two do not
-#   E  sensitivity. the frozen model, unchanged, on features built from the alignments with
-#      the proteins a second search in step 02 recovered, so the species the first search
-#      left incomplete can be scored
-#   G  exploratory. the same model fitted on every genus but one, scoring the one left out,
-#      to see whether the features carry any signal across genera at all
-#   H  exploratory. the Cbf1 tail, where Helsen et al. place their selection signal, scored
-#      as it is with nothing fitted
-#
-# the same discipline holds throughout: fit on the discovery clade, freeze, never refit,
-# score the species that were held out
-#
-# usage:
-#   python scripts/08_secondary_analyses.py
-#   python scripts/08_secondary_analyses.py --only B
+# the secondary analyses A to H
 
 import argparse
 import json
@@ -61,14 +31,10 @@ BASELINE_FEATURES = ["phylo_distance", "genome_wide_dnds", "protein_length", "ge
 ASSEMBLY_COLUMNS = ["contig_n50", "number_of_contigs", "genome_size", "gc_percent"]
 DISCOVERY_GENUS = "Jamesozyma"
 
-# the rule for analysis C, fixed before it was run
-# take whole genera, largest first, until the discovery set holds at least this many of
-# each class. whole genera only, so that no genus is split across the two sides
 MIN_POSITIVES = 5
 MIN_NEGATIVES = 5
 
 
-################## fit once, freeze, score the rest ##################
 def fit_freeze_score(data, discovery, label_col, features, tag):
     from sklearn.linear_model import LogisticRegression
 
@@ -84,7 +50,6 @@ def fit_freeze_score(data, discovery, label_col, features, tag):
                                random_state=RANDOM_SEED)
     model.fit((X - mean) / sd, train[label_col].values)
 
-    # fitted again on every run, so no date, and a run on the same data writes the same file
     frozen = {
         "analysis": tag,
         "label": label_col,
@@ -105,16 +70,12 @@ def fit_freeze_score(data, discovery, label_col, features, tag):
     lin = frozen["intercept"] + sum(Za[f] * frozen["coefficients"][f] for f in features)
     out = data.copy()
     out["score"] = 1.0 / (1.0 + np.exp(-lin))
-    # the threshold stays at the middle, these runs are about ranking rather than a call
     out["call"] = (out["score"] >= 0.5).astype(int)
     out["in_discovery"] = out["species"].isin(discovery)
     return out, frozen
 
 
 def sister_clade_p(y, score, species, n=1000):
-    # the null control 2 uses: every inner node of the rooted tree puts its two sides in a
-    # random order and the labels go back onto the tips in their old order, so a run of
-    # positive sister species stays a run and only lands on another clade
     rng = np.random.default_rng(RANDOM_SEED)
     tree = read_tree_newick(path("results", "species_tree.treefile"))
     tip = [sp.replace(" ", "_") for sp in species]
@@ -196,7 +157,6 @@ def report(tag, kind, question, scored, label_col, rows, baseline=None):
         "sister_clade_p": p_sister,
         "delta_auroc_against_baseline": delta, "delta_auroc_lo": delta_lo,
         "clears_chance": bool(lo > 0.5) if lo == lo else False,
-        # judged on the sister clade null, as control 2 is
         "beats_permutation_null": bool(p_sister < 0.05),
     })
     print("  %-26s AUROC %.3f [%.3f, %.3f]  sister clade p = %.3f, within genus p = %.3f%s"
@@ -204,10 +164,9 @@ def report(tag, kind, question, scored, label_col, rows, baseline=None):
              "  delta vs baseline %+.3f" % delta if delta == delta else ""))
 
 
-################## A, the second endpoint ##################
 def analysis_a(data, rows):
     print("")
-    print("################## A, the endpoint written into the plan beforehand ##################")
+    print("################## A, the second endpoint ##################")
     print("  does the genome carry more than one CDEII length class at all")
     n_pos = int(data.loc[data["genus"] == DISCOVERY_GENUS, "length_tolerance"].sum())
     print("  the discovery clade has %d of 7 species positive on this endpoint" % n_pos)
@@ -227,10 +186,7 @@ def analysis_a(data, rows):
            scored, "length_tolerance", rows, base)
 
 
-################## B, with assembly quality taken out ##################
 def residualise(data):
-    # take out of each feature whatever a straight line on the assembly numbers can explain
-    # what is left is the part that cannot be put down to how well the genome was assembled
     sp = pd.read_csv(path("data", "interim", "species.tsv"), sep="\t")
     rep = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
     q = sp.merge(rep, on="accession", how="left").drop_duplicates("species")
@@ -278,7 +234,6 @@ def analysis_b(data, rows):
            "does the signal survive once assembly quality is taken out",
            scored, "transition_state", rows, base)
 
-    # and the same check the leakage audit made, to see whether the flags have gone
     from scipy.stats import spearmanr
 
     still = 0
@@ -295,9 +250,7 @@ def analysis_b(data, rows):
           % (still, len(FEATURES)))
 
 
-################## C, a wider discovery clade ##################
 def pick_discovery(data, label_col):
-    # whole genera, largest first, until both classes are well enough represented
     counts = data.groupby("genus").agg(n=("species", "size"), pos=(label_col, "sum"))
     counts["neg"] = counts["n"] - counts["pos"]
     counts = counts.sort_values(["n", "pos"], ascending=False)
@@ -334,10 +287,7 @@ def analysis_c(data, rows):
            scored, "transition_state", rows, base)
 
 
-################## D, the same scores against labels worked out other ways ##################
 def analysis_d(rows):
-    # a species is labelled against an ancestral CDEII length, and step 03 works that
-    # length out four ways. the frozen model stays the one model and only the labels move
     print("")
     print("################## D, the frozen scores against labels worked out other ways ##################")
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
@@ -350,7 +300,6 @@ def analysis_d(rows):
     d = scores[["species", "genus", "frozen_score", "frozen_call", "split"]].merge(
         labels[["species", "transition_state"] + alt], on="species", how="left")
     d = d.rename(columns={"frozen_score": "score", "frozen_call": "call"})
-    # the species step 03 could not score, because a protein is missing, stay out here too
     d = d[d["split"] != "missing_protein"]
     d["in_discovery"] = d["split"] == "discovery"
     sets = [("transition_state", "D genus root",
@@ -363,7 +312,6 @@ def analysis_d(rows):
              "ancestral length from the whole tree, the species left out"),
             ("transition_state_genus_median", "D genus median",
              "ancestral length taken as the genus median")]
-    # and the main rule again on the tree Helsen et al. published, which step 07 writes
     paper_file = path("results", "labels_on_paper_tree.tsv")
     if os.path.exists(paper_file):
         p = pd.read_csv(paper_file, sep="\t")[["species", "transition_state_paper_tree"]]
@@ -378,9 +326,7 @@ def analysis_d(rows):
         report(tag, "sensitivity", question, d, col, rows)
 
 
-################## E, with the proteins a second search recovered ##################
 def plain_baseline_scores():
-    # the frozen plain baseline of control 4, on every species step 04 built features for
     base = json.load(open(path("models", "baseline_signature.json")))
     f = pd.read_csv(path("results", "baseline_features.tsv"), sep="\t")
     X = f[base["features"]].astype(float).fillna(pd.Series(base["fill_values"]))
@@ -393,11 +339,6 @@ def plain_baseline_scores():
 
 
 def analysis_e(rows):
-    # step 02 searched again for the proteins the first search missed and aligned the genes
-    # that gained any. the features are built here from those alignments, the frozen model
-    # scores them as it is, and the held out species with all four interface proteins are
-    # measured as before. the alignments moved, so the discovery features move a little too,
-    # and how far is printed
     print("")
     print("################## E, with the proteins a second search recovered ##################")
     aln_dir = path("data", "interim", "alignments_recovered")
@@ -416,7 +357,6 @@ def analysis_e(rows):
     feat["call"] = (feat["score"] >= frozen["threshold"]).astype(int)
     feat["in_discovery"] = feat["species"].isin(set(frozen["discovery_species"]))
 
-    # how far the alignments of the second search move the clade the model was fitted on
     first = pd.read_csv(path("data", "interim", "features.tsv"), sep="\t").set_index("species")
     disc = feat[feat["in_discovery"]].set_index("species")
     sd = pd.Series(frozen["scaler_sd"])
@@ -449,12 +389,6 @@ def analysis_e(rows):
            scored, "transition_state", rows, plain_baseline_scores())
 
 
-################## G, every genus left out in turn ##################
-# the frozen model was fitted on seven species with one or two positives, so its failure could
-# come from that thin start rather than from the features. here the same kind of model is fitted
-# on every genus but one and scores the genus left out, for every genus in turn, and the plain
-# baseline is treated the same way. no model sees the genus it scores, so none can learn a
-# genus by name. this is exploratory, nothing like it is in the plan
 def leave_one_genus_out(data, features):
     from sklearn.linear_model import LogisticRegression
 
@@ -482,7 +416,6 @@ def analysis_g(data, rows):
     d = data.copy()
     d["score"] = leave_one_genus_out(d, FEATURES)
     d["call"] = (d["score"] >= 0.5).astype(int)
-    # every species is scored by a model that never saw its genus, so all of them count
     d["in_discovery"] = False
     base = d[["species"]].copy()
     base["score"] = leave_one_genus_out(d, BASELINE_FEATURES)
@@ -500,27 +433,12 @@ def analysis_g(data, rows):
            b, "transition_state", rows)
 
 
-################## H, the Cbf1 tail where Helsen et al. place their signal ##################
-# the five features measure change at residues that touch DNA, and Helsen et al. place most
-# of the Cbf1 signal in its N-terminal tail, with a new acidic patch in J. spencerorum. so two
-# measures of that tail are scored here as they are, with nothing fitted, an acidic gain
-# counting as a transition
-#   the whole tail before the DNA contacts, S. cerevisiae residues 1 to 218, from the paper's
-#   description alone
-#   the sites where aBSREL finds the most evidence of selection on the J. spencerorum branch,
-#   an evidence ratio of at least 10, picked from the discovery genus alone
-#   the net charge of the 40 residues just before the DNA contacts, against the rest of the
-#   genus. the first two compare column by column, and in J. spencerorum the patch sits where
-#   the alignment is full of gaps, so the first two cannot see it, this one reads the sequence
-# all three were fixed after the discovery genus was looked at and before any held out species
-# was scored. this is exploratory, nothing like it is in the plan
 TAIL_END = 218
 EVIDENCE_RATIO_MIN = 10.0
 WINDOW = 40
 
 
 def cbf1_columns():
-    # the tail and the high evidence sites, as columns of the alignment of all species
     import math
     import subprocess
 
@@ -533,13 +451,10 @@ def cbf1_columns():
             if pos <= TAIL_END:
                 tail.append(col)
 
-    # the evidence ratio of each site is the ratio of its likelihood with the branch free to
-    # the likelihood with the branch held to neutral, as in Fig. 4e of the paper
     res = json.load(open(path("results", "selection", "CBF1_absrel.json")))
     free = res["Site Log Likelihood"]["unconstrained"][0]
     held = res["Site Log Likelihood"]["tested"]["Jamesozyma_spencerorum"][0]
     ratio = [math.exp(min(a - b, 700)) for a, b in zip(free, held)]
-    # which codons of the genus alignment trimAl kept, so a site can be traced back
     out = subprocess.run(["trimal", "-in", path("data", "interim", "selection", "CBF1.aln.fna"),
                           "-gappyout", "-colnumbering"], capture_output=True, text=True).stdout
     kept = sorted({int(x) // 3 for x in out.split("#ColumnsMap")[1].replace(",", " ").split()})
@@ -560,8 +475,6 @@ def cbf1_columns():
 
 
 def charge_shift(aln, cols):
-    # the net change in side chain charge over the given columns against the commonest residue
-    # of the rest of the genus, the rule step 03 uses for net_charge_shift
     from lib_kcsc import CHARGE, commonest
 
     names = list(aln)
@@ -585,8 +498,6 @@ def charge_shift(aln, cols):
 
 
 def window_charge(aln):
-    # the net charge of the last WINDOW residues before the column of S. cerevisiae residue
-    # TAIL_END + 1, the first that touches DNA, minus the median of the rest of the genus
     import statistics
     from lib_kcsc import CHARGE
 
@@ -636,7 +547,6 @@ def analysis_h(rows):
              "is the stretch just before the Cbf1 DNA contacts more acidic than in the rest of the genus")):
         shift = charge_shift(aln, cols) if cols is not None else window_charge(aln)
         d["score"] = [-shift.get(k, np.nan) for k in key]
-        # an acidic gain of any size is called a transition, these are rankings and not a model
         d["call"] = (d["score"] > 0).astype(int)
         disc = d[d["in_discovery"]].set_index("species")["score"]
         print("  %-22s in Jamesozyma, acidic shift per species: %s"
@@ -644,10 +554,7 @@ def analysis_h(rows):
         report(tag, "exploratory", question, d.dropna(subset=["score"]), "transition_state", rows)
 
 
-################## how much of this is one genus ##################
 def lachancea_check(rows):
-    # half the positives of the main endpoint are Lachancea, and every species of that
-    # genus is positive, so the model may be doing nothing more than recognising the genus
     print("")
     print("################## how much rides on a single genus ##################")
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
@@ -673,9 +580,6 @@ def lachancea_check(rows):
                  "delta_auroc_against_baseline": np.nan, "delta_auroc_lo": np.nan,
                  "clears_chance": False, "beats_permutation_null": False})
 
-    # the species that are alone in their genus are labelled against the whole tree, which
-    # can put a species level with its sister clade, Hagleromyces at 133 bp among genera
-    # near 133 bp, against an estimate of about 109 bp. how much do they carry
     labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
     alone = set(labels.loc[labels["only_species_in_genus"], "species"])
     rest = held[~held["species"].isin(alone)]
@@ -702,15 +606,11 @@ def main():
     started = time.time()
 
     data = pd.read_csv(path("data", "interim", "features.tsv"), sep="\t")
-    # the four plain baseline numbers come from step 04, so both scripts compare against
-    # the same model rather than two slightly different ones
     base_file = path("results", "baseline_features.tsv")
     if not os.path.exists(base_file):
         raise SystemExit("run step 04 first, results/baseline_features.tsv is not there")
     base = pd.read_csv(base_file, sep="\t")
     data = data.merge(base[["species"] + BASELINE_FEATURES], on="species", how="left")
-    # a species without one of the interface proteins is left out, as in steps 03 and 04,
-    # so no feature is pooled over the proteins that happen to be left
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
     lacking = set(scores.loc[scores["split"] == "missing_protein", "species"])
     data = data[~data["species"].isin(lacking)].reset_index(drop=True)

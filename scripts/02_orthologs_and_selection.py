@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-# finds the kinetochore proteins in every genome, aligns them and looks for selection
-# this is the long step, about 1 h 52 min on our laptop, 1 h 10 min of it the species tree
-#
-# it works the way Helsen et al. did it, because most of these assemblies carry no
-# annotation at all, only 50 of the 163 do
-#   tblastn the S. cerevisiae query proteins against each genome
-#   pull the open reading frame that holds the hit
-#   keep it only if blastp sends it straight back to the query, that is the reciprocal best hit
-# the genome is deleted again as soon as the search is done, so the disk never fills up
-#
-# the same run also collects marker proteins for the species tree, in the same tblastn call
-# the markers are ordinary housekeeping genes and have nothing to do with the kinetochore,
-# so the tree does not come from the proteins we later test
-#
-# usage:
-#   python scripts/02_orthologs_and_selection.py --stage all
-#   python scripts/02_orthologs_and_selection.py --stage search --jobs 4
-#   python scripts/02_orthologs_and_selection.py --stage align
-#   python scripts/02_orthologs_and_selection.py --stage recover --jobs 4
+# finds the five proteins in every genome, builds the species tree and runs aBSREL
 
 import argparse
 import glob
@@ -47,10 +29,6 @@ from lib_kcsc import (
     TARGETS,
 )
 
-################## the marker genes for the species tree ##################
-# thirty housekeeping genes, fixed before the analysis started and not changed since
-# they are here only to get a tree with branch lengths, and none of them sits in the kinetochore
-# a marker has to come back in at least 90 per cent of species to be used
 MARKERS = {
     "ACT1": "YFL039C", "TUB1": "YML085C", "TUB2": "YFL037W", "RPB1": "YDL140C",
     "RPB2": "YOR151C", "RPL3": "YOR063W", "RPS3": "YNL178W", "EFT1": "YOR133W",
@@ -62,12 +40,7 @@ MARKERS = {
     "KAR2": "YJL034W", "CDC48": "YDL126C",
 }
 
-# S. cerevisiae kept both copies of some genes after its genome doubled, and a species that
-# never doubled has a single gene about as close to one copy as to the other. the reciprocal
-# check sends such a gene to whichever copy blastp scores higher, so for the genes below both
-# copies count as the same gene. without this TDH3 was thrown out in 108 genomes and H2A and
-# H2B in about 45 each. HHT1/HHT2 and HHF1/HHF2 code for identical proteins and are caught by
-# the identity rule in build_queries
+# genes S. cerevisiae kept in two copies after its genome doubled, a hit to either copy counts
 PARALOGUES = {
     "HTA1": ["YBL003C"],                        # HTA2
     "HTB1": ["YBL002W"],                        # HTB2
@@ -82,21 +55,14 @@ PARALOGUES = {
 MIN_ORF_NT = 210
 WINDOW = 5000
 EVALUE = 1e-10
-# several loci are kept per query, so that a better scoring paralogue cannot hide the real
-# gene. hits closer than LOCUS_GAP to one already kept are pieces of the same gene
 LOCI_PER_QUERY = 4
 LOCUS_GAP = 2000
-# the Mucorales genomes are the furthest from the yeasts, the tree is rooted on them
 OUTGROUP = ("Mucor", "Parasitella")
 DISCOVERY_GENUS = "Jamesozyma"
-# the same seed the other steps use
 TREE_SEED = 20261206
 
 
-################## the query set ##################
 def build_queries():
-    # the reference protein fasta is keyed by protein id, the locus tag only appears
-    # in the cds file, so we read the cds headers to get from one to the other
     print("")
     print("################## building the query set ##################")
     prot = read_fasta(path("data", "raw", "GCF_000146045.2_R64_protein.faa.gz"))
@@ -115,7 +81,6 @@ def build_queries():
             elif field.startswith("protein_id="):
                 pid = field.split("=", 1)[1].rstrip("] ")
         if tag and pid and pid in by_protein_id:
-            # a few genes have more than one cds entry, we keep the longest
             if tag not in tag_to_cds or len(seq) > len(tag_to_cds[tag]):
                 tag_to_protein[tag] = by_protein_id[pid]
                 tag_to_cds[tag] = seq
@@ -133,9 +98,6 @@ def build_queries():
     if missing:
         raise SystemExit("these genes are not in the reference: %s" % ", ".join(missing))
 
-    # a locus tag that points at the wrong gene is easy to miss and ruins everything
-    # downstream, so each of the five targets has its published length written down here
-    # and the run stops if the reference does not agree
     EXPECTED_LENGTH = {"CSE4": 229, "MIF2": 549, "CBF1": 351, "NDC10": 956, "CEP3": 608,
                        "HHT1": 136, "HHT2": 136, "HHF1": 103}
     for name, want in EXPECTED_LENGTH.items():
@@ -152,16 +114,11 @@ def build_queries():
     print("  %d query proteins, of which %d kinetochore and control genes and %d markers"
           % (len(prot_out), len(all_proteins()), len(MARKERS)))
 
-    # the reciprocal check needs a blastp database of the whole reference proteome
     ref = path("data", "interim", "sc_proteome.faa")
     write_fasta({h.split()[0]: s.rstrip("*") for h, s in prot.items()}, ref)
     run(["makeblastdb", "-in", ref, "-dbtype", "prot", "-out", ref])
     print("  reference proteome database ready, %d proteins" % len(prot))
 
-    # we need to know which reference protein ids count as a hit back to each query
-    # HHT1 and HHT2 encode exactly the same protein, and so do HHF1 and HHF2
-    # blastp cannot tell such a pair apart, so every protein id whose sequence is identical
-    # to the query counts as the same gene, otherwise both copies of H3 are thrown away
     accept = {}
     for name, tag in wanted.items():
         target = tag_to_protein[tag]
@@ -181,10 +138,7 @@ def build_queries():
     return prot_out
 
 
-################## finding open reading frames ##################
 def orfs_in(seq, min_nt=MIN_ORF_NT):
-    # every ATG to stop reading frame on both strands, returned with its coordinates
-    # on the forward strand, so that a hit position can be tested against it
     found = []
     n = len(seq)
     for strand in (1, -1):
@@ -212,9 +166,6 @@ def orfs_in(seq, min_nt=MIN_ORF_NT):
 
 
 def best_orf_for_hit(window_seq, hit_mid, strand, first_base):
-    # of the reading frames that cover the position tblastn pointed at, take the longest
-    # first_base is where the first codon of the hit starts, reading along its strand,
-    # and the frame has to agree with it, or a long frame on the wrong phase wins
     best = None
     for start, end, orf_strand, nt in orfs_in(window_seq):
         if orf_strand != strand:
@@ -229,10 +180,7 @@ def best_orf_for_hit(window_seq, hit_mid, strand, first_base):
     return best
 
 
-################## one genome ##################
 def genome_url(accession):
-    # the datasets download endpoint gives a zip, the ftp path gives the plain fasta
-    # we build the ftp path from the accession because it streams better
     acc = accession
     digits = acc.split("_")[1].split(".")[0]
     parts = [digits[i : i + 3] for i in range(0, 9, 3)]
@@ -243,8 +191,6 @@ def genome_url(accession):
 
 
 def resolve_genome_fasta_url(accession):
-    # the folder name carries the assembly name, which we do not know in advance,
-    # so we read the directory listing once and pick the genomic fasta
     base, acc = genome_url(accession)
     listing = ""
     try:
@@ -296,9 +242,6 @@ def search_one_genome(job):
             "-out", tsv,
         ])
 
-        # the best few loci per query protein, by bitscore
-        # one is not enough. for Cse4 the top locus is often an H3 gene, the reciprocal check
-        # rightly throws it out, and the real Cse4 further down was then never looked at
         hsps = []
         with open(tsv) as fh:
             for line in fh:
@@ -377,9 +320,6 @@ def stage_search(jobs, force, limit):
             if msg.startswith(("failed", "no genome fasta")):
                 failed.append((sp, acc))
 
-    # a download that breaks off, or a disk that fills up, used to leave a genome out
-    # and the run went on without it, so a failed genome gets one more try, on its own,
-    # and if it fails again the stage stops
     still_missing = []
     for sp, acc in failed:
         sp, acc, msg, secs = search_one_genome((sp, acc, force))
@@ -392,7 +332,6 @@ def stage_search(jobs, force, limit):
                          % (len(still_missing), ", ".join(still_missing)))
 
 
-################## collecting the orthologues ##################
 def stage_collect():
     print("")
     print("################## collecting the orthologues ##################")
@@ -415,7 +354,6 @@ def stage_collect():
     hits = hits[hits["status"] == "found"].dropna(subset=["protein"])
     print("  %d candidate sequences from %d genomes" % (len(hits), hits["accession"].nunique()))
 
-    # the reciprocal check, all candidates in one blastp call
     cand = {}
     for i, r in enumerate(hits.itertuples()):
         cand["%d|%s|%s" % (i, r.query, r.accession)] = r.protein
@@ -445,7 +383,6 @@ def stage_collect():
     print("  %d sequences pass the reciprocal best hit check, %d are dropped"
           % (len(good), len(hits) - len(good)))
 
-    # one protein and one cds file per gene
     out_dir = ensure_dir(path("data", "interim", "orthologs"))
     counts = []
     for gene, g in good.groupby("query"):
@@ -466,17 +403,13 @@ def stage_collect():
         path("data", "interim", "ortholog_table.tsv"), sep="\t", index=False)
 
 
-################## alignments ##################
 def codon_align(prot_aln, cds):
-    # our own small version of what pal2nal does
-    # walk the aligned protein and put the matching codon under every residue
     out = {}
     for name, aa in prot_aln.items():
         nt = cds.get(name)
         if nt is None:
             continue
         codons = [nt[i : i + 3] for i in range(0, len(nt) - 2, 3)]
-        # drop a trailing stop codon so it cannot upset the counts later
         if codons and CODON_TABLE.get(codons[-1], "X") == "*":
             codons = codons[:-1]
         built, k = [], 0
@@ -491,11 +424,8 @@ def codon_align(prot_aln, cds):
 
 
 def align_one_gene(faa, out_dir=None):
-    # mafft makes a working folder of its own and puts it wherever TMPDIR points
-    # without this it litters the repository with mafft.XXXXXXXX folders
+    # mafft puts its working folder wherever TMPDIR points
     os.environ["TMPDIR"] = scratch_dir()
-    # the alignments of all species go to data/interim/alignments
-    # the selection tests pass a folder of their own
     if out_dir is None:
         out_dir = path("data", "interim", "alignments")
     gene = os.path.basename(faa)[:-4]
@@ -513,12 +443,10 @@ def align_one_gene(faa, out_dir=None):
     aln_fna = os.path.join(out_dir, "%s.aln.fna" % gene)
     write_fasta(codon, aln_fna)
 
-    # trimAl on the codon alignment, which is what keeps it readable by hyphy
     trimmed = os.path.join(out_dir, "%s.trim.fna" % gene)
     run(["trimal", "-in", aln_fna, "-out", trimmed, "-gappyout", "-fasta"])
     t = read_fasta(trimmed)
     width = len(next(iter(t.values()))) if t else 0
-    # trimAl can cut in the middle of a codon, so we round down to whole codons
     if width % 3 and t:
         t = {k: v[: width - (width % 3)] for k, v in t.items()}
         write_fasta(t, trimmed)
@@ -546,7 +474,6 @@ def stage_align(jobs=4):
         path("results", "alignment_summary.tsv"), sep="	", index=False)
 
 
-################## the species tree ##################
 def stage_tree(threads):
     print("")
     print("################## species tree from the marker genes ##################")
@@ -563,15 +490,11 @@ def stage_tree(threads):
         raise SystemExit("no marker alignments found, run the align stage first")
 
     all_species = sorted(set().union(*[set(a) for a in species_sets.values()]))
-    # a marker has to be present in at least 90 per cent of species
     use = [g for g in kept if len(species_sets[g]) >= 0.9 * len(all_species)]
     print("  %d of %d markers are present in at least 90 per cent of the %d species"
           % (len(use), len(kept), len(all_species)))
 
-    # the trimmed codon alignments are translated and concatenated, a missing gene is all gaps
-    # the tree is built on protein. on nucleotides the third codon positions, whose GC
-    # content runs from 0.19 to 0.69 across these genomes, pulled J. rosinii away from the
-    # rest of Jamesozyma and next to Maudiozyma, against 22 of the 24 marker proteins
+    # on protein, on nucleotides the third codon positions put J. rosinii next to Maudiozyma
     cat, cat_nt, offset = {s: [] for s in all_species}, {s: [] for s in all_species}, 0
     for g in use:
         nt = species_sets[g]
@@ -583,24 +506,17 @@ def stage_tree(threads):
     cat = {s: "".join(v) for s, v in cat.items()}
     sup = path("data", "interim", "alignments", "markers_concat.faa")
     write_fasta(cat, sup)
-    # the codon version is what step 04 measures genome wide dN/dS on
     write_fasta({s: "".join(v) for s, v in cat_nt.items()},
                 path("data", "interim", "alignments", "markers_concat.fna"))
     print("  supermatrix is %d species by %d amino acids" % (len(cat), offset))
 
     out_prefix = path("data", "interim", "species_tree")
-    # LG+G4 is the model Helsen et al. used for their tree from 1,270 markers
-    # iqtree takes its random seed from the clock unless it is given one
-    # with a fixed seed the same version and thread count give the same tree every time,
-    # only the last digits of the branch lengths can move, as the threads add up in a new order
+    # a fixed seed, otherwise iqtree takes one from the clock
     run([
         "iqtree2", "-s", sup, "-m", "LG+G4", "-B", "1000",
         "-T", str(threads), "--seed", str(TREE_SEED),
         "--prefix", out_prefix, "-redo", "--quiet",
     ])
-    # iqtree hangs the tree from its first species, which here sits inside Arxiozyma
-    # the ancestral states in step 03 need a real root, so the tree is rooted on the
-    # Mucorales, the genomes furthest from the yeasts
     one_clade = root_newick(out_prefix + ".treefile", path("results", "species_tree.treefile"),
                             lambda name: name.startswith(OUTGROUP))
     if not one_clade:
@@ -609,7 +525,6 @@ def stage_tree(threads):
 
 
 def to_protein(codons):
-    # a whole gap codon is a gap, anything else that is not a plain amino acid becomes X
     out = []
     for i in range(0, len(codons) - 2, 3):
         c = codons[i : i + 3]
@@ -621,15 +536,11 @@ def to_protein(codons):
     return "".join(out)
 
 
-################## selection in the discovery clade ##################
 def prune_species_tree(keep, out_file):
-    # the species tree cut down to the species being tested
-    # the support values are taken off, since hyphy would read them as node names
     import dendropy
     tree = dendropy.Tree.get(path=path("results", "species_tree.treefile"), schema="newick",
                              preserve_underscores=True)
     tree.retain_taxa_with_labels(keep)
-    # cutting the tree down can leave a root with two branches, and aBSREL wants it unrooted
     tree.deroot()
     tree.seed_node.edge.length = None
     for node in tree.internal_nodes():
@@ -639,10 +550,7 @@ def prune_species_tree(keep, out_file):
 
 
 def branch_species(newick):
-    # hyphy names the inner branches Node2, Node3 and so on
-    # this lists the species below each of them, so a reader can tell which branch it is
     import dendropy
-    # hyphy leaves the closing semicolon off its trees
     if not newick.rstrip().endswith(";"):
         newick = newick.rstrip() + ";"
     tree = dendropy.Tree.get(data=newick, schema="newick", preserve_underscores=True)
@@ -653,18 +561,11 @@ def branch_species(newick):
     return out
 
 
-# aBSREL gives the same answer every time it runs on one thread. on several threads the sums
-# come out in a different order from one run to the next, the fit lands on a slightly
-# different optimum, and the P value of a branch can move by orders of magnitude: Cbf1 of
-# J. spencerorum came out at 3.2e-9 on one thread and at 0.0032 and 0.0040 in two runs on
-# eight. so every fit here runs on one thread, the five genes side by side, and the check
-# stage below fits each gene again on more threads to show how far the answers move
+# one thread per fit, on more threads the aBSREL P values move from run to run
 CHECK_THREADS = (2, 4, 8)
 
 
 def run_absrel(job):
-    # one aBSREL fit, in a folder of its own, so its errors.log stays out of the repository
-    # and two fits running at once never write to the same place
     gene, aln_file, tree_file, out_json, cpu, work = job
     ensure_dir(work)
     try:
@@ -679,13 +580,6 @@ def run_absrel(job):
 
 
 def stage_selection(threads):
-    # aBSREL asks whether any branch shows episodic diversifying selection
-    # Helsen et al. ran it on each inner kinetochore protein in the Jamesozyma genus
-    # and found it on the Cbf1 branch of J. spencerorum, so this is a check that our
-    # orthologues give the same answer as theirs
-    # like them we align the genus on its own, because trimming the alignment of all
-    # 163 species throws away the fast evolving tails where their Cbf1 signal sits
-    # nothing from this stage goes into the frozen model
     print("")
     print("################## selection tests on the discovery clade ##################")
     if shutil.which("hyphy") is None:
@@ -712,7 +606,6 @@ def stage_selection(threads):
             print("  %-6s only %d of the clade species have this gene, skipped" % (gene, len(prot)))
             continue
 
-        # align, codon align and trim the genus on its own
         clade_faa = os.path.join(work, "%s.faa" % gene)
         write_fasta(prot, clade_faa)
         write_fasta(cds, clade_faa[:-4] + ".fna")
@@ -724,7 +617,6 @@ def stage_selection(threads):
         jobs.append((gene, aln_file, tree_file, out_json, 1, os.path.join(work, "run_" + gene)))
         ready[gene] = (prot, aln)
 
-    # one thread each, the genes side by side
     done = set()
     with mp.Pool(max(1, min(threads, len(jobs)))) as pool:
         for gene, _cpu, msg in pool.imap_unordered(run_absrel, jobs):
@@ -757,8 +649,6 @@ def stage_selection(threads):
         if best_branch in below:
             best_branch = "%s (%s)" % (best_branch, below[best_branch])
         n_sig = sum(1 for p, _ in pvals if p < 0.05)
-        # an unrooted tree of n species has 2n - 3 branches
-        # hyphy deletes inner branches it estimates at zero length, so fewer can be tested
         rows.append({"gene": gene, "species_in_clade": len(prot),
                      "trimmed_codons": aln["trimmed_codons"],
                      "branches_in_tree": 2 * len(prot) - 3,
@@ -775,9 +665,6 @@ def stage_selection(threads):
 
 
 def stage_selection_check():
-    # the same fits again on 2, 4 and 8 threads, which is what aBSREL does by default on a
-    # bigger machine. the single thread result stays the one reported, and the spread of the
-    # four goes into results/selection_thread_check.tsv, which step 07 reads
     print("")
     print("################## the selection tests again, on more threads ##################")
     if shutil.which("hyphy") is None:
@@ -829,19 +716,7 @@ def stage_selection_check():
     print("  written to results/selection_thread_check.tsv")
 
 
-################## a second search, for a sensitivity analysis only ##################
-# the first search missed proteins that are in the genomes, for two reasons
-#   Yueomyces Cep3 is too far from the S. cerevisiae protein for tblastn to see it
-#   blastp's composition based score adjustment hid S. cerevisiae Cbf1 from the reciprocal
-#   check, for Cbf1 sequences with long acidic stretches
-# so this stage looks again in the labelled species that lack one of the five proteins,
-# with every orthologue already found as a query, and runs the reciprocal check without that
-# adjustment, against the S. cerevisiae proteome plus the orthologues already found
-# what it finds goes to data/interim/recovered and data/interim/alignments_recovered, and only
-# analysis E of step 08 reads it. the orthologue files, the alignments, the tree and the
-# features the frozen model is scored on stay as the first search left them
 RECOVER_EVALUE = 1e-5
-# the alignments step 03 builds its features from
 FEATURE_GENES = sorted(set(TARGETS) | {"HHT1", "HHT2"})
 
 
@@ -876,8 +751,6 @@ def recover_one_genome(job):
                     if len(f) >= 8:
                         hsps.append((float(f[5]), f[1], int(f[6]), int(f[7]), f[0]))
             hsps.sort(key=lambda h: -h[0])
-            # every query that finds a locus reports it again, so the hits are grouped into
-            # loci and each locus keeps its best hit, which also sets the reading frame
             loci = []
             for bits, contig, sstart, send, query in hsps:
                 lo, hi = min(sstart, send), max(sstart, send)
@@ -915,8 +788,6 @@ def recover_one_genome(job):
                     q, hit, bits = line.rstrip("\n").split("\t")[:3]
                     if q not in top or float(bits) > top[q][1]:
                         top[q] = (hit, float(bits))
-            # the best of the candidates whose best match is this protein, in S. cerevisiae
-            # or among the orthologues already found
             good = [(cands[k][0], k) for k in cands
                     if k in top and (top[k][0] in accept[gene]
                                      or top[k][0].startswith("orth__%s__" % gene))]
@@ -952,8 +823,6 @@ def stage_recover(jobs):
     found = {g: set(read_fasta(path("data", "interim", "orthologs", "%s.faa" % g)))
              for g in TARGETS}
 
-    # the reference for the reciprocal check, the S. cerevisiae proteome and every orthologue
-    # of the five proteins already found, named so the gene can be read off the hit
     ref = read_fasta(path("data", "interim", "sc_proteome.faa"))
     for g in TARGETS:
         for name, seq in read_fasta(path("data", "interim", "orthologs", "%s.faa" % g)).items():
@@ -986,8 +855,6 @@ def stage_recover(jobs):
     d.drop(columns=[c for c in ("protein", "cds") if c in d.columns]).to_csv(
         path("results", "recovered_orthologues.tsv"), sep="\t", index=False)
 
-    # the recovered sequences, and for each gene that gained any, the orthologue file and
-    # the alignment again with them in. the other genes keep the alignments of the first search
     rec_dir = ensure_dir(path("data", "interim", "recovered"))
     aln_dir = ensure_dir(path("data", "interim", "alignments_recovered"))
     got = d[d["status"] == "recovered"]
@@ -1011,7 +878,6 @@ def stage_recover(jobs):
         write_fasta(both, faa)
         write_fasta(both_nt, faa[:-4] + ".fna")
         a = align_one_gene(faa, out_dir=aln_dir)
-        # align_one_gene names its files after the input, so they are renamed to the gene
         for ext in (".aln.faa", ".aln.fna", ".trim.fna"):
             os.replace(os.path.join(aln_dir, "%s_with_first_search%s" % (gene, ext)),
                        os.path.join(aln_dir, gene + ext))

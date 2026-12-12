@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-# works out which residues of each kinetochore protein touch centromeric DNA,
-# turns that into a few numbers per species, fits them on one genus and then freezes them
-# runs in about 20 s on our laptop
-#
-# the order of work matters here and is the whole point of the benchmark
-#   the DNA contacts come from experimental structures, not from predictions
-#   the model is fitted on the Jamesozyma genus and nothing else
-#   the fitted model is written to models/frozen_signature.json and never fitted again
-#   every other clade is scored by loading that file
-#
-# usage:
-#   python scripts/03_interface_and_frozen_model.py --stage all
-#   python scripts/03_interface_and_frozen_model.py --stage interface
+# finds the DNA contacts, labels every species and fits and freezes the model
 
 import argparse
 import gzip
@@ -44,12 +32,8 @@ from lib_kcsc import (
 )
 
 CONTACT_CUTOFF = 5.0
-# every template is a budding yeast complex, so the right chain matches almost exactly
-# these two bars keep an unrelated chain from being taken for one of our proteins
 MIN_CHAIN_IDENTITY = 0.90
 MIN_CHAIN_COVERAGE = 0.70
-# Mif2 is only modelled as a 22 residue peptide in 6QLD, so the shortest chain we accept
-# has to be short enough to let that through
 MIN_CHAIN_LENGTH = 15
 SENSITIVITY_CUTOFFS = [4.0, 6.0]
 DISCOVERY_GENUS = "Jamesozyma"
@@ -57,8 +41,6 @@ LENGTH_JUMP = 8.0
 MINOR_CLASS_MIN = 0.15
 RANDOM_SEED = 20261206
 
-# which structures to look in for which protein, decided before any of this was run
-# the reasons are written out in docs/analysis_plan.md
 TEMPLATES = {
     "CSE4": ["6qld", "8ow0", "6uph", "7k78"],
     "MIF2": ["6qld"],
@@ -69,7 +51,7 @@ TEMPLATES = {
     "HHT2": ["7k7g"],
 }
 
-################## reading the structures ##################
+
 def load_structure(cif_gz):
     import gemmi
 
@@ -97,11 +79,6 @@ def is_dna_residue(name):
 
 
 def map_to_reference(struct_seq, ref_seq):
-    # line the chain up with the reference protein so that a residue in the structure
-    # can be given its number in the S. cerevisiae sequence
-    # every template here is a S. cerevisiae complex, so a real match is almost exact
-    # we report identity over the aligned part and how much of the chain was aligned at all,
-    # and both have to be high before a chain is accepted as this protein
     from Bio import Align
 
     aligner = Align.PairwiseAligner()
@@ -141,7 +118,6 @@ def stage_interface(ref_proteins):
             st = load_structure(cif)
             model = st[0]
 
-            # find the chains that are this protein, by how well they match the reference
             best = []
             for chain in model:
                 seq, _nums = chain_sequence(chain)
@@ -159,11 +135,8 @@ def stage_interface(ref_proteins):
                 print("  %-6s %s holds no DNA, skipped" % (gene, pdb_id.upper()))
                 continue
 
-            # a neighbour search rather than every atom against every other atom
-            # these complexes have tens of thousands of atoms, so the direct way is far too slow
             search_radius = max(SENSITIVITY_CUTOFFS + [CONTACT_CUTOFF]) + 0.5
             ns = gemmi.NeighborSearch(st, search_radius).populate()
-            # relative solvent accessibility, computed on the protein chains only
             rsa = sasa_by_residue(model, [c for c, _i, _m in best])
 
             for chain_name, ident, mapping in best:
@@ -177,7 +150,6 @@ def stage_interface(ref_proteins):
                     ref_pos = mapping.get(res_index)
                     if ref_pos is None:
                         continue
-                    # the closest this residue gets to any DNA atom
                     dmin = 1e9
                     for atom in res:
                         if atom.element == gemmi.Element("H"):
@@ -191,7 +163,6 @@ def stage_interface(ref_proteins):
                                 dmin = d
                     aa = AA3[res.name]
                     key = (chain_name, res.seqid.num)
-                    # where the residue sits, so control 3 can draw connected surface patches
                     ca = res.find_atom("CA", "*")
                     at = ca.pos if ca else res[0].pos
                     rows.append({
@@ -211,7 +182,6 @@ def stage_interface(ref_proteins):
         raise SystemExit("no structural contacts were found at all, something is wrong")
     d.to_csv(path("data", "interim", "structure_residues.tsv"), sep="\t", index=False)
 
-    # the frozen interface is the union over templates, per protein
     out = []
     for gene, g in d.groupby("gene"):
         contact = sorted(set(g.loc[g["min_dna_distance"] <= CONTACT_CUTOFF, "ref_pos"]))
@@ -225,7 +195,6 @@ def stage_interface(ref_proteins):
     iface = pd.DataFrame(out)
     iface.to_csv(path("results", "interface_residues.tsv"), sep="\t", index=False)
 
-    # the same count at a tighter and a looser cutoff, for the record only
     sens = []
     for cut in SENSITIVITY_CUTOFFS + [CONTACT_CUTOFF]:
         for gene, g in d.groupby("gene"):
@@ -242,7 +211,6 @@ SPHERE_POINTS = 96
 
 
 def unit_sphere(n=SPHERE_POINTS):
-    # points spread evenly over a sphere, the golden spiral arrangement
     k = np.arange(n, dtype=float) + 0.5
     phi = np.arccos(1.0 - 2.0 * k / n)
     theta = np.pi * (1.0 + 5.0 ** 0.5) * k
@@ -252,11 +220,6 @@ def unit_sphere(n=SPHERE_POINTS):
 
 
 def sasa_by_residue(model, chain_names):
-    # Shrake and Rupley rolling ball, one chain at a time
-    # each chain is measured on its own, so a residue buried in the fold of that chain
-    # counts as buried and a residue facing the solvent counts as exposed
-    # the DNA and the other subunits are left out on purpose, otherwise every residue
-    # we care about would look buried by the very DNA we are measuring against
     from scipy.spatial import cKDTree
 
     sphere = unit_sphere()
@@ -305,7 +268,6 @@ def sasa_by_residue(model, chain_names):
     return out
 
 
-################## labels from the centromere atlas ##################
 def length_classes(values, gap=LENGTH_JUMP):
     v = np.sort(np.asarray(values, dtype=float))
     cuts = np.where(np.diff(v) >= gap)[0]
@@ -332,50 +294,21 @@ def stage_labels():
         })
     d = pd.DataFrame(rows)
 
-    # what CDEII length the genus started from, one number per genus
-    #
-    # the comparison stays inside the genus on purpose. across the whole family CDEII runs
-    # from 30 to 193 bp, so an estimate drawn from the whole tree gets pulled around by
-    # distant relatives. inside a genus the length barely moves, which is what makes a
-    # species that has moved stand out.
-    #
-    # the nearest relatives alone are not enough either. J. spencerorum sits next to
-    # J. jinghongensis, which is itself halfway through the same transition, so a
-    # comparison with the sister branch alone would hide exactly what we are looking for.
-    #
-    # the genus root is worked out from every species of the genus, the one being labelled
-    # among them, so a species that moved pulls the root a little towards itself.
-    # the same root with each species left out is written next to it, and the labels it
-    # would give are counted in results/label_sensitivity.tsv
-    #
-    # length is handled on a log scale, which is how a brownian walk on a size behaves
     tree_file = path("results", "species_tree.treefile")
     if os.path.exists(tree_file):
-        # one ancestral length per genus, taken at the node where that genus last shared
-        # an ancestor, and every species in the genus is compared with that same number
-        # step 07 calls the same function on the tree Helsen et al. published
         tree = read_tree_newick(tree_file)
         key = [s.replace(" ", "_") for s in d["species"]]
         whole_tree, genus_root = ancestral_lengths(tree, dict(zip(key, d["cdeii_median"])))
         without_self = genus_root_without_self(tree, dict(zip(key, d["cdeii_median"])))
 
-        # a genus with one species has no ancestral state of its own, so the whole tree
-        # has to answer for it, and those species are marked so a reader can see which
-        # ones could not be checked against a relative in the same genus
         whole = [whole_tree.get(k, np.nan) for k in key]
         d["ancestral_median_whole_tree"] = whole
         d["ancestral_from_genus_root"] = [genus_root.get(k, np.nan) for k in key]
         d["only_species_in_genus"] = d["ancestral_from_genus_root"].isna()
-        # a genus of one falls back on the whole tree here too, as it does for the label
         d["ancestral_from_genus_root_without_self"] = [
             without_self.get(k, w if r.only_species_in_genus else np.nan)
             for k, w, r in zip(key, whole, d.itertuples())]
 
-        # a second reading of the genus roots, for the sensitivity table only. CDEII length
-        # falls into 10 bp classes and the class at each genus root is reconstructed on the
-        # whole tree, once with lineages that step one class at a time and once with lineages
-        # that may jump to any class. the brownian root averages a genus, and in Lachancea it
-        # lands between the two regimes. the model that fits the data better is used
         medians = dict(zip(key, d["cdeii_median"]))
         fits = {}
         for name, jumps in (("steps", False), ("jumps", True)):
@@ -383,7 +316,6 @@ def stage_labels():
         better = max(fits, key=lambda m: fits[m][2])
         roots = fits[better][0]
         d["ancestral_discrete_model"] = d["genus"].map(lambda g: roots.get(g, (np.nan, 0))[0])
-        # the brownian root the main label uses, the whole tree for a genus of one
         brownian = {}
         for g, r, w in zip(d["genus"], d["ancestral_from_genus_root"], whole):
             brownian.setdefault(g, r if r == r else w)
@@ -419,14 +351,8 @@ def stage_labels():
     shifted = d["delta_from_ancestral"].abs() >= LENGTH_JUMP
     d["label_class"] = np.where(bimodal, "bimodal", np.where(shifted, "transitioned", "ancestral"))
     d["transition_state"] = (d["label_class"] != "ancestral").astype(int)
-    # the second endpoint, any within genome length variation at all
     d["length_tolerance"] = (d["cdeii_classes"] > 1).astype(int)
 
-    # how much the label depends on which ancestral state is used
-    # the three estimates answer slightly different questions and they disagree, so the
-    # counts are written out rather than left for a reader to wonder about
-    # each species' label under the other two is kept as well, so step 08 can score the
-    # same frozen model against them
     sens = []
     for name, col, keep_as in (
             ("genus root, used for the label", "ancestral_median", None),
@@ -472,15 +398,11 @@ def stage_labels():
     return d
 
 
-################## features ##################
 def stage_features(iface, labels, aln_dir=None, out_file=None):
-    # analysis E of step 08 calls this again on the alignments of the second search,
-    # with its own folder and output file. the run itself uses the defaults
     aln_dir = aln_dir or path("data", "interim", "alignments")
     out_file = out_file or path("data", "interim", "features.tsv")
     print("")
     print("################## turning the interface into numbers ##################")
-    # Mif2 has no contacting residue at all, so its position list comes back empty
     iface_pos = {r.gene: [int(x) for x in str(r.positions).split(",") if x.strip().isdigit()]
                  for r in iface.itertuples()}
     label_name = {sp.replace(" ", "_"): sp for sp in labels["species"]}
@@ -498,7 +420,6 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
             print("  %-6s S. cerevisiae is not in the alignment, skipped" % gene)
             continue
 
-        # where does each reference position sit in the alignment
         sc = aln["Saccharomyces_cerevisiae"]
         col_of_ref = {}
         ref_pos = 0
@@ -513,8 +434,7 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
             print("  %-6s none of its interface residues map into the alignment, skipped" % gene)
             continue
 
-        # the ancestral residue at each column is the commonest one in the genus
-        # labels are never used for this, so no label information can leak into a feature
+        # the commonest residue in the genus, the labels are never used here
         species_list = [s for s in aln if s != ""]
         genus_of = {s: s.split("_")[0] for s in species_list}
         by_genus = {}
@@ -550,8 +470,6 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
                     if grantham(anc, here) >= RADICAL_CUTOFF:
                         radical += 1
                     charge += CHARGE.get(here, 0) - CHARGE.get(anc, 0)
-                    # a change at a position the rest of the clade holds still counts for
-                    # more than a change at a position that moves about anyway
                     conserved_hits += 1.0 - entropies[col]
             if n_used == 0:
                 continue
@@ -563,10 +481,6 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
                 gaps += window.count("-") > 0
             conserved_shift = conserved_hits / n_used
 
-            # dN/dS at the interface against the rest of the same protein
-            # the comparison is against the commonest codon among the other species of the
-            # genus rather than against one picked relative, so the number does not depend
-            # on which relative happens to come first in the file
             ratio = np.nan
             mates_with_codons = [m for m in mates if m in codon_aln]
             if s in codon_aln and mates_with_codons:
@@ -594,8 +508,6 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
                 except (ValueError, ZeroDivisionError):
                     ratio = np.nan
 
-            # the name goes back through the label table, because turning every underscore
-            # into a space breaks names that carry one of their own, like Arxiozyma sp. VP_05
             name = label_name.get(s, s.replace("_", " "))
             rec = per_species.setdefault(name, {"species": name})
             rec["%s_radical_frac" % gene] = radical / n_used
@@ -609,13 +521,11 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
 
     feat = pd.DataFrame(list(per_species.values()))
 
-    # the five features of the frozen model are the kinetochore proteins pooled together
     for base in ("radical_frac", "net_charge_shift", "conserved_site_shift",
                  "indel_burden", "interface_dnds_ratio"):
         cols = ["%s_%s" % (g, base) for g in TARGETS if "%s_%s" % (g, base) in feat.columns]
         if cols:
             feat[base] = feat[cols].mean(axis=1, skipna=True)
-    # the same five numbers for canonical H3, which is the negative control protein
     for base in ("radical_frac", "net_charge_shift", "conserved_site_shift",
                  "indel_burden", "interface_dnds_ratio"):
         cols = ["%s_%s" % (g, base) for g in ("HHT1", "HHT2") if "%s_%s" % (g, base) in feat.columns]
@@ -632,16 +542,13 @@ def stage_features(iface, labels, aln_dir=None, out_file=None):
     return merged
 
 
-################## fitting once, then freezing ##################
 FEATURES = ["radical_frac", "net_charge_shift", "conserved_site_shift",
             "indel_burden", "interface_dnds_ratio"]
 
 
 def discovery_matrix(data):
-    # the discovery clade with every feature filled in and standardised
     train = data[data["genus"] == DISCOVERY_GENUS].copy()
     X = train[FEATURES].astype(float)
-    # a missing feature is filled with the clade mean, and the value used is written down
     fill = X.mean(numeric_only=True)
     X = X.fillna(fill)
     mean, sd = X.mean(), X.std(ddof=0).replace(0, 1.0)
@@ -663,7 +570,6 @@ def stage_fit(data):
         frozen = json.load(open(out_file))
         print("  models/frozen_signature.json is already here, so nothing is refitted")
         print("  delete that file by hand if you really mean to fit again")
-        # check that the discovery features built on this run are the ones the model was fitted on
         if matrix_sha256(discovery_matrix(data)[4]) == frozen.get("training_matrix_sha256"):
             print("  the discovery features built on this run match the ones the model was fitted on")
         else:
@@ -684,9 +590,7 @@ def stage_fit(data):
     model.fit(Z, y)
     scores = model.predict_proba(Z)[:, 1]
 
-    # the threshold is the one that works best on the discovery clade, by Youden's J
-    # the candidates are the scores themselves, unrounded. rounded to four places, the
-    # lowest positive score went up past itself and the best cut was never tried
+    # thresholds tried at the unrounded scores, rounding skipped the best cut
     best_t, best_j = 0.5, -1.0
     for t in np.unique(scores):
         pred = (scores >= t).astype(int)
@@ -754,10 +658,7 @@ def stage_score(frozen, data):
         return "held_out_budding_yeast"
     d["split"] = [split_of(s) for s in d["species"]]
 
-    # a held out species that lacks one of the proteins with a DNA interface is not scored
-    # the plan says an orthologue that cannot be recovered is not imputed, and pooling the
-    # features over the proteins that are left is a way of imputing it. its score is still
-    # written down, so the table shows what the model would have said
+    # a held out species missing an interface protein is not scored
     with_interface = [g for g in TARGETS if "%s_radical_frac" % g in d.columns]
     d["proteins_missing"] = [
         ",".join(g for g in with_interface if r["%s_radical_frac" % g] != r["%s_radical_frac" % g])

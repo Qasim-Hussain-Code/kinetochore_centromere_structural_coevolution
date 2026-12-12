@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-# sets our tree, our labels and our selection tests against what Helsen et al. published
-# with the paper, a few seconds
-#
-# they put their species tree (1,270 protein markers, LG+G4), their aBSREL results for
-# Jamesozyma and their protein sequences on figshare, and step 01 downloads them. four
-# comparisons come out of it
-#   the two trees, split by split, and whether each genus comes out as one clade in each
-#   the labels again, with the ancestral CDEII lengths worked out on their tree instead of
-#   ours, and the frozen scores measured against those labels
-#   the five proteins, species by species, found here, found there, and how alike they are
-#   the aBSREL branches, ours next to theirs, matched by the species each branch separates,
-#   and every branch their 20 deposited runs call significant
-#
-# nothing here feeds back into the frozen model or the controls
-#
-# usage:
-#   python scripts/07_compare_with_paper.py
+# compares our orthologues, tree, labels and aBSREL results with the paper's
 
 import argparse
 import glob
@@ -38,18 +22,13 @@ from lib_kcsc import (
     root_newick,
 )
 
-# the same 8 bp step 03 uses to call a shift
 LENGTH_JUMP = 8.0
-# the four species outside the family in their tree, which is rooted on them here
 PAPER_OUTGROUP = ("wickerhamomycesanomalus", "yarrowialipolytica", "candidaalbicans",
                   "pichiakudriavzevii")
 GENES = ["CBF1", "NDC10", "CEP3", "CSE4", "MIF2"]
 
 
 def norm(name):
-    # the two sides spell names a little differently, Arxiozyma_spVP05 against
-    # Arxiozyma sp. VP_05, so names are compared in lower case with everything but letters
-    # and digits taken out
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
@@ -57,13 +36,10 @@ def figshare(name):
     return path("data", "raw", "figshare", name)
 
 
-# the one genome the two sides call by different names. their Yueomyces_spHY-2023a is
-# GCA_030179955.1, which NCBI and the atlas call Yueomyces silvicola, and its Cbf1 is the
-# same 402 residues in both
+# their Yueomyces_spHY-2023a is GCA_030179955.1, Y. silvicola in NCBI and the atlas
 PAPER_ALIASES = {"yueomycessphy2023a": "yueomycessilvicola"}
 
 
-################## the two trees ##################
 def load_both_trees(labels):
     import dendropy
 
@@ -82,7 +58,6 @@ def load_both_trees(labels):
 
 
 def splits(tree, keep):
-    # every split of the kept species into two sides, each written down by its smaller side
     out = set()
     for node in tree.internal_nodes():
         below = frozenset(l.taxon.label for l in node.leaf_iter()) & keep
@@ -97,8 +72,7 @@ def compare_trees(trees, labels, summary):
 
     print("")
     print("################## our species tree against theirs ##################")
-    # both trees are read as rooted, otherwise dendropy folds the root away and a genus
-    # can look like one clade or not depending on where it ends up
+    # read as rooted, or dendropy folds the root away
     ours = dendropy.Tree.get(data=trees["ours"], schema="newick", preserve_underscores=True,
                              rooting="force-rooted")
     theirs = dendropy.Tree.get(data=trees["paper"], schema="newick", preserve_underscores=True,
@@ -121,7 +95,6 @@ def compare_trees(trees, labels, summary):
         {"measure": "Robinson-Foulds distance", "value": len(s_ours ^ s_theirs)},
     ]
 
-    # whether each genus is one clade, on the two trees cut down to the same species
     rows = []
     genus_of = {}
     for s in keep:
@@ -143,7 +116,6 @@ def compare_trees(trees, labels, summary):
         summary.append({"measure": "genera not one clade, %s tree" % side,
                         "value": len(split_up), "note": ", ".join(split_up)})
 
-    # two placements that decide a label or the discovery genus
     for sp in ("Oligophagozyma_castellii", "Jamesozyma_rosinii"):
         for side, t in (("ours", ours), ("paper", theirs)):
             node = t.find_node_with_taxon_label(sp)
@@ -161,7 +133,6 @@ def compare_trees(trees, labels, summary):
     return keep
 
 
-################## the labels on their tree ##################
 def labels_on_paper_tree(trees, labels, summary):
     print("")
     print("################## the labels again, on their tree ##################")
@@ -172,10 +143,6 @@ def labels_on_paper_tree(trees, labels, summary):
     key = [s.replace(" ", "_") for s in labels["species"]]
     whole, genus_root = ancestral_lengths(tree, dict(zip(key, labels["cdeii_median"])))
 
-    # the same rule as step 03: the genus root where there is one, the whole tree for a
-    # genus of one species. the genus root is one number for the whole genus, so a species
-    # missing from this tree, such as Y. silvicola, still gets the root its relatives give
-    # the genus median is only used when no species of the genus is on the tree at all
     anc = pd.Series([genus_root.get(k, whole.get(k, np.nan)) for k in key], index=labels.index)
     anc = anc.fillna(labels.groupby("genus")["cdeii_median"].transform("median"))
     bimodal = labels["label_class"] == "bimodal"
@@ -204,7 +171,6 @@ def labels_on_paper_tree(trees, labels, summary):
          "note": ", ".join(moved["species"])},
     ]
 
-    # the frozen scores, untouched, against the labels their tree gives
     scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
     d = scores[["species", "frozen_score", "frozen_call", "split"]].merge(
         out[["species", "transition_state_paper_tree"]], on="species")
@@ -226,11 +192,7 @@ def labels_on_paper_tree(trees, labels, summary):
     ]
 
 
-################## the five proteins against theirs ##################
 def identity_with(ours, theirs):
-    # a local alignment, because our reading frame can run on past the gene or stop short
-    # of it. back come the identity over the aligned residues and how much of their
-    # sequence the alignment covers
     from Bio import Align
     from Bio.Align import substitution_matrices
 
@@ -258,9 +220,6 @@ def compare_orthologues(labels, summary):
         mine_file = path("data", "interim", "orthologs", "%s.faa" % gene)
         if not os.path.exists(f) or not os.path.exists(mine_file):
             continue
-        # their files hold a second copy for a few hybrid species, Zygosaccharomyces_sapae_2,
-        # and mark one partial sequence, Arxiozyma_bovina_Fragment. both are kept and each
-        # of ours is compared with the closest of them
         theirs = {}
         for name, seq in read_fasta(f).items():
             seq = seq.replace("-", "")
@@ -307,7 +266,6 @@ def compare_orthologues(labels, summary):
         pd.DataFrame(rows).to_csv(path("results", "orthologs_vs_paper.tsv"), sep="\t",
                                   index=False)
 
-    # the proteins the second search of step 02 recovered, against theirs
     recovered = []
     for gene in GENES:
         f = path("data", "interim", "recovered", "%s.faa" % gene)
@@ -337,19 +295,14 @@ def compare_orthologues(labels, summary):
                                 % int((r["identity"] >= 0.99).sum())})
 
 
-################## the selection tests against theirs ##################
 def hyphy_tree(newick):
     import dendropy
-    # hyphy leaves the closing semicolon off its trees
     if not newick.rstrip().endswith(";"):
         newick = newick.rstrip() + ";"
     return dendropy.Tree.get(data=newick, schema="newick", preserve_underscores=True)
 
 
 def corrected_p_by_side(result, clade):
-    # each branch of the tree aBSREL tested, written as the smaller of the two sets of
-    # species it separates, so a branch matches whichever way each tree happens to be drawn
-    # hyphy names inner branches Node2, Node3 and so on, and tips by the species
     t = hyphy_tree(result["input"]["trees"]["0"])
     tested = result["branch attributes"]["0"]
     out = {}
@@ -379,14 +332,12 @@ def compare_selection(labels, summary):
             continue
         paper = json.load(open(f))
         mine = json.load(open(mine_json))
-        # the species both runs had, Mif2 for example was not found in every genome here
         leaves = [frozenset(norm(leaf.taxon.label)
                             for leaf in hyphy_tree(r["input"]["trees"]["0"]).leaf_node_iter())
                   for r in (paper, mine)]
         clade = leaves[0] & leaves[1]
         p_by_side = corrected_p_by_side(paper, clade)
         m_by_side = corrected_p_by_side(mine, clade)
-        # the same fits on 2, 4 and 8 threads, when step 02 has run its check
         checks = []
         for f in sorted(glob.glob(path("data", "interim", "selection", "thread_check",
                                        "%s_cpu*.json" % gene))):
@@ -444,8 +395,6 @@ def compare_selection(labels, summary):
 
 
 def paper_significant_branches(labels, summary):
-    # every branch their deposited aBSREL runs call significant, for all 20 proteins, so the
-    # P values in their Fig. 4d can be found in the files
     shown_as = {norm(s): s for s in labels["species"]}
     rows = []
     for f in sorted(os.listdir(figshare(""))):

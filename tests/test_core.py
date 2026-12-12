@@ -1,10 +1,4 @@
-# small checks on the functions every result rests on
-# two of the bugs found in December 2026 would have failed one of these: missing scores
-# ranked above every real one, and the first species' branch set to zero when the tree
-# was rooted
-#
-# usage, from the top of the repository:
-#   python -m unittest discover -s tests -v
+# checks on the core helpers
 
 import importlib
 import itertools
@@ -17,7 +11,6 @@ import unittest
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# the scripts folder has to be on the path before the helpers can be imported
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 import lib_kcsc as lib
 
@@ -32,7 +25,6 @@ def tree_from(newick):
 
 
 def pairwise_auroc(y, s):
-    # the definition itself, every positive against every negative, a tie counts a half
     pos = [b for a, b in zip(y, s) if a == 1]
     neg = [b for a, b in zip(y, s) if a == 0]
     won = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p, n in itertools.product(pos, neg))
@@ -68,7 +60,6 @@ class Measures(unittest.TestCase):
 
 class Residues(unittest.TestCase):
     def test_grantham(self):
-        # the published distance from aspartate to lysine is 101
         self.assertEqual(round(lib.grantham("D", "K")), 101)
         self.assertEqual(lib.grantham("D", "K"), lib.grantham("K", "D"))
         self.assertEqual(lib.grantham("A", "A"), 0.0)
@@ -80,7 +71,6 @@ class Residues(unittest.TestCase):
 
 class Trees(unittest.TestCase):
     def test_clade_root_state_weights_by_branch_length(self):
-        # A at 0 on a branch of 1 and B at 4 on a branch of 3 meet at 1.0
         tree = tree_from("((A:1,B:3):1,C:1);")
         self.assertAlmostEqual(lib.clade_root_state(tree, {"A": 0.0, "B": 4.0}), 1.0)
 
@@ -113,7 +103,6 @@ class Trees(unittest.TestCase):
             first = [leaf.edge.length for leaf in after.leaf_node_iter()
                      if leaf.taxon.label == "First_sp"][0]
             self.assertAlmostEqual(first, 0.25)
-            # the outgroup hangs on its own from the root
             sides = [{leaf.taxon.label for leaf in ch.leaf_iter()} for ch in after.seed_node.child_nodes()]
             self.assertIn({"Mucor_x", "Mucor_y"}, sides)
 
@@ -127,7 +116,6 @@ class Trees(unittest.TestCase):
             self.assertEqual(abs(order.index("D") - order.index("E")), 1)
 
     def test_discrete_root_does_not_fall_between_regimes(self):
-        # three species of genus L near 90 bp and one at 160, its sister genera at 160
         tree = tree_from("(((L_a:0.1,L_b:0.1):0.3,(L_c:0.1,L_d:0.3):0.1):0.2,"
                          "((K_a:0.1,K_b:0.1):0.2,E_a:0.3):0.2);")
         medians = {"L_a": 90, "L_b": 92, "L_c": 160, "L_d": 90, "K_a": 160, "K_b": 162, "E_a": 165}
@@ -135,7 +123,6 @@ class Trees(unittest.TestCase):
         self.assertGreater(rate, 0)
         self.assertTrue(math.isfinite(loglik))
         self.assertEqual(roots["K"][0], 160.0)
-        # a class the data hold, not one half way between them
         self.assertIn(roots["L"][0], (90.0, 160.0))
 
 

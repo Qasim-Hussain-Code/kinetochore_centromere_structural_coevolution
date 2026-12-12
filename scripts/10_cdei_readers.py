@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-# the two DNA sites a point centromere is read at, CDEI by Cbf1 and the CCG core of CDEIII by
-# Cep3, and how sites and readers have changed across the family, a few seconds
-#
-# the four tests are the ones docs/cdei_plan.md fixed before any of them was run
-#   H1  the Cbf1 residues that touch E-box bases are more conserved than the rest of Cbf1
-#   H2  CDEI changes at the two central positions of its E-box more than at the four outer ones
-#   H3  the share of CACGTG among a species' CDEI follows the species tree
-#   H4  the CCG core of CDEIII changes less than the three positions on either side of it
-#
-# nothing here touches the benchmark or its frozen model
-#
-# usage:
-#   python scripts/10_cdei_readers.py
+# the readers of CDEI and CDEIII and how their sites have drifted
 
 import argparse
 import gzip
@@ -34,7 +22,6 @@ DRAWS = 10000
 CONTACT = 4.0
 MIN_SITES = 5
 CBF1_TEMPLATES = ("8ow0", "8ovw", "8ow1")
-# the sugar and phosphate atoms of a nucleotide, the rest is the base
 BACKBONE = {"P", "OP1", "OP2", "OP3", "O5'", "C5'", "C4'", "O4'", "C3'", "O3'", "C2'", "C1'", "O2'"}
 MAIN_CHAIN = {"N", "CA", "C", "O"}
 NUCLEOTIDE = {"DA": "A", "DC": "C", "DG": "G", "DT": "T"}
@@ -49,10 +36,7 @@ def entropy(letters):
     return float(-(counts * np.log2(counts)).sum())
 
 
-################## H1, the Cbf1 residues that read the E-box ##################
 def cbf1_readers():
-    # the Cbf1 residues whose side chains come within CONTACT of a base of an E-box, CANNTG,
-    # in any of the three structures, in S. cerevisiae numbering
     import gemmi
 
     sres = pd.read_csv(path("data", "interim", "structure_residues.tsv"), sep="\t")
@@ -86,8 +70,6 @@ def cbf1_readers():
 
 
 def cbf1_conservation(atlas_species):
-    # for every Cbf1 position resolved in a structure, how many atlas species carry a residue
-    # other than the commonest one there
     f = path("data", "interim", "alignments_recovered", "CBF1.aln.faa")
     if not os.path.exists(f):
         f = path("data", "interim", "alignments", "CBF1.aln.faa")
@@ -124,7 +106,6 @@ def test_h1(cons, rng):
     return obs, float(null.mean()), p
 
 
-################## H2 and H4, which positions change ##################
 def position_entropies(seqs_by_genus, positions):
     rows = []
     for genus, seqs in sorted(seqs_by_genus.items()):
@@ -137,8 +118,6 @@ def position_entropies(seqs_by_genus, positions):
 
 
 def count_genera(ent, chosen, compare):
-    # in how many genera the chosen positions have the larger (compare=">") or smaller ("<")
-    # mean entropy than the rest
     n = 0
     for _g, d in ent.groupby("genus"):
         a = d[d["position"].isin(chosen)]["entropy"].mean()
@@ -149,7 +128,6 @@ def count_genera(ent, chosen, compare):
 
 def test_positions(ent, chosen, compare, rng):
     obs = count_genera(ent, chosen, compare)
-    # the null gives each genus its own random choice of the same number of positions
     by_genus = [d["entropy"].values for _g, d in ent.groupby("genus")]
     k = len(chosen)
     null = np.empty(DRAWS)
@@ -165,9 +143,7 @@ def test_positions(ent, chosen, compare, rng):
     return obs, float(null.mean()), p, len(by_genus)
 
 
-################## H3, does CDEI composition follow the tree ##################
 def sister_pairs(species):
-    # pairs of species that are each other's closest relatives once the tree is cut down to them
     import dendropy
 
     tree = dendropy.Tree.get(path=path("results", "species_tree.treefile"), schema="newick",
@@ -183,8 +159,6 @@ def sister_pairs(species):
 
 def test_h3(shares, rng):
     named = shares.set_index("species")["share_cacgtg"]
-    # sister pairs are found on the tree tips, whose names carry underscores, so a species
-    # whose own name has one, Arxiozyma sp. VP_05, is matched back by its tree name
     by_tree = {s.replace(" ", "_"): s for s in named.index}
     pairs = [(by_tree.get(a.replace(" ", "_"), a), by_tree.get(b.replace(" ", "_"), b))
              for a, b in sister_pairs(list(named.index))]
@@ -211,7 +185,6 @@ def holm(ps):
     return out
 
 
-################## the figure ##################
 def draw(cons, ent1, ent3, shares):
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": INK_SOFT, "xtick.color": INK_SOFT,
@@ -224,11 +197,8 @@ def draw(cons, ent1, ent3, shares):
     ax = fig.add_subplot(grid[0, :])
     c = cons.sort_values("position")
     ax.bar(c["position"], c["species_differing"], width=0.85, color="#b9b9b9")
-    # the readers have no bar at all, every species carries the same residue, so they are
-    # marked on the axis instead
     r = c[c["reads_ebox_base"]]
     ax.plot(r["position"], [0] * len(r), "o", color=ORANGE, markersize=6, clip_on=False, zorder=5)
-    # the label goes in the empty space above the readers, clear of the tall bars further right
     ax.annotate("%s\n%d species differ" % (", ".join("%s%d" % (a, b) for a, b in
                                                      zip(r["s_cerevisiae"], r["position"])),
                                            r["species_differing"].max()),
@@ -251,7 +221,6 @@ def draw(cons, ent1, ent3, shares):
         m = ent.groupby("position")["entropy"].mean().reindex(pos)
         cols = [ORANGE if p in chosen else BLUE for p in pos]
         ax.bar(range(len(pos)), m.values, color=cols, width=0.7, alpha=0.85)
-        # one dot per genus, so the spread is shown as it is
         rng = np.random.default_rng(1)
         for i, p in enumerate(pos):
             v = ent.loc[ent["position"] == p, "entropy"].values

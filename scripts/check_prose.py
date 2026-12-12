@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-# checks the writing rules this repository holds itself to
-# no emoji, no em dash or en dash, no curly quotes, nothing outside plain ascii
-# and none of the filler words that creep into technical prose
-# run it before every commit, it takes under a second
-#
-# usage:
-#   python scripts/check_prose.py
-#   python scripts/check_prose.py --quiet
+# checks the text files for non-ascii characters, dashes and filler words
 
 import argparse
 import os
@@ -16,11 +9,9 @@ import sys
 CHECKED = (".py", ".md", ".yml", ".yaml", ".sh", ".tsv", ".json")
 SKIP_DIRS = {".git", "__pycache__", "data", "logs", ".venv"}
 
-# this file has to skip itself
-# it holds the list of words it looks for, and the dash characters it has to recognise
+# this file holds the words it looks for, so it skips itself
 SKIP_FILES = {"check_prose.py"}
 
-# the filler words, as whole words only
 FILLER = [
     "delve", "tapestry", "testament", "crucial", "intricate", "meticulous",
     "seamless", "leverage", "showcase", "foster", "transformative",
@@ -28,8 +19,6 @@ FILLER = [
     "pivotal", "moreover", "furthermore", "in conclusion",
 ]
 
-# underscore and highlight are only a problem when used to mean emphasise
-# the plain noun is fine, so we look at how the word is used
 FILLER_IN_CONTEXT = [
     (r"\bunderscor(?:e|es|ed|ing)\s+(?:the|that|how|a|an|our)\b", "underscore used to mean emphasise"),
     (r"\bhighlight(?:s|ed|ing)?\s+(?:the|that|how|a|an|our)\b", "highlight used to mean emphasise"),

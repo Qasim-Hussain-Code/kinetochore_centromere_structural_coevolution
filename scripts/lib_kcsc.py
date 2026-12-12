@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-# shared helpers for the centromere and kinetochore benchmark
-# downloads, checksums, the manifest, the resource log and a few fasta routines
-# every script in this folder imports from here
-#
-# usage:
-#   from lib_kcsc import repo_root, download, sha256_of, manifest_add
+# helpers shared by the scripts
 
 import hashlib
 import json
@@ -21,9 +16,7 @@ import urllib.request
 import numpy as np
 
 
-################## where things live ##################
 def repo_root():
-    # the scripts folder sits directly under the repository root
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -32,9 +25,7 @@ def path(*parts):
 
 
 def scratch_dir():
-    # genome assemblies are downloaded here and deleted again straight away
-    # the repository itself sits on a small disk, so we keep the big files somewhere else
-    # set KCSC_SCRATCH if you want to choose the place yourself
+    # genomes go to KCSC_SCRATCH if it is set, and are deleted once searched
     d = os.environ.get("KCSC_SCRATCH") or os.path.join(
         os.environ.get("TMPDIR", "/tmp"), "kcsc_scratch"
     )
@@ -47,7 +38,6 @@ def ensure_dir(d):
     return d
 
 
-################## downloads with checksums ##################
 def sha256_of(filename, chunk=1 << 20):
     h = hashlib.sha256()
     with open(filename, "rb") as fh:
@@ -60,8 +50,6 @@ def sha256_of(filename, chunk=1 << 20):
 
 
 def download(url, out_file, tries=4, timeout=180, headers=None):
-    # streams the file to disk so that a large assembly never sits in memory
-    # NCBI and the publisher both time out now and then, so we try a few times
     ensure_dir(os.path.dirname(os.path.abspath(out_file)))
     req_headers = {"User-Agent": "kcsc-benchmark/1.0"}
     if headers:
@@ -96,13 +84,11 @@ def get_json(url, tries=4, timeout=120):
     raise RuntimeError("could not read %s after %d tries: %s" % (url, tries, last))
 
 
-################## the manifest ##################
 MANIFEST = "data/manifest.tsv"
 MANIFEST_COLS = ["kind", "name", "url", "local_file", "bytes", "sha256", "retrieved_utc"]
 
 
 def manifest_add(kind, name, url, local_file):
-    # one row per downloaded file, so that anyone can check they have the same bytes we had
     mf = path(MANIFEST)
     new = not os.path.exists(mf)
     row = [
@@ -121,7 +107,6 @@ def manifest_add(kind, name, url, local_file):
                 if line:
                     f = line.split("\t")
                     seen[tuple(f[:3])] = f[5]
-    # a file we already have a row for is checked against the checksum in that row
     if tuple(row[:3]) in seen:
         if seen[tuple(row[:3])] != row[5]:
             print("  warning: %s is not the same file we downloaded, its sha256 differs from "
@@ -133,16 +118,13 @@ def manifest_add(kind, name, url, local_file):
         fh.write("\t".join(row) + "\n")
 
 
-################## resource log ##################
 def _peak_rss_mb():
-    # ru_maxrss is in kilobytes on linux
     me = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     kids = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     return max(me, kids) / 1024.0
 
 
 def log_resources(step, started, extra=""):
-    # peak memory and wall clock time for one step, appended to logs/resources.tsv
     out = path("logs", "resources.tsv")
     ensure_dir(os.path.dirname(out))
     new = not os.path.exists(out)
@@ -172,9 +154,7 @@ def dir_size_mb(d):
     return total / (1024.0 * 1024.0)
 
 
-################## small fasta routines ##################
 def read_fasta(filename):
-    # returns a plain dict of name to sequence, the names keep everything after the > sign
     seqs = {}
     name = None
     parts = []
@@ -238,7 +218,6 @@ def revcomp(dna):
     return dna.translate(table)[::-1]
 
 
-################## amino acid properties ##################
 AA3 = {
     "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q",
     "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I", "LEU": "L", "LYS": "K",
@@ -246,8 +225,7 @@ AA3 = {
     "TYR": "Y", "VAL": "V", "MSE": "M", "SEC": "U", "PYL": "O",
 }
 
-# Grantham 1974, composition, polarity and molecular volume of each amino acid
-# we call a substitution radical when the distance between the two residues is 100 or more
+# Grantham 1974, a distance of 100 or more counts as radical
 GRANTHAM_PROPS = {
     "A": (0.00, 8.1, 31.0), "R": (0.65, 10.5, 124.0), "N": (1.33, 11.6, 56.0),
     "D": (1.38, 13.0, 54.0), "C": (2.75, 5.5, 55.0), "Q": (0.89, 10.5, 85.0),
@@ -259,8 +237,7 @@ GRANTHAM_PROPS = {
 }
 CHARGE = {"D": -1, "E": -1, "K": 1, "R": 1, "H": 0.5}
 
-# the side chain area of each residue when nothing is covering it, Tien et al. 2013
-# used to turn an absolute area into a fraction exposed
+# maximum side chain areas from Tien et al. 2013
 MAX_ASA = {
     "A": 129.0, "R": 274.0, "N": 195.0, "D": 193.0, "C": 167.0, "Q": 225.0,
     "E": 223.0, "G": 104.0, "H": 224.0, "I": 197.0, "L": 201.0, "K": 236.0,
@@ -276,28 +253,19 @@ def grantham(a, b):
         return 0.0
     c1, p1, v1 = GRANTHAM_PROPS[a]
     c2, p2, v2 = GRANTHAM_PROPS[b]
-    # each squared difference carries its own weight, then the whole root is scaled
-    # the published distance for aspartate to lysine is 101, which is what this returns
     return 50.723 * math.sqrt(
         1.833 * (c1 - c2) ** 2 + 0.1018 * (p1 - p2) ** 2 + 0.000399 * (v1 - v2) ** 2
     )
 
 
 def commonest(items):
-    # the commonest item, and when two are equally common the one that comes first
-    # in alphabetical order
-    #
-    # max(set(x), key=x.count) looks like the obvious way to write this and is wrong:
-    # python randomises string hashing between runs, so the order a set is walked in
-    # changes, and a tie then goes to a different item each time the pipeline is run.
-    # sorting first makes the answer the same every time.
+    # sorted first, because set order changes between runs
     if not items:
         return None
     return max(sorted(set(items)), key=items.count)
 
 
 def entropy_of(column):
-    # shannon entropy of one alignment column, scaled so that 1 is as variable as it gets
     letters = [c for c in column if c != "-"]
     if len(letters) < 2:
         return 0.0
@@ -312,8 +280,6 @@ def entropy_of(column):
 
 
 def nei_gojobori(seq1, seq2):
-    # counts synonymous and non synonymous differences and the sites available for each
-    # no correction for more than one hit per site, which is fine over these short distances
     nd = sd = n_sites = s_sites = 0.0
     for i in range(0, min(len(seq1), len(seq2)) - 2, 3):
         c1, c2 = seq1[i : i + 3].upper(), seq2[i : i + 3].upper()
@@ -341,7 +307,6 @@ def nei_gojobori(seq1, seq2):
         elif len(diffs) == 1:
             nd += 1
         else:
-            # with more than one difference we split the change evenly over the possible paths
             nd += len(diffs) * 0.5
             sd += len(diffs) * 0.5
     pn = nd / n_sites if n_sites > 0 else float("nan")
@@ -349,7 +314,6 @@ def nei_gojobori(seq1, seq2):
     return pn, ps
 
 
-################## measures ##################
 BOOTSTRAPS = 2000
 RANDOM_SEED = 20261206
 
@@ -357,19 +321,16 @@ RANDOM_SEED = 20261206
 def auroc(y, s):
     y = np.asarray(y)
     s = np.asarray(s, dtype=float)
-    # a species with no score, such as one without an H3 orthologue, is left out
-    # argsort puts nan last, so it used to count as the highest score of all
+    # species with no score are dropped, argsort would rank nan highest
     keep = ~np.isnan(s)
     y, s = y[keep], s[keep]
     pos, neg = s[y == 1], s[y == 0]
     if len(pos) == 0 or len(neg) == 0:
         return np.nan
-    # rank based, ties counted as a half
     order = np.argsort(np.concatenate([pos, neg]), kind="mergesort")
     ranks = np.empty(len(order), dtype=float)
     ranks[order] = np.arange(1, len(order) + 1)
     allv = np.concatenate([pos, neg])
-    # average the ranks of tied values
     for v in np.unique(allv):
         m = allv == v
         if m.sum() > 1:
@@ -391,7 +352,6 @@ def pr_auc(y, s):
     fp = np.cumsum(1 - y)
     prec = tp / np.maximum(tp + fp, 1)
     rec = tp / y.sum()
-    # average precision, the usual step wise estimate
     out, prev = 0.0, 0.0
     for p, r in zip(prec, rec):
         out += p * (r - prev)
@@ -413,7 +373,6 @@ def mcc(y, pred):
 
 
 def bootstrap_ci(y, score, pred, n=BOOTSTRAPS, seed=RANDOM_SEED):
-    # resampling is done inside each class, so that a draw never loses the positives
     rng = np.random.default_rng(seed)
     y = np.asarray(y)
     score = np.asarray(score, dtype=float)
@@ -439,9 +398,6 @@ def bootstrap_ci(y, score, pred, n=BOOTSTRAPS, seed=RANDOM_SEED):
 
 
 def genus_bootstrap_ci(y, score, genus, n=BOOTSTRAPS, seed=RANDOM_SEED):
-    # species of one genus are not independent, so here whole genera are drawn with
-    # replacement and the AUROC is taken over every species they bring along
-    # draws that end up with one class only are skipped
     rng = np.random.default_rng(seed)
     y = np.asarray(y)
     score = np.asarray(score, dtype=float)
@@ -459,10 +415,7 @@ def genus_bootstrap_ci(y, score, genus, n=BOOTSTRAPS, seed=RANDOM_SEED):
     return float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
 
 
-################## trees ##################
 def rotated_tip_order(node, rng):
-    # the tips in the order they come out once every inner node has had its branches put
-    # in a random order, for a split in two that is a coin toss over which side comes first
     if not node["children"]:
         return [node["name"]]
     kids = list(node["children"])
@@ -472,8 +425,8 @@ def rotated_tip_order(node, rng):
         out.extend(rotated_tip_order(ch, rng))
     return out
 
+
 def read_tree_newick(filename):
-    # a small newick reader, enough for the tree iqtree writes
     with open(filename) as fh:
         text = fh.read().strip().rstrip(";")
     pos = [0]
@@ -490,8 +443,6 @@ def read_tree_newick(filename):
                 if text[pos[0]] == ")":
                     pos[0] += 1
                     break
-        # a name in single quotes, which is what iqtree does when a species name holds
-        # a dot or a hyphen, is read as one piece and the quotes are taken off
         if pos[0] < len(text) and text[pos[0]] == "'":
             pos[0] += 1
             start = pos[0]
@@ -528,7 +479,6 @@ def tip_names(node):
 
 
 def root_distances(node, acc=0.0, out=None):
-    # distance from the root to every tip, which is all we need for a rough divergence measure
     if out is None:
         out = {}
     d = acc + node.get("length", 0.0)
@@ -540,7 +490,6 @@ def root_distances(node, acc=0.0, out=None):
 
 
 def patristic_to(tree, target):
-    # distance along the branches from one tip to every other tip
     paths = {}
 
     def walk(node, path):
@@ -557,7 +506,6 @@ def patristic_to(tree, target):
     tset = {id(n): i for i, n in enumerate(tpath)}
     out = {}
     for name, p in paths.items():
-        # find where the two paths part company
         common = None
         for n in reversed(p):
             if id(n) in tset:
@@ -575,8 +523,6 @@ def patristic_to(tree, target):
 
 
 def brownian_ancestral(tree, values):
-    # the state at every internal node under a brownian motion model
-    # one pass up from the tips, then one back down carrying what the rest of the tree says
     def up(node):
         if not node["children"]:
             x = values.get(node["name"])
@@ -608,7 +554,6 @@ def brownian_ancestral(tree, values):
         else:
             node["anc"] = None
         for ch in node["children"]:
-            # what every other child and the rest of the tree say about this node
             others = [(c["x"], c["v"] + max(c["length"], 1e-9))
                       for c in node["children"] if c is not ch and c["x"] is not None]
             if up_x is not None:
@@ -619,15 +564,8 @@ def brownian_ancestral(tree, values):
                 ov = 1.0 / prec + max(ch["length"], 1e-9)
             else:
                 ox, ov = None, None
-            # what the tree says this child should be, without using the child itself
-            # this is the number to compare a species against, because the state at the
-            # parent node is partly built from the species we are asking about
             ch["expected_without_self"] = ox
 
-            # the same thing again but from its closest relatives only, that is the other
-            # branches hanging off the same parent, ignoring the rest of the tree
-            # CDEII length barely moves inside a genus and swings widely between genera,
-            # so the near neighbours are what a species should be judged against
             sibs = [(c["x"], c["v"] + max(c["length"], 1e-9))
                     for c in node["children"] if c is not ch and c["x"] is not None]
             if sibs:
@@ -643,13 +581,6 @@ def brownian_ancestral(tree, values):
 
 
 def clade_root_state(tree, values):
-    # the brownian state at the node where a group of tips last shared an ancestor,
-    # worked out from those tips alone
-    #
-    # this is one number per group, not one per species, and it is what "the ancestral
-    # state of the clade" means. a leave one out estimate per species cannot do this job:
-    # in a genus where every species sits at the same length, each species gets pulled
-    # towards whatever lies outside the genus and the whole genus looks as though it moved
     wanted = set(values)
 
     def count(node):
@@ -663,7 +594,6 @@ def clade_root_state(tree, values):
     if total == 0:
         return None
 
-    # the deepest node that still holds every one of those tips
     node = tree
     while True:
         deeper = [ch for ch in node["children"] if ch.get("_in", 0) == total]
@@ -695,11 +625,6 @@ def clade_root_state(tree, values):
 
 
 def ancestral_lengths(tree, medians):
-    # the two ancestral CDEII lengths a species is compared with, worked out on one tree
-    # medians maps a tip name to that species' median CDEII length
-    # back come two maps on the same names, in bp: the whole tree estimate with the species
-    # itself left out, and the state at the root of its genus, which a genus of one lacks
-    # length is handled on a log scale, which is how a brownian walk on a size behaves
     logs = {k: math.log(v) for k, v in medians.items()}
     brownian_ancestral(tree, logs)
     whole = {k: math.exp(v) for k, v in
@@ -718,10 +643,6 @@ def ancestral_lengths(tree, medians):
 
 
 def genus_root_without_self(tree, medians):
-    # the same genus root state, worked out once for every species with that species left
-    # out, so a reader can see which labels hang on the species' own length
-    # medians maps a tip name to the species' median CDEII length, in bp
-    # a genus of one has nothing left once its species is taken out and gets no number
     logs = {k: math.log(v) for k, v in medians.items()}
     by_genus = {}
     for k, v in logs.items():
@@ -738,26 +659,12 @@ def genus_root_without_self(tree, medians):
 
 
 def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
-    # the ancestral CDEII length at the root of each genus, as a length class reconstructed on
-    # the whole tree
-    #
-    # the brownian genus root averages the species of the genus, so in a genus with two length
-    # regimes it lands between them, 137 bp in Lachancea between groups near 94 and 163 bp.
-    # here length falls into classes `width` bp wide, and every species on the tree, the sister
-    # genera too, informs the class at each genus root, the way a discrete character is
-    # reconstructed on a tree
-    # with jumps=False a lineage steps from one class to the next, with jumps=True it may move
-    # from any class to any other in one change, which is what a jump looks like on a long branch
-    # medians maps a tip name to its median CDEII length in bp, tips without one count as unknown
-    # back come, for each genus, the most likely class as a length in bp and its probability,
-    # the fitted rate and the log likelihood. a genus of one species takes the node above it
     import numpy as np
     from scipy.optimize import minimize_scalar
 
     idx = {k: int(round(v / width)) for k, v in medians.items()}
     lo, hi = min(idx.values()) - 1, max(idx.values()) + 1
     n = hi - lo + 1
-    # one rate for every change, between neighbouring classes or between any two
     Q = np.zeros((n, n))
     if jumps:
         Q[:, :] = 1.0 / (n - 1)
@@ -789,7 +696,6 @@ def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
         return (V * np.exp(lam * rate * max(t, 0.0))) @ V.T
 
     def inside(rate):
-        # the likelihood of what lies below each node, scaled at every node against underflow
         L, logscale = {}, 0.0
         for node in reversed(nodes):
             if not node["children"]:
@@ -807,7 +713,6 @@ def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
     rate = 10.0 ** best.x
     L, loglik = inside(rate)
 
-    # the outside pass gives the probability of each class at every node given all the data
     O = {id(tree): np.ones(n) / n}
     for node in nodes:
         kids = node["children"]
@@ -839,7 +744,6 @@ def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
         on_tree = tips & below[id(tree)]
         if not on_tree:
             continue
-        # the smallest node that holds every species of the genus on the tree
         node = min((nd for nd in nodes if on_tree <= below[id(nd)]), key=lambda nd: len(below[id(nd)]))
         if not node["children"]:
             node = parent[id(node)]
@@ -851,14 +755,10 @@ def discrete_genus_roots(tree, medians, width=10.0, jumps=False):
 
 
 def root_newick(tree_in, tree_out, is_outgroup):
-    # roots a tree on the common ancestor of the tips is_outgroup picks out
-    # iqtree hangs its trees from the first species in the file, which is not a root
     import dendropy
     tree = dendropy.Tree.get(path=tree_in, schema="newick", preserve_underscores=True)
     everyone = frozenset(t.label for t in tree.taxon_namespace)
 
-    # the bootstrap supports sit on nodes, and moving the root turns some nodes around,
-    # so each support is remembered by the split of species it belongs to and put back after
     support = {}
     for node in tree.internal_nodes():
         if node.label:
@@ -867,10 +767,7 @@ def root_newick(tree_in, tree_out, is_outgroup):
 
     out = [t for t in tree.taxon_namespace if is_outgroup(t.label)]
     ingroup = [t for t in tree.taxon_namespace if not is_outgroup(t.label)]
-    # hang the tree from an ingroup tip first, so the outgroup cannot straddle the start
-    # the tip's branch is split in two halves, which join up again once the real root is
-    # in place. without the two lengths dendropy left that branch with no length at all,
-    # and A. bovina, the first species in the file, sat on a branch of zero
+    # split the tip's branch in two, or dendropy leaves it with no length
     first = tree.find_node_with_taxon_label(ingroup[0].label).edge
     half_first = (first.length or 0.0) / 2
     tree.reroot_at_edge(first, length1=half_first, length2=half_first,
@@ -888,8 +785,6 @@ def root_newick(tree_in, tree_out, is_outgroup):
 
 
 def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblings"):
-    # for every tip, the state the tree expects it to have, with the tip itself left out
-    # key picks which of the two estimates to read, the close relatives or the whole tree
     if out is None:
         out = {}
     if not tree["children"]:
@@ -901,10 +796,7 @@ def collect_parent_states(tree, out=None, parent=None, key="expected_from_siblin
     return out
 
 
-################## running other programs ##################
 def run(cmd, quiet=True, check=True, cwd=None):
-    # cmd is a list, never a string, so that species names with spaces cause no trouble
-    # cwd is for programs such as hyphy that write log files into the folder they run in
     res = subprocess.run(
         cmd,
         stdout=subprocess.PIPE if quiet else None,
@@ -932,20 +824,14 @@ def need(*programs):
         )
 
 
-################## the five target proteins and the controls ##################
-# the inner kinetochore proteins that touch centromeric DNA
-# the systematic names are the S. cerevisiae S288C ones, used as blast queries
 TARGETS = {
     "CSE4": "YKL049C",
     "MIF2": "YKL089W",
     "CBF1": "YJR060W",
-    # Ndc10 is annotated as CBF2 in the reference, its other names are Cbf2, Cep2 and Ctf14
     "NDC10": "YGR140W",
     "CEP3": "YMR168C",
 }
 
-# the negative controls go through exactly the same code, start to finish
-# canonical H3 and H4 plus two chromatin proteins that bind DNA away from the centromere
 CONTROLS = {
     "HHT1": "YBR010W",
     "HHT2": "YNL031C",
@@ -955,8 +841,6 @@ CONTROLS = {
 }
 
 
-# the other two histones, needed to build a whole nucleosome for the structure predictions
-# they are not targets and not controls, they are there to complete the particle
 NUCLEOSOME = {
     "HTA1": "YDR225W",
     "HTB1": "YDR224C",

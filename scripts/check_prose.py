@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# checks the text files for non-ascii characters, dashes and filler words
 
 import argparse
 import os

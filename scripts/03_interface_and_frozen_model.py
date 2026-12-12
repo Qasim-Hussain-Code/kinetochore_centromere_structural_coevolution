@@ -179,7 +179,7 @@ def stage_interface(ref_proteins):
 
     d = pd.DataFrame(rows)
     if d.empty:
-        raise SystemExit("no structural contacts were found at all, something is wrong")
+        raise SystemExit("no structural contacts were found at all")
     d.to_csv(path("data", "interim", "structure_residues.tsv"), sep="\t", index=False)
 
     out = []
@@ -569,12 +569,11 @@ def stage_fit(data):
     if os.path.exists(out_file):
         frozen = json.load(open(out_file))
         print("  models/frozen_signature.json is already here, so nothing is refitted")
-        print("  delete that file by hand if you really mean to fit again")
         if matrix_sha256(discovery_matrix(data)[4]) == frozen.get("training_matrix_sha256"):
             print("  the discovery features built on this run match the ones the model was fitted on")
         else:
             print("  warning: the discovery features built on this run differ from the ones the "
-                  "model was fitted on, so the scores will not match ours exactly")
+                  "model was fitted on, so the scores will not match exactly")
         return frozen
 
     train, fill, mean, sd, Z = discovery_matrix(data)

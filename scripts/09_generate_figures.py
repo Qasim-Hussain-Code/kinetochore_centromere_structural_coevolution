@@ -104,6 +104,7 @@ def figure_one(summary, secondary):
             "D whole tree": "labels from the\nwhole tree estimate",
             "D genus median": "labels from the\ngenus median",
             "D their tree": "labels from the\npublished tree",
+            "E second search": "with the proteins\na second search found",
         }
         d = secondary[secondary["analysis"].isin(other)].copy()
         if len(d):
@@ -117,7 +118,8 @@ def figure_one(summary, secondary):
     order = ["control1 discovery", "control1 held_out_budding_yeast",
              "control1 held_out_budding_yeast, genera resampled",
              "control1 held_out_budding_yeast, missing proteins pooled",
-             "control1 cross_clade", "D whole tree", "D genus median", "D their tree"]
+             "control1 cross_clade", "E second search", "D whole tree", "D genus median",
+             "D their tree"]
     rows["rank"] = rows["analysis"].map({a: i for i, a in enumerate(order)})
     rows = rows.sort_values("rank", ascending=False).reset_index(drop=True)
     colour_of = {"fitted": ORANGE, "held": BLUE, "pooled": BLUE, "relabelled": INK_SOFT}
@@ -159,7 +161,7 @@ def figure_one(summary, secondary):
                plt.Line2D([], [], color=BLUE, marker="o", linestyle="-", linewidth=2,
                           markersize=8, label="held out, main labels"),
                plt.Line2D([], [], color=INK_SOFT, marker="o", linestyle="-", linewidth=2,
-                          markersize=8, label="held out, same scores, other labels")]
+                          markersize=8, label="held out, other labels or a second search")]
     # under the axis, where it cannot sit on a row
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3,
               fontsize=7.5)

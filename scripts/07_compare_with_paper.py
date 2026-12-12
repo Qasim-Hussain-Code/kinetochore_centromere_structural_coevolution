@@ -306,6 +306,35 @@ def compare_orthologues(labels, summary):
         pd.DataFrame(rows).to_csv(path("results", "orthologs_vs_paper.tsv"), sep="\t",
                                   index=False)
 
+    # the proteins the second search of step 02 recovered, against theirs
+    recovered = []
+    for gene in GENES:
+        f = path("data", "interim", "recovered", "%s.faa" % gene)
+        theirs_file = figshare("paper_proteins_%s.fasta" % gene)
+        if not os.path.exists(f) or not os.path.exists(theirs_file):
+            continue
+        theirs = {}
+        for name, seq in read_fasta(theirs_file).items():
+            key = norm(re.sub(r"_(2|Fragment)$", "", name))
+            if seq.replace("-", ""):
+                theirs.setdefault(PAPER_ALIASES.get(key, key), []).append(seq.replace("-", ""))
+        for name, seq in read_fasta(f).items():
+            there = theirs.get(norm(name), [])
+            ident, cover = max((identity_with(seq, t) for t in there), default=(np.nan, np.nan))
+            recovered.append({"gene": gene, "species": shown_as.get(norm(name), name),
+                              "length_here": len(seq),
+                              "length_there": max((len(t) for t in there), default=np.nan),
+                              "identity": ident, "coverage_of_theirs": cover})
+    if recovered:
+        r = pd.DataFrame(recovered)
+        r.to_csv(path("results", "recovered_vs_paper.tsv"), sep="\t", index=False)
+        print("  the second search recovered %d proteins, identity with theirs: %s"
+              % (len(r), ", ".join("%s %s %.3f" % (x.gene, x.species, x.identity)
+                                   for x in r.itertuples())))
+        summary.append({"measure": "proteins recovered by the second search", "value": len(r),
+                        "note": "%d of them at 0.99 identity or more with theirs"
+                                % int((r["identity"] >= 0.99).sum())})
+
 
 ################## the selection tests against theirs ##################
 def hyphy_tree(newick):

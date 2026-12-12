@@ -1,0 +1,9 @@
+gene	species	length_here	length_there	identity	coverage_of_theirs
+CBF1	Torulaspora delbrueckii	278	278	1.0	1.0
+CBF1	Torulaspora maleeae	294	294	1.0	1.0
+CBF1	Torulaspora sp. 2017 38-3	278	278	1.0	1.0
+CBF1	Yueomyces sp. yHKB289	399	399	1.0	1.0
+CEP3	Yueomyces silvicola	402	402	1.0	1.0
+CEP3	Yueomyces sinensis	439	439	1.0	1.0
+CEP3	Yueomyces sp. yHKB289	402	402	1.0	1.0
+MIF2	Jamesozyma gamospora	626	626	1.0	1.0

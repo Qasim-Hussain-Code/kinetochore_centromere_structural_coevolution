@@ -747,10 +747,203 @@ def stage_selection(threads):
         print("  written to results/selection_summary.tsv and results/selection_branches.tsv")
 
 
+################## a second search, for a sensitivity analysis only ##################
+# the first search missed proteins that are in the genomes, for two reasons
+#   Yueomyces Cep3 is too far from the S. cerevisiae protein for tblastn to see it
+#   blastp's composition based score adjustment hid S. cerevisiae Cbf1 from the reciprocal
+#   check, for Cbf1 sequences with long acidic stretches
+# so this stage looks again in the labelled species that lack one of the five proteins,
+# with every orthologue already found as a query, and runs the reciprocal check without that
+# adjustment, against the S. cerevisiae proteome plus the orthologues already found
+# what it finds goes to data/interim/recovered and data/interim/alignments_recovered, and only
+# analysis E of step 08 reads it. the orthologue files, the alignments, the tree and the
+# features the frozen model is scored on stay as the first search left them
+RECOVER_EVALUE = 1e-5
+# the alignments step 03 builds its features from
+FEATURE_GENES = sorted(set(TARGETS) | {"HHT1", "HHT2"})
+
+
+def recover_one_genome(job):
+    species, accession, genes, ref_db, accept = job
+    tag = accession.replace(".", "_")
+    work = ensure_dir(os.path.join(scratch_dir(), "recover_" + tag))
+    rows = []
+    try:
+        url = resolve_genome_fasta_url(accession)
+        if url is None:
+            return species, rows, "no genome fasta on the ftp site"
+        gz = os.path.join(work, "genome.fna.gz")
+        download(url, gz)
+        fna = os.path.join(work, "genome.fna")
+        run(["bash", "-c", "gunzip -c '%s' > '%s'" % (gz, fna)])
+        os.remove(gz)
+        run(["makeblastdb", "-in", fna, "-dbtype", "nucl", "-out", os.path.join(work, "db")])
+        by_id = {h.split()[0]: seq for h, seq in read_fasta(fna).items()}
+
+        for gene in genes:
+            tsv = os.path.join(work, "%s.tsv" % gene)
+            run(["tblastn", "-query", path("data", "interim", "orthologs", "%s.faa" % gene),
+                 "-db", os.path.join(work, "db"),
+                 "-outfmt", "6 qseqid sseqid pident length evalue bitscore sstart send",
+                 "-evalue", str(RECOVER_EVALUE), "-max_target_seqs", "20",
+                 "-num_threads", "2", "-out", tsv])
+            hsps = []
+            with open(tsv) as fh:
+                for line in fh:
+                    f = line.rstrip("\n").split("\t")
+                    if len(f) >= 8:
+                        hsps.append((float(f[5]), f[1], int(f[6]), int(f[7]), f[0]))
+            hsps.sort(key=lambda h: -h[0])
+            # every query that finds a locus reports it again, so the hits are grouped into
+            # loci and each locus keeps its best hit, which also sets the reading frame
+            loci = []
+            for bits, contig, sstart, send, query in hsps:
+                lo, hi = min(sstart, send), max(sstart, send)
+                if any(c == contig and lo < khi + LOCUS_GAP and hi > klo - LOCUS_GAP
+                       for _b, c, klo, khi, _s, _e, _q in loci):
+                    continue
+                loci.append((bits, contig, lo, hi, sstart, send, query))
+                if len(loci) >= LOCI_PER_QUERY:
+                    break
+            cands = {}
+            for i, (bits, contig, lo, hi, sstart, send, query) in enumerate(loci):
+                seq = by_id.get(contig)
+                if seq is None:
+                    continue
+                strand = 1 if sstart <= send else -1
+                w_start = max(0, lo - 1 - WINDOW)
+                window = seq[w_start:min(len(seq), hi + WINDOW)].upper()
+                orf = best_orf_for_hit(window, ((lo + hi) // 2) - 1 - w_start, strand,
+                                       sstart - 1 - w_start)
+                if orf is not None:
+                    cands["cand%d" % i] = (bits, contig, query, orf[3])
+            if not cands:
+                rows.append({"species": species, "gene": gene, "status": "no locus found"})
+                continue
+
+            faa = os.path.join(work, "%s_cand.faa" % gene)
+            write_fasta({k: translate(v[3]) for k, v in cands.items()}, faa)
+            out = os.path.join(work, "%s_back.tsv" % gene)
+            run(["blastp", "-query", faa, "-db", ref_db, "-comp_based_stats", "0",
+                 "-outfmt", "6 qseqid sseqid bitscore", "-evalue", "1e-5",
+                 "-max_target_seqs", "5", "-out", out])
+            top = {}
+            with open(out) as fh:
+                for line in fh:
+                    q, hit, bits = line.rstrip("\n").split("\t")[:3]
+                    if q not in top or float(bits) > top[q][1]:
+                        top[q] = (hit, float(bits))
+            # the best of the candidates whose best match is this protein, in S. cerevisiae
+            # or among the orthologues already found
+            good = [(cands[k][0], k) for k in cands
+                    if k in top and (top[k][0] in accept[gene]
+                                     or top[k][0].startswith("orth__%s__" % gene))]
+            if not good:
+                hits = ", ".join("%s" % top[k][0] for k in cands if k in top)
+                rows.append({"species": species, "gene": gene,
+                             "status": "found loci, none passes the reciprocal check",
+                             "reciprocal_hit": hits})
+                continue
+            _bits, k = max(good)
+            bits, contig, query, nt = cands[k]
+            rows.append({"species": species, "gene": gene, "status": "recovered",
+                         "contig": contig, "found_with": query, "bitscore": bits,
+                         "length": len(nt) // 3, "reciprocal_hit": top[k][0],
+                         "protein": translate(nt), "cds": nt})
+        return species, rows, "done"
+    except Exception as err:
+        return species, rows, "failed: %s" % str(err)[:120]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def stage_recover(jobs):
+    print("")
+    print("################## a second search, for the proteins the first one missed ##################")
+    need("tblastn", "blastp", "makeblastdb", "mafft", "trimal")
+    atlas = pd.read_csv(path("data", "interim", "centromeres.tsv"), sep="\t")
+    labelled = set(atlas.dropna(subset=["CDEII_Length"])["Species"])
+    species = pd.read_csv(path("data", "interim", "species.tsv"), sep="\t")
+    reports = pd.read_csv(path("data", "interim", "assembly_reports.tsv"), sep="\t")
+    species = species[species["accession"].isin(set(reports["accession"]))
+                      & species["species"].isin(labelled)].drop_duplicates("accession")
+    found = {g: set(read_fasta(path("data", "interim", "orthologs", "%s.faa" % g)))
+             for g in TARGETS}
+
+    # the reference for the reciprocal check, the S. cerevisiae proteome and every orthologue
+    # of the five proteins already found, named so the gene can be read off the hit
+    ref = read_fasta(path("data", "interim", "sc_proteome.faa"))
+    for g in TARGETS:
+        for name, seq in read_fasta(path("data", "interim", "orthologs", "%s.faa" % g)).items():
+            ref["orth__%s__%s" % (g, name)] = seq
+    ref_db = os.path.join(scratch_dir(), "recover_reference.faa")
+    write_fasta(ref, ref_db)
+    run(["makeblastdb", "-in", ref_db, "-dbtype", "prot", "-out", ref_db])
+    ids = json.load(open(path("data", "interim", "query_protein_ids.json")))
+    accept = {g: set(v) if isinstance(v, list) else {v} for g, v in ids.items()}
+
+    work = []
+    for r in species.itertuples():
+        missing = [g for g in sorted(TARGETS) if r.species.replace(" ", "_") not in found[g]]
+        if missing:
+            work.append((r.species, r.accession, missing, ref_db, accept))
+    print("  %d labelled species lack at least one of the five proteins" % len(work))
+
+    rows = []
+    with mp.Pool(jobs) as pool:
+        for sp, got, msg in pool.imap_unordered(recover_one_genome, work):
+            rows += got
+            said = ", ".join("%s %s" % (r["gene"], "recovered" if r["status"] == "recovered"
+                                        else "not found") for r in got)
+            print("  %-34s %s" % (sp[:34], said if msg == "done" else msg))
+    d = pd.DataFrame(rows)
+    if not len(d):
+        print("  nothing to look for")
+        return
+    d = d.sort_values(["gene", "species"])
+    d.drop(columns=[c for c in ("protein", "cds") if c in d.columns]).to_csv(
+        path("results", "recovered_orthologues.tsv"), sep="\t", index=False)
+
+    # the recovered sequences, and for each gene that gained any, the orthologue file and
+    # the alignment again with them in. the other genes keep the alignments of the first search
+    rec_dir = ensure_dir(path("data", "interim", "recovered"))
+    aln_dir = ensure_dir(path("data", "interim", "alignments_recovered"))
+    got = d[d["status"] == "recovered"]
+    for gene in FEATURE_GENES:
+        g = got[got["gene"] == gene]
+        if not len(g):
+            for ext in (".aln.faa", ".aln.fna"):
+                src = path("data", "interim", "alignments", gene + ext)
+                if os.path.exists(src):
+                    shutil.copy(src, os.path.join(aln_dir, gene + ext))
+            continue
+        prot = {r.species.replace(" ", "_"): r.protein for r in g.itertuples()}
+        cds = {r.species.replace(" ", "_"): r.cds for r in g.itertuples()}
+        write_fasta(prot, os.path.join(rec_dir, "%s.faa" % gene))
+        write_fasta(cds, os.path.join(rec_dir, "%s.fna" % gene))
+        both = read_fasta(path("data", "interim", "orthologs", "%s.faa" % gene))
+        both.update(prot)
+        both_nt = read_fasta(path("data", "interim", "orthologs", "%s.fna" % gene))
+        both_nt.update(cds)
+        faa = os.path.join(rec_dir, "%s_with_first_search.faa" % gene)
+        write_fasta(both, faa)
+        write_fasta(both_nt, faa[:-4] + ".fna")
+        a = align_one_gene(faa, out_dir=aln_dir)
+        # align_one_gene names its files after the input, so they are renamed to the gene
+        for ext in (".aln.faa", ".aln.fna", ".trim.fna"):
+            os.replace(os.path.join(aln_dir, "%s_with_first_search%s" % (gene, ext)),
+                       os.path.join(aln_dir, gene + ext))
+        print("  %-6s %d recovered, aligned again with the %d of the first search, %d codons"
+              % (gene, len(g), len(both) - len(g), a["aligned_codons"]))
+    print("  %d of %d missing proteins recovered, listed in results/recovered_orthologues.tsv"
+          % (len(got), len(d)))
+
+
 def main():
     ap = argparse.ArgumentParser(description="find the kinetochore orthologues, align them and test for selection")
     ap.add_argument("--stage", default="all",
-                    choices=["all", "queries", "search", "collect", "align", "tree", "selection"])
+                    choices=["all", "queries", "search", "collect", "align", "tree", "selection",
+                             "recover"])
     ap.add_argument("--jobs", type=int, default=4, help="how many genomes to search at once")
     ap.add_argument("--threads", type=int, default=4, help="threads for iqtree")
     ap.add_argument("--limit", type=int, default=0, help="only the first N genomes, for a quick test")
@@ -771,6 +964,8 @@ def main():
         stage_tree(args.threads)
     if args.stage in ("all", "selection"):
         stage_selection(args.threads)
+    if args.stage in ("all", "recover"):
+        stage_recover(args.jobs)
     log_resources("02_orthologs_and_selection", started, "stage %s" % args.stage)
 
 

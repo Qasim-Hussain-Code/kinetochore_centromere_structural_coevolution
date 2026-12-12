@@ -441,7 +441,11 @@ def stage_labels():
 
 
 ################## features ##################
-def stage_features(iface, labels):
+def stage_features(iface, labels, aln_dir=None, out_file=None):
+    # analysis E of step 08 calls this again on the alignments of the second search,
+    # with its own folder and output file. the run itself uses the defaults
+    aln_dir = aln_dir or path("data", "interim", "alignments")
+    out_file = out_file or path("data", "interim", "features.tsv")
     print("")
     print("################## turning the interface into numbers ##################")
     # Mif2 has no contacting residue at all, so its position list comes back empty
@@ -451,8 +455,8 @@ def stage_features(iface, labels):
 
     per_species = {}
     for gene in sorted(set(list(TARGETS) + ["HHT1", "HHT2"])):
-        faa = path("data", "interim", "alignments", "%s.aln.faa" % gene)
-        fna = path("data", "interim", "alignments", "%s.aln.fna" % gene)
+        faa = os.path.join(aln_dir, "%s.aln.faa" % gene)
+        fna = os.path.join(aln_dir, "%s.aln.fna" % gene)
         if not os.path.exists(faa):
             print("  %-6s no alignment, skipped" % gene)
             continue
@@ -587,7 +591,7 @@ def stage_features(iface, labels):
             feat["h3_%s" % base] = feat[cols].mean(axis=1, skipna=True)
 
     merged = labels.merge(feat, on="species", how="inner")
-    merged.to_csv(path("data", "interim", "features.tsv"), sep="\t", index=False)
+    merged.to_csv(out_file, sep="\t", index=False)
     print("  %d species have both a label and a full set of features" % len(merged))
     lost = sorted(set(labels["species"]) - set(merged["species"]))
     if lost:

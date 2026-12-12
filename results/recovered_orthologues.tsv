@@ -1,0 +1,11 @@
+species	gene	status	contig	found_with	bitscore	length	reciprocal_hit
+Torulaspora delbrueckii	CBF1	recovered	HE616747.1	Torulaspora_franciscae	341.0	278.0	orth__CBF1__Torulaspora_pretoriensis
+Torulaspora maleeae	CBF1	recovered	PPNA03000016.1	Torulaspora_sp._yHMJ407	363.0	294.0	orth__CBF1__Torulaspora_sp._yHMJ407
+Torulaspora sp. 2017 38-3	CBF1	recovered	JBBLNR010000009.1	Torulaspora_franciscae	340.0	278.0	orth__CBF1__Torulaspora_pretoriensis
+Yueomyces sp. yHKB289	CBF1	recovered	JAKTST010000020.1	Yueomyces_silvicola	326.0	399.0	orth__CBF1__Yueomyces_silvicola
+Lachancea cidri	CEP3	found loci, none passes the reciprocal check					NP_012700.1, NP_013732.1, NP_012990.1, NP_009349.3
+Yueomyces silvicola	CEP3	recovered	JARYZL010000007.1	Henningerozyma_blattae	84.0	402.0	orth__CEP3__Henningerozyma_blattae
+Yueomyces sinensis	CEP3	recovered	JAKTVU010000053.1	Henningerozyma_blattae	64.3	439.0	orth__CEP3__Henningerozyma_blattae
+Yueomyces sp. yHKB289	CEP3	recovered	JAKTST010000001.1	Henningerozyma_blattae	85.1	402.0	orth__CEP3__Henningerozyma_blattae
+Kazachstania viticola	CSE4	found loci, none passes the reciprocal check					NP_014367.1, NP_014367.1, NP_014367.1
+Jamesozyma gamospora	MIF2	recovered	JAMSGN010000012.1	Jamesozyma_hellenica	610.0	626.0	orth__MIF2__Jamesozyma_hellenica

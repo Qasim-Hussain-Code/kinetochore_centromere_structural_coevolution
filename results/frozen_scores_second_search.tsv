@@ -1,0 +1,133 @@
+species	genus	transition_state	proteins_missing	score	call	in_discovery
+Arxiozyma bovina	Arxiozyma	0		0.018061274372705757	0	False
+Arxiozyma heterogenica	Arxiozyma	0		0.28770581298712744	0	False
+Arxiozyma pintolopesii	Arxiozyma	0		0.32715950065678406	0	False
+Arxiozyma sp. VP_05	Arxiozyma	0		0.28952370118675685	0	False
+Arxiozyma sp. Y4206	Arxiozyma	0		0.28952370118675685	0	False
+Arxiozyma telluris	Arxiozyma	0		0.41081170562152114	0	False
+Ashbya aceri	Ashbya	0		0.029799716599372486	0	False
+Cylindricascospora bacillispora	Cylindricascospora	1		0.0450509824425866	0	False
+Eremothecium coryli	Eremothecium	0		0.2924104371349879	0	False
+Eremothecium cymbalariae	Eremothecium	0		0.2889455171785868	0	False
+Eremothecium gossypii	Eremothecium	0		0.23304991798088698	0	False
+Eremothecium sinecaudum	Eremothecium	0		0.2855457324173244	0	False
+Grigorovia humatica	Grigorovia	0		0.154682745761209	0	False
+Grigorovia transvaalensis	Grigorovia	0		0.40406134259818566	0	False
+Grigorovia yakushimaensis	Grigorovia	0		0.28719649847043544	0	False
+Hagleromyces aurorensis	Hagleromyces	1		0.12957703552181693	0	False
+Henningerozyma blattae	Henningerozyma	1		0.0011602738162597166	0	False
+Huiozyma naganishii	Huiozyma	0		0.004489521847567424	0	False
+Huiozyma sinensis	Huiozyma	0		0.010618054460048836	0	False
+Jamesozyma gamospora	Jamesozyma	0		0.14372017688752006	0	True
+Jamesozyma hellenica	Jamesozyma	0		0.19096174545266367	0	True
+Jamesozyma jinghongensis	Jamesozyma	1		0.7073317627867955	1	True
+Jamesozyma lodderae	Jamesozyma	0		0.04718805982160145	0	True
+Jamesozyma piceae	Jamesozyma	0		0.4256597057798477	1	True
+Jamesozyma rosinii	Jamesozyma	0		0.14145355700287945	0	True
+Jamesozyma spencerorum	Jamesozyma	0		0.9140666571963395	1	True
+Kazachstania africana	Kazachstania	0		0.022395215937091616	0	False
+Kazachstania bromeliacearum	Kazachstania	0		0.008190346087870176	0	False
+Kazachstania kunashirensis	Kazachstania	0		0.008352469676279296	0	False
+Kazachstania martiniae	Kazachstania	0		0.014489286959418314	0	False
+Kazachstania psychrophila	Kazachstania	0		0.24378194341609696	0	False
+Kazachstania taianensis	Kazachstania	0		0.019635092055953624	0	False
+Kazachstania viticola	Kazachstania	0	CSE4	0.17147899122426852	0	False
+Kluyveromyces aestuarii	Kluyveromyces	0		0.35538902333482486	0	False
+Kluyveromyces dobzhanskii	Kluyveromyces	0		0.11591367289348085	0	False
+Kluyveromyces lactis	Kluyveromyces	0		0.14154982148524115	0	False
+Kluyveromyces marxianus	Kluyveromyces	0		0.0462790965049485	0	False
+Kluyveromyces nonfermentans	Kluyveromyces	0		0.22578870252088137	0	False
+Kluyveromyces siamensis	Kluyveromyces	0		0.38423648509679864	0	False
+Kluyveromyces sp. PCH397	Kluyveromyces	0		0.04656577582983896	0	False
+Kluyveromyces sp. yHMH660	Kluyveromyces	0		0.03906415328054763	0	False
+Kluyveromyces starmeri	Kluyveromyces	0		0.04260321000035733	0	False
+Kluyveromyces wickerhamii	Kluyveromyces	0		0.23671719522429133	0	False
+Lachancea cidri	Lachancea	1	CEP3	0.9289375960315607	1	False
+Lachancea dasiensis	Lachancea	1		0.5352124454728211	1	False
+Lachancea fantastica	Lachancea	1		0.39429433730774754	0	False
+Lachancea fermentati	Lachancea	1		0.22828896798165416	0	False
+Lachancea kluyveri	Lachancea	1		0.02493240798885087	0	False
+Lachancea lanzarotensis	Lachancea	1		0.354568792522285	0	False
+Lachancea meyersii	Lachancea	1		0.5948610745250276	1	False
+Lachancea mirantina	Lachancea	1		0.22625781260560862	0	False
+Lachancea nothofagi	Lachancea	1		0.4634909089461112	1	False
+Lachancea quebecensis	Lachancea	1		0.28581983438071246	0	False
+Lachancea sp. yHQL494	Lachancea	1		0.542196226329762	1	False
+Lachancea thermotolerans	Lachancea	1		0.31730069838158886	0	False
+Lachancea waltii	Lachancea	1		0.39617168465418334	0	False
+Maudiozyma barnettii	Maudiozyma	0		0.029534387925153848	0	False
+Maudiozyma exigua	Maudiozyma	0		0.036589477367998044	0	False
+Maudiozyma humilis	Maudiozyma	0		0.1057326098639683	0	False
+Maudiozyma pseudohumilis	Maudiozyma	0		0.0740827853567142	0	False
+Maudiozyma saulgeensis	Maudiozyma	0		0.05885956578711872	0	False
+Maudiozyma serrabonitensis	Maudiozyma	0		0.04981962268237671	0	False
+Maudiozyma turicensis	Maudiozyma	0		0.036589477367998044	0	False
+Monosporozyma aerobia	Monosporozyma	0		0.3541423774288664	0	False
+Monosporozyma aquatica	Monosporozyma	0		0.06724210853547195	0	False
+Monosporozyma servazzii	Monosporozyma	0		0.33436713476143387	0	False
+Monosporozyma siamensis	Monosporozyma	0		0.02050239737560262	0	False
+Monosporozyma solicola	Monosporozyma	0		0.2790171909679506	0	False
+Monosporozyma unispora	Monosporozyma	0		0.3182027140498308	0	False
+Monosporozyma yasuniensis	Monosporozyma	0		0.33759908390665966	0	False
+Nakaseomyces bracarensis	Nakaseomyces	0		0.5745866329392925	1	False
+Nakaseomyces delphensis	Nakaseomyces	0		0.6419442052665221	1	False
+Nakaseomyces glabratus	Nakaseomyces	0		0.18728757920864406	0	False
+Nakaseomyces kungkrabaensis	Nakaseomyces	0		0.7219568773337643	1	False
+Nakaseomyces nivariensis	Nakaseomyces	0		0.7226411275122115	1	False
+Nakaseomyces sp. yHDO568	Nakaseomyces	0		0.6752968886615927	1	False
+Nakaseomyces uthaithaninus	Nakaseomyces	0		0.4950070701950601	1	False
+Oligophagozyma castellii	Oligophagozyma	1		0.04880050517811394	0	False
+Saccharomyces arboricola	Saccharomyces	0		0.3995917313734159	0	False
+Saccharomyces cerevisiae	Saccharomyces	0		0.569999886921198	1	False
+Saccharomyces eubayanus	Saccharomyces	0		0.2489764122060757	0	False
+Saccharomyces jurei	Saccharomyces	0		0.3604356321290442	0	False
+Saccharomyces kudriavzevii	Saccharomyces	0		0.24840440168412856	0	False
+Saccharomyces mikatae	Saccharomyces	0		0.3587134288144597	0	False
+Saccharomyces paradoxus	Saccharomyces	0		0.5295523759419902	1	False
+Saccharomyces uvarum	Saccharomyces	0		0.29033449739384914	0	False
+Sungouiozyma ichnusensis	Sungouiozyma	0		0.0008740222767165307	0	False
+Sungouiozyma intestinalis	Sungouiozyma	0		0.0005961035376790217	0	False
+Tetrapisispora arboricola	Tetrapisispora	0		0.1396005457728685	0	False
+Tetrapisispora fleetii	Tetrapisispora	0		0.1524720545402759	0	False
+Tetrapisispora iriomotensis	Tetrapisispora	0		0.1315577046971427	0	False
+Tetrapisispora namnaoensis	Tetrapisispora	0		0.15100621446738885	0	False
+Tetrapisispora nanseiensis	Tetrapisispora	1		0.36246450312433365	0	False
+Tetrapisispora phaffii	Tetrapisispora	0		0.22154122344735205	0	False
+Tetrapisispora pingtungensis	Tetrapisispora	1		0.021275612419321865	0	False
+Tetrapisispora taiwanensis	Tetrapisispora	0		0.030695425914746905	0	False
+Torulaspora delbrueckii	Torulaspora	0		0.16339128936489797	0	False
+Torulaspora franciscae	Torulaspora	0		0.2090345626890442	0	False
+Torulaspora globosa	Torulaspora	0		0.1759044219547022	0	False
+Torulaspora indica	Torulaspora	0		0.13055768290350572	0	False
+Torulaspora maleeae	Torulaspora	0		0.17140846329996146	0	False
+Torulaspora microellipsoides	Torulaspora	0		0.05139833977106325	0	False
+Torulaspora pretoriensis	Torulaspora	0		0.2447736087335833	0	False
+Torulaspora quercuum	Torulaspora	0		0.24419434072906282	0	False
+Torulaspora sp. 2017 36-1	Torulaspora	0		0.24958063683973838	0	False
+Torulaspora sp. 2017 38-3	Torulaspora	0		0.1461195220416137	0	False
+Torulaspora sp. yHMJ407	Torulaspora	1		0.12045635888896568	0	False
+Vanderwaltozyma polyspora	Vanderwaltozyma	0		0.07477648636392539	0	False
+Vanderwaltozyma sp. UFMG-CM-Y7006	Vanderwaltozyma	0		0.006762002775230613	0	False
+Vanderwaltozyma tropicalis	Vanderwaltozyma	0		0.05410851797233809	0	False
+Vanderwaltozyma verrucispora	Vanderwaltozyma	0		0.030706530646526658	0	False
+Vanderwaltozyma yarrowii	Vanderwaltozyma	1		0.033633938782807155	0	False
+Yueomyces silvicola	Yueomyces	1		0.17739401227359455	0	False
+Yueomyces sinensis	Yueomyces	1		0.009850249699421476	0	False
+Yueomyces sp. yHKB289	Yueomyces	1		0.16590527411338132	0	False
+Zygosaccharomyces bailii	Zygosaccharomyces	0		0.20787254465977592	0	False
+Zygosaccharomyces bisporus	Zygosaccharomyces	0		0.32401103324199027	0	False
+Zygosaccharomyces gambellarensis	Zygosaccharomyces	0		0.24549745354197158	0	False
+Zygosaccharomyces kombuchaensis	Zygosaccharomyces	0		0.16691189668945705	0	False
+Zygosaccharomyces lentus	Zygosaccharomyces	0		0.12576855520902788	0	False
+Zygosaccharomyces mellis	Zygosaccharomyces	0		0.3124641812889473	0	False
+Zygosaccharomyces parabailii	Zygosaccharomyces	0		0.21040605282513172	0	False
+Zygosaccharomyces pseudobailii	Zygosaccharomyces	0		0.21231998679380384	0	False
+Zygosaccharomyces pseudorouxii	Zygosaccharomyces	0		0.3176485752270666	0	False
+Zygosaccharomyces rouxii	Zygosaccharomyces	0		0.3379774819012533	0	False
+Zygosaccharomyces sapae	Zygosaccharomyces	0		0.04050734254730668	0	False
+Zygosaccharomyces siamensis	Zygosaccharomyces	0		0.3023864493767186	0	False
+Zygotorulaspora chibaensis	Zygotorulaspora	0		0.12042622745769939	0	False
+Zygotorulaspora danielsina	Zygotorulaspora	0		0.07744550683274228	0	False
+Zygotorulaspora florentina	Zygotorulaspora	0		0.11241245675552575	0	False
+Zygotorulaspora mrakii	Zygotorulaspora	0		0.12570597743108014	0	False
+Zygotorulaspora sp. yHDO592	Zygotorulaspora	0		0.18103615934138512	0	False

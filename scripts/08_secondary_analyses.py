@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# four further analyses, about 10 s on our laptop
+# five further analyses, about 10 s on our laptop
 #
 # none of these replaces the main result in results/benchmark_summary.tsv, and none of
 # them was run until that result was already written down. each is labelled for what it is
@@ -16,6 +16,9 @@
 #      ancestral states give, and against the main label worked out on the published tree.
 #      in Lachancea the main one sits between the 94 and 163 bp groups and makes all 13
 #      species positive, the other two do not
+#   E  sensitivity. the frozen model, unchanged, on features built from the alignments with
+#      the proteins a second search in step 02 recovered, so the species the first search
+#      left incomplete can be scored
 #
 # the same discipline holds throughout: fit on the discovery clade, freeze, never refit,
 # score the species that were held out
@@ -35,6 +38,7 @@ import pandas as pd
 from lib_kcsc import (
     BOOTSTRAPS,
     RANDOM_SEED,
+    TARGETS,
     auroc,
     bootstrap_ci,
     ensure_dir,
@@ -367,6 +371,77 @@ def analysis_d(rows):
         report(tag, "sensitivity", question, d, col, rows)
 
 
+################## E, with the proteins a second search recovered ##################
+def plain_baseline_scores():
+    # the frozen plain baseline of control 4, on every species step 04 built features for
+    base = json.load(open(path("models", "baseline_signature.json")))
+    f = pd.read_csv(path("results", "baseline_features.tsv"), sep="\t")
+    X = f[base["features"]].astype(float).fillna(pd.Series(base["fill_values"]))
+    Z = (X - pd.Series(base["scaler_mean"])) / pd.Series(base["scaler_sd"])
+    lin = base["intercept"] + sum(Z[c] * base["coefficients"][c] for c in base["features"])
+    out = f[["species"]].copy()
+    out["score"] = 1.0 / (1.0 + np.exp(-lin))
+    out["in_discovery"] = (f["genus"] == DISCOVERY_GENUS).values
+    return out
+
+
+def analysis_e(rows):
+    # step 02 searched again for the proteins the first search missed and aligned the genes
+    # that gained any. the features are built here from those alignments, the frozen model
+    # scores them as it is, and the held out species with all four interface proteins are
+    # measured as before. the alignments moved, so the discovery features move a little too,
+    # and how far is printed
+    print("")
+    print("################## E, with the proteins a second search recovered ##################")
+    aln_dir = path("data", "interim", "alignments_recovered")
+    if not os.path.isdir(aln_dir):
+        print("  there is no second search yet, run step 02 with --stage recover")
+        return
+    import importlib
+
+    step03 = importlib.import_module("03_interface_and_frozen_model")
+    iface = pd.read_csv(path("results", "interface_residues.tsv"), sep="\t")
+    labels = pd.read_csv(path("results", "labels.tsv"), sep="\t")
+    feat = step03.stage_features(iface, labels, aln_dir=aln_dir,
+                                 out_file=path("data", "interim", "features_recovered.tsv"))
+    frozen = json.load(open(path("models", "frozen_signature.json")))
+    feat["score"] = step03.score_with_frozen(frozen, feat)
+    feat["call"] = (feat["score"] >= frozen["threshold"]).astype(int)
+    feat["in_discovery"] = feat["species"].isin(set(frozen["discovery_species"]))
+
+    # how far the alignments of the second search move the clade the model was fitted on
+    first = pd.read_csv(path("data", "interim", "features.tsv"), sep="\t").set_index("species")
+    disc = feat[feat["in_discovery"]].set_index("species")
+    sd = pd.Series(frozen["scaler_sd"])
+    moved = ((disc[frozen["features"]] - first.loc[disc.index, frozen["features"]]).abs() / sd)
+    print("  the discovery features move by at most %.3f of their spread in the frozen model"
+          % float(moved.max().max()))
+    old_scores = step03.score_with_frozen(frozen, first.loc[disc.index].reset_index())
+    print("  and the discovery scores by at most %.3f"
+          % float(np.max(np.abs(disc["score"].values - old_scores.values))))
+
+    with_iface = [g for g in sorted(TARGETS) if "%s_radical_frac" % g in feat.columns]
+    complete = feat[["%s_radical_frac" % g for g in with_iface]].notna().all(axis=1)
+    feat["proteins_missing"] = [
+        ",".join(g for g in with_iface if r["%s_radical_frac" % g] != r["%s_radical_frac" % g])
+        for _i, r in feat.iterrows()]
+    scored = feat[feat["in_discovery"] | complete].reset_index(drop=True)
+    still = feat.loc[~(feat["in_discovery"] | complete), ["species", "proteins_missing"]]
+    for r in still.itertuples():
+        print("  %-34s still lacks %s, not scored" % (r.species, r.proteins_missing))
+    scores = pd.read_csv(path("results", "frozen_scores.tsv"), sep="\t")
+    before = set(scores.loc[scores["split"] == "missing_protein", "species"])
+    back = sorted(before & set(scored["species"]))
+    print("  back in: %s" % ", ".join(back))
+
+    feat[["species", "genus", "transition_state", "proteins_missing", "score", "call",
+          "in_discovery"]].to_csv(path("results", "frozen_scores_second_search.tsv"),
+                                  sep="\t", index=False)
+    report("E second search", "sensitivity",
+           "does the result hold once the missing proteins are found",
+           scored, "transition_state", rows, plain_baseline_scores())
+
+
 ################## how much of this is one genus ##################
 def lachancea_check(rows):
     # half the positives of the main endpoint are Lachancea, and every species of that
@@ -419,8 +494,8 @@ def lachancea_check(rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="the four further analyses")
-    ap.add_argument("--only", choices=["A", "B", "C", "D"], default=None)
+    ap = argparse.ArgumentParser(description="the five further analyses")
+    ap.add_argument("--only", choices=["A", "B", "C", "D", "E"], default=None)
     args = ap.parse_args()
     started = time.time()
 
@@ -447,6 +522,8 @@ def main():
         analysis_c(data, rows)
     if args.only in (None, "D"):
         analysis_d(rows)
+    if args.only in (None, "E"):
+        analysis_e(rows)
     if args.only is None:
         lachancea_check(rows)
 

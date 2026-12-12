@@ -109,6 +109,8 @@ run_step 02 scripts/02_orthologs_and_selection.py --stage collect
 run_step 02 scripts/02_orthologs_and_selection.py --stage align --jobs "$JOBS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage tree --threads "$THREADS"
 run_step 02 scripts/02_orthologs_and_selection.py --stage selection --threads "$THREADS"
+# a second search for the proteins the first one missed, used by analysis E of step 08 only
+run_step 02 scripts/02_orthologs_and_selection.py --stage recover --jobs "$JOBS"
 
 # the DNA contacts, the labels, the features, then the model is fitted once and frozen
 run_step 03 scripts/03_interface_and_frozen_model.py --stage all
@@ -123,8 +125,8 @@ run_step 06 scripts/06_score_complexes.py
 # our tree, labels and selection tests set against the ones Helsen et al. published
 run_step 07 scripts/07_compare_with_paper.py
 
-# the second endpoint, the assembly sensitivity check, the wider discovery clade and the
-# labels from the other ancestral states
+# the second endpoint, the assembly sensitivity check, the wider discovery clade, the labels
+# from the other ancestral states and the proteins the second search recovered
 run_step 08 scripts/08_secondary_analyses.py
 
 # the five figures, last because they draw on all of the above

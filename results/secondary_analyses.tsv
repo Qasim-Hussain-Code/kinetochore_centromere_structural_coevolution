@@ -7,5 +7,6 @@ D genus root, species left out	sensitivity	the genus root worked out without the
 D whole tree	sensitivity	ancestral length from the whole tree, the species left out	7.0	1.0	117	15	0.3300653594771242	0.2091339869281046	0.46862745098039216	-0.14138096744418616	0.38771633986928106	0.9230769230769231	0.8801198801198801			False	False
 D genus median	sensitivity	ancestral length taken as the genus median	7.0	2.0	117	8	0.40711009174311924	0.21788990825688073	0.6123853211009175	-0.09987968178170048	0.5368899082568808	0.971028971028971	0.7332667332667333			False	False
 D their tree	sensitivity	the main label, with the genus roots taken on the published tree	7.0	2.0	117	20	0.547938144329897	0.402048969072165	0.6984664948453607	0.11240208159998796	0.548520618556701	0.4915084915084915	0.35564435564435565			False	False
+E second search	sensitivity	does the result hold once the missing proteins are found	7.0	1.0	123	23	0.5408695652173913	0.391304347826087	0.68	0.12340641063439098	0.5408	0.4915084915084915	0.4075924075924076	-0.06608695652173913	-0.20782608695652172	False	False
 one genus check	diagnostic	how much of the result is Lachancea			105	8	0.27448453608247425									False	False
 one species genera check	diagnostic	how much of the result is the species alone in their genus			112	16	0.6328125									False	False

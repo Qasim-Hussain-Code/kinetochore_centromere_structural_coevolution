@@ -126,12 +126,17 @@ TGTTTATG, against TGTTTTTG in Saccharomyces.
 
 Taken together, the residues of Cbf1 that read the E-box have not changed in any of these
 species, and the E-box has changed under them at the two central bases, the ones Arg235
-touches. Cbf1 binds CACGTG best (Wilmen et al. 1994), and the share of CACGTG per genus runs
-from 0.00 in Cylindricascospora and 0.01 in Monosporozyma and Nakaseomyces to 0.75 in
-Kluyveromyces. With the readers the same, the centromeres of the first three genera would be
-expected to bind Cbf1 more weakly, if the S. cerevisiae measurements carry over, which has not
-been tested. This is the pattern Henikoff et al. (2001) describe, fast centromeric DNA on
-conserved machinery, here at the level of single contacts. The Huiozyma CDEIII without its CCG
+touches. The share of CACGTG per genus runs from 0.00 in Cylindricascospora and 0.01 in
+Monosporozyma and Nakaseomyces to 0.75 in Kluyveromyces. This is the pattern Henikoff et al.
+(2001) describe, fast centromeric DNA on conserved machinery, here at the level of single
+contacts.
+
+One sentence of the literature section above says more than its source. Wilmen et al. (1994)
+do not show that CACGTG binds Cbf1 best. Their abstract says that in CEN6 the CACGTG core
+matters most for Cbf1 binding in vitro and for centromere function, and that binding in vitro
+does not always match function in vivo. The full text was not available to check how CACATG
+compares, so nothing here says how well Cbf1 binds the centromeres of genera with little
+CACGTG. The Huiozyma CDEIII without its CCG
 recalls Naumovozyma castellii, whose point centromere elements have different sequences from
 those of other species and are still bound by the CBF3 orthologue (Kobayashi et al. 2015, Curr
 Biol 25:2026-2033, doi:10.1016/j.cub.2015.06.023). Naumovozyma is not in the atlas.

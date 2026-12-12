@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # finds the kinetochore proteins in every genome, aligns them and looks for selection
-# this is the long step, about 1 h 46 min on our laptop, 1 h 5 min of it the species tree
+# this is the long step, about 2 h 5 min on our laptop, 1 h 22 min of it the species tree
 #
 # it works the way Helsen et al. did it, because most of these assemblies carry no
 # annotation at all, only 50 of the 163 do

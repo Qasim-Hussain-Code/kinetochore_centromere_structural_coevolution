@@ -1,13 +1,13 @@
 gene	branch	corrected_p_ours	corrected_p_paper	significant_ours	significant_paper	fits_ours	lowest_p_ours	highest_p_ours	significant_in_fits_ours
 CBF1	Jamesozyma gamospora	1.0	1.0	False	False	4	1.0	1.0	0
-CBF1	Jamesozyma hellenica	0.1666611883937574	0.5580478507884874	False	False	4	0.1665076935563454	0.1667949887410352	0
+CBF1	Jamesozyma hellenica	0.1666611883937574	0.5580478507884874	False	False	4	0.1663125420144587	0.1670376957756896	0
 CBF1	Jamesozyma jinghongensis	1.0	1.0	False	False	4	1.0	1.0	0
 CBF1	Jamesozyma lodderae	1.0	0.9734551062475512	False	False	4	1.0	1.0	0
 CBF1	Jamesozyma piceae	1.0	1.0	False	False	4	1.0	1.0	0
 CBF1	Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
-CBF1	Jamesozyma spencerorum	3.204701004566601e-09	1.444817433526868e-06	True	True	4	2.917661667822813e-09	0.003177698518697647	4
-CBF1	Jamesozyma gamospora, Jamesozyma hellenica	0.00978342400764276	0.1185352071143084	True	False	4	2.56230092698928e-10	0.00978342400764276	4
-CBF1	Jamesozyma jinghongensis, Jamesozyma spencerorum	0.02998687691423763	0.03100844863095142	True	True	4	0.0298281465062406	0.02998687691423763	4
+CBF1	Jamesozyma spencerorum	3.204701004566601e-09	1.444817433526868e-06	True	True	4	2.917661667822813e-09	0.004018325507169407	4
+CBF1	Jamesozyma gamospora, Jamesozyma hellenica	0.00978342400764276	0.1185352071143084	True	False	4	2.568517065704157e-10	0.00978342400764276	4
+CBF1	Jamesozyma jinghongensis, Jamesozyma spencerorum	0.02998687691423763	0.03100844863095142	True	True	4	0.02987458299320628	0.02998687691423763	4
 CBF1	Jamesozyma piceae, Jamesozyma rosinii	1.0	1.0	False	False	4	1.0	1.0	0
 CBF1	Jamesozyma jinghongensis, Jamesozyma lodderae, Jamesozyma spencerorum	1.0	1.0	False	False	4	1.0	1.0	0
 NDC10	Jamesozyma gamospora	0.0004573861318445394	0.1246848584236621	True	False	4	0.0004573861318445394	0.0006018450414145837	4

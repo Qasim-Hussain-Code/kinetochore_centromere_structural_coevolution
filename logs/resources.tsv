@@ -1,17 +1,17 @@
 step	wall_seconds	peak_rss_mb	finished_utc	note
-01_fetch_data	66.3	89.6	2026-12-12T01:29:51Z	atlas 1517 centromeres
-02_orthologs_and_selection	0.6	91.7	2026-12-12T01:29:52Z	stage queries
-02_orthologs_and_selection	609.8	120.2	2026-12-12T01:40:02Z	stage search
-02_orthologs_and_selection	314.2	121.8	2026-12-12T01:45:18Z	stage collect
-02_orthologs_and_selection	379.4	91.7	2026-12-12T01:51:38Z	stage align
-02_orthologs_and_selection	3928.1	1197.5	2026-12-12T02:57:07Z	stage tree
-02_orthologs_and_selection	241.9	84.4	2026-12-12T03:01:10Z	stage selection
-02_orthologs_and_selection	728.9	86.1	2026-12-12T03:13:20Z	stage selection_check
-02_orthologs_and_selection	172.0	85.0	2026-12-12T03:16:13Z	stage recover
-03_interface_and_frozen_model	19.2	267.1	2026-12-12T03:16:33Z	stage all
-04_run_control_suite	25.3	164.3	2026-12-12T03:16:59Z	1000 permutations, 1000 patches
-05_prepare_af3_boltz_inputs	0.1	76.6	2026-12-12T03:17:00Z	93 bundles
-06_score_complexes	0.0	72.3	2026-12-12T03:17:00Z	no predictions present
-07_compare_with_paper	5.2	91.3	2026-12-12T03:17:06Z	
-08_secondary_analyses	18.4	160.9	2026-12-12T03:17:25Z	
-09_generate_figures	4.5	257.5	2026-12-12T03:17:31Z	
+01_fetch_data	83.6	90.1	2026-12-12T08:30:41Z	atlas 1517 centromeres
+02_orthologs_and_selection	0.6	91.5	2026-12-12T08:30:42Z	stage queries
+02_orthologs_and_selection	682.6	123.6	2026-12-12T08:42:05Z	stage search
+02_orthologs_and_selection	299.1	121.8	2026-12-12T08:47:05Z	stage collect
+02_orthologs_and_selection	456.6	91.4	2026-12-12T08:54:43Z	stage align
+02_orthologs_and_selection	4942.7	1197.0	2026-12-12T10:17:06Z	stage tree
+02_orthologs_and_selection	253.6	84.5	2026-12-12T10:21:21Z	stage selection
+02_orthologs_and_selection	698.1	86.0	2026-12-12T10:33:00Z	stage selection_check
+02_orthologs_and_selection	163.3	84.7	2026-12-12T10:35:45Z	stage recover
+03_interface_and_frozen_model	18.4	266.9	2026-12-12T10:36:04Z	stage all
+04_run_control_suite	23.8	164.2	2026-12-12T10:36:29Z	1000 permutations, 1000 patches
+05_prepare_af3_boltz_inputs	0.1	76.5	2026-12-12T10:36:29Z	93 bundles
+06_score_complexes	0.0	72.5	2026-12-12T10:36:30Z	no predictions present
+07_compare_with_paper	4.9	91.5	2026-12-12T10:36:35Z	
+08_secondary_analyses	23.4	161.4	2026-12-12T10:36:59Z	
+09_generate_figures	3.7	257.4	2026-12-12T10:37:04Z	

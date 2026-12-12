@@ -1,7 +1,7 @@
 quantity	mib	gib	how_measured
 conda environment	2358	2.3	du -sm of the environment built from environment.yml
 conda package cache	1004	1.0	du of a package cache that was empty before the environment was built
-repository after the run	144	0.1	du -sm of a fresh clone after ./run_all.sh --jobs 6 --threads 8, the git folder included
+repository after the run	145	0.1	du -sm of a fresh clone after ./run_all.sh --jobs 6 --threads 8, the git folder included
 data folder after the run	122	0.1	du -sm data
-scratch folder at its largest	344	0.3	largest du -sm of the scratch folder, checked every 2 s, in the second clean run of 12 December 2026 with --jobs 6 and the folder on an exFAT USB drive, the same search code peaked at 82 on the WSL disk on 10 December 2026
-all of it at once	3850	3.8	the environment, the package cache, the repository and the scratch folder added together, the data folder is inside the repository
+scratch folder at its largest	358	0.3	largest du -sm of the scratch folder, checked every 2 s, in the last clean run of 12 December 2026 with --jobs 6 and the folder on an exFAT USB drive, the same search code peaked at 82 on the WSL disk on 10 December 2026
+all of it at once	3865	3.8	the environment, the package cache, the repository and the scratch folder added together, the data folder is inside the repository

@@ -1227,3 +1227,14 @@ the rooting of the tree with every branch length kept, the rotation behind the s
 null, the discrete root model and the 8 bp rule that splits length classes. `run_all.sh` runs
 them first and stops if one fails. The missing score bug and the rooting bug of amendment 14
 would each have failed one of them.
+
+#### A last clean run
+
+The repository was cloned afresh at commit 19b08bf and run from start to finish with
+`--jobs 6 --threads 8`. The 13 tests passed first. The run took 2 h 8 min, 1 h 22 min of it the
+species tree, longer than before because the laptop was busier, and used at most 1.2 GB of
+memory. Every committed file came back byte for byte, the three analyses above among them,
+except the step times, the fits on 2, 4 and 8 threads and the run times aBSREL writes into its
+output. The single thread P values were the same to the last digit. On more threads the Cbf1
+branch of J. spencerorum reached 0.0040 this time, against 0.0032 in the run of amendment 15,
+and every branch stayed significant in all four fits. The committed files come from this run.

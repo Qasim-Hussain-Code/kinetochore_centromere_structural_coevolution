@@ -2773,23 +2773,23 @@
     },
    "Complexity analysis":{
      "order":3,
-     "timer":1797044239
+     "timer":1797070640
     },
    "Full adaptive model fitting":{
      "order":4,
-     "timer":21
+     "timer":20
     },
    "Overall":{
      "order":0,
-     "timer":103
+     "timer":109
     },
    "Preliminary model fitting":{
      "order":1,
-     "timer":0
+     "timer":1
     },
    "Testing for selection":{
      "order":5,
-     "timer":41
+     "timer":43
     }
   }
 }

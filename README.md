@@ -18,13 +18,13 @@ The pipeline:
 
 A species counts as positive when its median CDEII length sits 8 bp or more from the reconstructed length at its genus root, or when its genome holds two length classes. On the 117 held out species, 20 of them positive, the frozen signature reaches an AUROC of 0.55 (95 per cent interval 0.40 to 0.70). It does not transfer, and all four refutation rules, the first four rows below, hold.
 
-| check | result | verdict |
-| --- | --- | --- |
-| transfer interval clears chance | AUROC 0.55, interval 0.40 to 0.70 | fail |
-| beats a sister clade permutation null | p = 0.41 | fail |
-| beats 1,000 connected surface patches of the same size, while H3 does not | radical fraction 0.65 against a 95th percentile of 0.80, H3 at 0.50 | fail |
-| beats a model with no structure | delta AUROC -0.08, interval -0.21 to 0.05 | fail |
-| no feature tracks assembly quality more than the label | 3 of 5 features flagged | fail |
+| check | result |
+| --- | --- |
+| transfer interval clears chance | AUROC 0.55, interval 0.40 to 0.70 |
+| beats a sister clade permutation null | p = 0.41 |
+| beats 1,000 connected surface patches of the same size, while H3 does not | radical fraction 0.65 against a 95th percentile of 0.80, H3 at 0.50 |
+| beats a model with no structure | delta AUROC -0.08, interval -0.21 to 0.05 |
+| no feature tracks assembly quality more than the label | 3 of 5 features flagged |
 
 A model with no structure, built from divergence, protein length and GC content, does better, at 0.63 (0.51 to 0.74). Lachancea gives 12 of the 20 positives, because its genus root, 137 bp, falls between its groups near 94 and 163 bp, and without it the AUROC is 0.27. Labels from 10 bp length classes, which put that root at 160 bp as the paper does, give 0.65 (0.50 to 0.79). A model fitted on every genus but one scores 0.49 (0.38 to 0.61) on the genus left out, and the proteins a second search recovers give 0.54 (0.39 to 0.68). None of these clears chance.
 
